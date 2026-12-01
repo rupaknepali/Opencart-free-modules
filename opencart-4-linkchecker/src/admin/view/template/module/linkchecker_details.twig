@@ -1,0 +1,34 @@
+<div class="row g-3 small">
+  <div class="col-lg-8">
+    <h6>{{ text_places }}</h6>
+    <table class="table table-sm mb-0 bg-white">
+      <thead><tr><th>{{ column_source }}</th><th>{{ column_type }}</th><th>{{ column_text }}</th><th>{{ text_raw }}</th><th>{{ column_language }}</th><th></th></tr></thead>
+      <tbody>
+        {% for instance in instances %}
+          <tr>
+            <td>{{ instance.source|e }}<div class="text-muted">{{ instance.group }}</div></td>
+            <td>{{ instance.type }}</td>
+            <td class="text-break">{{ instance.text|e }}</td>
+            <td class="font-monospace text-break">{{ instance.raw|e }}</td>
+            <td>{{ instance.language }}</td>
+            <td class="text-nowrap">{% if instance.edit %}<a href="{{ instance.edit }}" target="_blank" title="{{ button_edit_source }}"><i class="fa-solid fa-pencil"></i></a>{% endif %} {% if instance.view %}<a href="{{ instance.view|e }}" target="_blank" rel="noopener" title="{{ button_view_page }}"><i class="fa-solid fa-eye"></i></a>{% endif %}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="col-lg-4">
+    <h6>{{ text_log }}</h6>
+    <table class="table table-sm mb-2 bg-white">
+      <thead><tr><th>{{ column_date }}</th><th>{{ column_code }}</th><th>{{ column_message }}</th></tr></thead>
+      <tbody>
+        {% for entry in log %}
+          <tr><td class="text-nowrap">{{ entry.date }}</td><td>{{ entry.code ?: '–' }}</td><td>{{ entry.message|e }} <span class="text-muted">({{ entry.time }} s)</span></td></tr>
+        {% else %}
+          <tr><td colspan="3" class="text-muted">{{ text_not_checked }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <div class="text-muted">{{ text_next }}: {{ link.next }}{% if link.time %} · {{ text_response }}: {{ link.time }} s{% endif %}</div>
+  </div>
+</div>

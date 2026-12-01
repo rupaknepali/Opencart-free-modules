@@ -1,0 +1,56 @@
+{% set colors = {'broken': 'danger', 'warning': 'warning text-dark', 'redirect': 'info text-dark', 'ok': 'success', 'pending': 'secondary', 'dismissed': 'light text-dark border'} %}
+<div class="table-responsive">
+  <table class="table table-hover align-middle mb-2">
+    <thead>
+      <tr>
+        <th style="width: 1px;">{% if can_modify %}<input type="checkbox" id="lc-check-all" class="form-check-input" aria-label="{{ text_all }}"/>{% endif %}</th>
+        <th><a href="{{ sorts.url }}"{% if sort == 'url' %} class="{{ order }}"{% endif %}>{{ column_url }}</a></th>
+        <th style="width: 18%;"><a href="{{ sorts.code }}"{% if sort == 'code' %} class="{{ order }}"{% endif %}>{{ column_status }}</a></th>
+        <th style="width: 16%;">{{ column_text }}</th>
+        <th style="width: 18%;"><a href="{{ sorts.places }}"{% if sort == 'places' %} class="{{ order }}"{% endif %}>{{ column_source }}</a></th>
+        <th style="width: 11%;"><a href="{{ sorts.checked }}"{% if sort == 'checked' %} class="{{ order }}"{% endif %}>{{ column_checked }}</a></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for link in links %}
+        <tr data-id="{{ link.link_id }}" data-url="{{ link.url|e }}" class="lc-row">
+          <td>{% if can_modify %}<input type="checkbox" name="selected[]" value="{{ link.link_id }}" class="form-check-input" aria-label="{{ link.url|e }}"/>{% endif %}</td>
+          <td class="text-break">
+            <a href="{{ link.url|e }}" target="_blank" rel="noopener noreferrer nofollow" class="font-monospace small{% if link.status == 'broken' %} text-danger{% endif %}">{{ link.url|e }}</a>
+            {% if link.final_url %}<div class="small text-muted text-break"><i class="fa-solid fa-turn-up fa-rotate-90"></i> {{ text_redirects_to }} <span class="font-monospace">{{ link.final_url|e }}</span>{% if link.redirects > 1 %} ({{ link.redirects }}×){% endif %}</div>{% endif %}
+            <div class="small mt-1 d-flex flex-wrap gap-2">
+              {% if can_modify %}
+                <a href="#" data-lc="edit">{{ button_edit_url }}</a>
+                <a href="#" data-lc="unlink" class="text-danger">{{ button_unlink }}</a>
+                {% if link.raw_status in ['broken', 'warning'] and not link.false_positive %}<a href="#" data-lc="notbroken">{{ button_notbroken }}</a>{% endif %}
+                {% if link.dismissed %}<a href="#" data-lc="undismiss">{{ button_undismiss }}</a>{% else %}<a href="#" data-lc="dismiss">{{ button_dismiss }}</a>{% endif %}
+                {% if link.raw_status == 'redirect' and link.final_url %}<a href="#" data-lc="fix">{{ button_fix }}</a>{% endif %}
+                <a href="#" data-lc="recheck">{{ button_recheck }}</a>
+              {% endif %}
+              <a href="#" data-lc="details" class="text-muted">{{ button_details }}</a>
+            </div>
+          </td>
+          <td>
+            <span class="badge bg-{{ colors[link.status] }}">{{ link.dismissed ? status_dismissed : link.status_text }}</span>
+            {% if link.code %}<span class="badge bg-light text-dark border">{{ link.code }}</span>{% endif %}
+            <div class="small mt-1">{{ link.message|e }}{% if link.false_positive %} · <em>{{ text_marked_ok }}</em>{% endif %}</div>
+            {% if link.since and link.raw_status in ['broken', 'warning'] %}<div class="small text-muted">{{ text_since|format(link.since) }}{% if link.failures > 1 %} · {{ text_failures|format(link.failures) }}{% endif %}</div>{% endif %}
+          </td>
+          <td class="small text-break">{{ link.text|e }}<div><span class="badge bg-light text-muted border fw-normal">{{ link.link_type }}</span></div></td>
+          <td class="small">
+            {{ link.source|e }}
+            <div class="text-muted">{{ link.group }}{% if link.places > 1 %} · <a href="#" data-lc="details">{{ text_more_places|format(link.places - 1) }}</a>{% endif %}</div>
+            <div class="d-flex gap-2">{% if link.edit %}<a href="{{ link.edit }}" target="_blank"><i class="fa-solid fa-pencil"></i> {{ button_edit_source }}</a>{% endif %}{% if link.view %}<a href="{{ link.view|e }}" target="_blank" rel="noopener"><i class="fa-solid fa-eye"></i> {{ button_view_page }}</a>{% endif %}</div>
+          </td>
+          <td class="small text-muted">{{ link.checked }}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="6" class="text-center text-muted py-4">{{ filter_status == 'broken' ? text_none_broken : text_none }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<div class="row">
+  <div class="col-sm-6 text-start">{{ pagination }}</div>
+  <div class="col-sm-6 text-end small text-muted">{{ results }}</div>
+</div>

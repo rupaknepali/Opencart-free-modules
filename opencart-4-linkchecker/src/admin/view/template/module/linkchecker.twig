@@ -1,0 +1,348 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="float-end">
+        <button type="button" id="button-scan" class="btn btn-primary"><i class="fa-solid fa-magnifying-glass"></i> <span>{{ button_scan }}</span></button>
+        {% if can_modify %}<button type="button" id="button-rescan" class="btn btn-outline-secondary" data-bs-toggle="tooltip" title="{{ button_rescan }}"><i class="fa-solid fa-rotate"></i></button>{% endif %}
+        <a href="{{ export }}" id="button-export" class="btn btn-outline-secondary" data-bs-toggle="tooltip" title="{{ button_export }}"><i class="fa-solid fa-file-csv"></i></a>
+        <a href="{{ back }}" data-bs-toggle="tooltip" title="{{ button_back }}" class="btn btn-light"><i class="fa-solid fa-reply"></i></a>
+      </div>
+      <h1>{{ heading_title }}</h1>
+      <ol class="breadcrumb">{% for breadcrumb in breadcrumbs %}<li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>{% endfor %}</ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    <div class="alert alert-info"><i class="fa-solid fa-link"></i> {{ text_info }}</div>
+    <div id="lc-progress" class="d-flex align-items-center gap-2 mb-3 small text-muted">
+      <i class="fa-solid fa-circle-check text-success" id="lc-progress-icon"></i>
+      <span id="lc-progress-text">{% if summary.last_run %}{{ text_idle|format(summary.last_run) }}{% else %}{{ text_never }}{% endif %}{% if summary.due %} {{ text_due|format(summary.due) }}{% endif %}</span>
+    </div>
+    <ul class="nav nav-tabs">
+      <li class="nav-item"><a href="#tab-links" data-bs-toggle="tab" class="nav-link active"><i class="fa-solid fa-link-slash"></i> {{ text_links }}</a></li>
+      <li class="nav-item"><a href="#tab-settings" data-bs-toggle="tab" class="nav-link"><i class="fa-solid fa-gear"></i> {{ text_settings }}</a></li>
+    </ul>
+    <div class="tab-content">
+      <div id="tab-links" class="tab-pane active">
+        <div class="card border-top-0 rounded-top-0">
+          <div class="card-body">
+            <ul class="nav nav-pills flex-wrap gap-1 mb-3" id="lc-status">
+              {% for key, color in {'broken': 'danger', 'warning': 'warning', 'redirect': 'info', 'all': 'secondary', 'ok': 'success', 'pending': 'secondary', 'dismissed': 'light'} %}
+                <li class="nav-item"><a href="#" data-status="{{ key }}" class="nav-link py-1 px-3{% if filter_status == key %} active{% endif %}">{{ attribute(_context, 'status_' ~ key) }} <span class="badge rounded-pill bg-{{ color }}{% if color in ['warning', 'info', 'light'] %} text-dark{% endif %} ms-1" data-count="{{ key }}">{{ attribute(summary, key) }}</span></a></li>
+              {% endfor %}
+            </ul>
+            <div class="row g-2 mb-3" id="lc-filter">
+              <div class="col-md-4"><input type="text" name="filter_search" placeholder="{{ entry_search }}" aria-label="{{ entry_search }}" class="form-control form-control-sm"/></div>
+              <div class="col-md-2"><select name="filter_group" class="form-select form-select-sm" aria-label="{{ entry_group }}"><option value="">{{ entry_group }}: {{ text_all }}</option>{% for key, name in groups %}<option value="{{ key }}">{{ name }}</option>{% endfor %}</select></div>
+              <div class="col-md-2"><select name="filter_type" class="form-select form-select-sm" aria-label="{{ entry_type }}"><option value="">{{ entry_type }}: {{ text_all }}</option>{% for key, name in types %}{% if key != 'text' %}<option value="{{ key }}">{{ name }}</option>{% endif %}{% endfor %}</select></div>
+              <div class="col-md-2"><select name="filter_scope" class="form-select form-select-sm" aria-label="{{ entry_scope }}"><option value="">{{ entry_scope }}: {{ text_all }}</option><option value="internal">{{ text_internal }}</option><option value="external">{{ text_external }}</option></select></div>
+              <div class="col-md-2"><button type="button" id="button-filter" class="btn btn-sm btn-light w-100"><i class="fa-solid fa-filter"></i> {{ button_filter }}</button></div>
+            </div>
+            {% if can_modify %}
+              <div class="d-flex gap-2 mb-2" id="lc-bulk">
+                <select class="form-select form-select-sm" style="max-width: 14rem;" aria-label="{{ text_bulk }}">
+                  <option value="">{{ text_bulk }}</option>
+                  <option value="recheck">{{ button_recheck }}</option>
+                  <option value="notbroken">{{ button_notbroken }}</option>
+                  <option value="dismiss">{{ button_dismiss }}</option>
+                  <option value="undismiss">{{ button_undismiss }}</option>
+                  <option value="fix">{{ button_fix }}</option>
+                  <option value="unlink">{{ button_unlink }}</option>
+                </select>
+                <button type="button" class="btn btn-sm btn-outline-primary">{{ button_apply }}</button>
+              </div>
+            {% endif %}
+            <div id="linkchecker-list">{{ links }}</div>
+          </div>
+        </div>
+      </div>
+      <div id="tab-settings" class="tab-pane">
+        <div class="card border-top-0 rounded-top-0">
+          <div class="card-body">
+            <form id="form-module" action="{{ save }}" method="post" data-oc-toggle="ajax">
+              <div class="row mb-3">
+                <label for="input-status" class="col-sm-3 col-form-label">{{ entry_status }}</label>
+                <div class="col-sm-9"><div class="form-check form-switch form-switch-lg"><input type="hidden" name="module_linkchecker_status" value="0"/><input type="checkbox" name="module_linkchecker_status" value="1" id="input-status" class="form-check-input"{% if module_linkchecker_status %} checked{% endif %}/></div><div class="form-text">{{ help_status }}</div></div>
+              </div>
+
+              <h5 class="border-bottom pb-2 mt-4 mb-3">{{ text_section_scan }}</h5>
+              <div class="row mb-3">
+                <label class="col-sm-3 col-form-label">{{ entry_sources }}</label>
+                <div class="col-sm-9" id="input-sources">
+                  {% for key, name in groups %}<div class="form-check form-check-inline"><input type="checkbox" name="module_linkchecker_sources[]" value="{{ key }}" id="input-source-{{ key }}" class="form-check-input"{% if key in module_linkchecker_sources %} checked{% endif %}/><label for="input-source-{{ key }}" class="form-check-label">{{ name }}</label></div>{% endfor %}
+                  <div id="error-sources" class="invalid-feedback d-block"></div>
+                </div>
+              </div>
+              <div class="row mb-3">
+                <label class="col-sm-3 col-form-label">{{ entry_types }}</label>
+                <div class="col-sm-9">
+                  {% for key, name in types %}<div class="form-check form-check-inline"><input type="checkbox" name="module_linkchecker_types[]" value="{{ key }}" id="input-type-{{ key }}" class="form-check-input"{% if key in module_linkchecker_types %} checked{% endif %}/><label for="input-type-{{ key }}" class="form-check-label">{{ name }}</label></div>{% endfor %}
+                  <div class="form-text">{{ help_types }}</div>
+                </div>
+              </div>
+              <div class="row mb-3">
+                <div class="col-sm-3 col-form-label">{{ entry_internal }} / {{ entry_external }}</div>
+                <div class="col-sm-9 pt-2">
+                  <div class="form-check form-check-inline form-switch"><input type="hidden" name="module_linkchecker_internal" value="0"/><input type="checkbox" name="module_linkchecker_internal" value="1" id="input-internal" class="form-check-input"{% if module_linkchecker_internal %} checked{% endif %}/><label for="input-internal" class="form-check-label">{{ text_internal }}</label></div>
+                  <div class="form-check form-check-inline form-switch"><input type="hidden" name="module_linkchecker_external" value="0"/><input type="checkbox" name="module_linkchecker_external" value="1" id="input-external" class="form-check-input"{% if module_linkchecker_external %} checked{% endif %}/><label for="input-external" class="form-check-label">{{ text_external }}</label></div>
+                </div>
+              </div>
+              <div class="row mb-3">
+                <label for="input-enabled-only" class="col-sm-3 col-form-label">{{ entry_enabled_only }}</label>
+                <div class="col-sm-9"><div class="form-check form-switch form-switch-lg"><input type="hidden" name="module_linkchecker_enabled_only" value="0"/><input type="checkbox" name="module_linkchecker_enabled_only" value="1" id="input-enabled-only" class="form-check-input"{% if module_linkchecker_enabled_only %} checked{% endif %}/></div><div class="form-text">{{ help_enabled_only }}</div></div>
+              </div>
+              <div class="row mb-3">
+                <label for="input-exclude" class="col-sm-3 col-form-label">{{ entry_exclude }}</label>
+                <div class="col-sm-9"><textarea name="module_linkchecker_exclude" rows="4" id="input-exclude" class="form-control font-monospace">{{ module_linkchecker_exclude|e }}</textarea><div class="form-text">{{ help_exclude }}</div></div>
+              </div>
+
+              <h5 class="border-bottom pb-2 mt-4 mb-3">{{ text_section_check }}</h5>
+              {% for key, unit in {'interval': 'h', 'retry': 'h', 'threshold': '×', 'timeout': 's', 'delay': 'ms'} %}
+                <div class="row mb-3">
+                  <label for="input-{{ key }}" class="col-sm-3 col-form-label">{{ attribute(_context, 'entry_' ~ key) }}</label>
+                  <div class="col-sm-9"><div class="input-group" style="max-width: 12rem;"><input type="number" name="module_linkchecker_{{ key }}" value="{{ attribute(_context, 'module_linkchecker_' ~ key) }}" id="input-{{ key }}" class="form-control" min="0"/><span class="input-group-text">{{ unit }}</span></div><div class="form-text">{{ attribute(_context, 'help_' ~ key) }}</div></div>
+                </div>
+              {% endfor %}
+              {% for key in ['warnings', 'youtube'] %}
+                <div class="row mb-3">
+                  <label for="input-{{ key }}" class="col-sm-3 col-form-label">{{ attribute(_context, 'entry_' ~ key) }}</label>
+                  <div class="col-sm-9"><div class="form-check form-switch form-switch-lg"><input type="hidden" name="module_linkchecker_{{ key }}" value="0"/><input type="checkbox" name="module_linkchecker_{{ key }}" value="1" id="input-{{ key }}" class="form-check-input"{% if attribute(_context, 'module_linkchecker_' ~ key) %} checked{% endif %}/></div><div class="form-text">{{ attribute(_context, 'help_' ~ key) }}</div></div>
+                </div>
+              {% endfor %}
+              <div class="row mb-3">
+                <label for="input-user-agent" class="col-sm-3 col-form-label">{{ entry_user_agent }}</label>
+                <div class="col-sm-9"><input type="text" name="module_linkchecker_user_agent" value="{{ module_linkchecker_user_agent|e }}" id="input-user-agent" class="form-control"/><div class="form-text">{{ help_user_agent }}</div></div>
+              </div>
+              <div class="row mb-3">
+                <label for="input-internal-base" class="col-sm-3 col-form-label">{{ entry_internal_base }}</label>
+                <div class="col-sm-9"><input type="text" name="module_linkchecker_internal_base" value="{{ module_linkchecker_internal_base|e }}" placeholder="http://127.0.0.1" id="input-internal-base" class="form-control"/><div id="error-internal-base" class="invalid-feedback"></div><div class="form-text">{{ help_internal_base }}</div></div>
+              </div>
+
+              <h5 class="border-bottom pb-2 mt-4 mb-3">{{ text_section_run }}</h5>
+              <div class="row mb-3">
+                <label for="input-budget" class="col-sm-3 col-form-label">{{ entry_budget }}</label>
+                <div class="col-sm-9"><div class="input-group" style="max-width: 12rem;"><input type="number" name="module_linkchecker_budget" value="{{ module_linkchecker_budget }}" id="input-budget" class="form-control" min="5" max="120"/><span class="input-group-text">s</span></div><div class="form-text">{{ help_budget }}</div></div>
+              </div>
+              <div class="row mb-3">
+                <label for="input-background" class="col-sm-3 col-form-label">{{ entry_background }}</label>
+                <div class="col-sm-9"><div class="form-check form-switch form-switch-lg"><input type="hidden" name="module_linkchecker_background" value="0"/><input type="checkbox" name="module_linkchecker_background" value="1" id="input-background" class="form-check-input"{% if module_linkchecker_background %} checked{% endif %}/></div><div class="form-text">{{ help_background }}</div></div>
+              </div>
+              <div class="row mb-3">
+                <label for="input-cron-url" class="col-sm-3 col-form-label">{{ entry_cron_url }}</label>
+                <div class="col-sm-9">
+                  <div class="input-group"><input type="text" value="{{ cron_url|e }}" id="input-cron-url" class="form-control font-monospace" readonly/><button type="button" class="btn btn-outline-secondary" id="button-copy-cron"><i class="fa-regular fa-copy"></i> {{ button_copy }}</button></div>
+                  <div class="form-check mt-1"><input type="checkbox" name="new_key" value="1" id="input-new-key" class="form-check-input"/><label for="input-new-key" class="form-check-label small">{{ entry_new_key }}</label></div>
+                  <div class="form-text">{{ text_cron_help|format(cron_job) }}</div>
+                </div>
+              </div>
+
+              <h5 class="border-bottom pb-2 mt-4 mb-3">{{ text_section_notify }}</h5>
+              {% if not mail_engine %}<div class="alert alert-warning py-2 small">{{ text_mail_off }}</div>{% endif %}
+              <div class="row mb-3">
+                <label for="input-notify" class="col-sm-3 col-form-label">{{ entry_notify }}</label>
+                <div class="col-sm-9"><div class="form-check form-switch form-switch-lg"><input type="hidden" name="module_linkchecker_notify" value="0"/><input type="checkbox" name="module_linkchecker_notify" value="1" id="input-notify" class="form-check-input"{% if module_linkchecker_notify %} checked{% endif %}/></div><div class="form-text">{{ help_notify }}</div></div>
+              </div>
+              <div class="row mb-3">
+                <label for="input-email" class="col-sm-3 col-form-label">{{ entry_email }}</label>
+                <div class="col-sm-9"><input type="email" name="module_linkchecker_email" value="{{ module_linkchecker_email|e }}" placeholder="{{ config_email|e }}" id="input-email" class="form-control"/><div id="error-email" class="invalid-feedback"></div><div class="form-text">{{ help_email|format(config_email|e) }}</div></div>
+              </div>
+              <div class="row mb-3">
+                <label for="input-dashboard" class="col-sm-3 col-form-label">{{ entry_dashboard }}</label>
+                <div class="col-sm-9"><div class="form-check form-switch form-switch-lg"><input type="hidden" name="module_linkchecker_dashboard" value="0"/><input type="checkbox" name="module_linkchecker_dashboard" value="1" id="input-dashboard" class="form-check-input"{% if module_linkchecker_dashboard %} checked{% endif %}/></div><div class="form-text">{{ help_dashboard }}</div></div>
+              </div>
+              <div class="row mb-3">
+                <label for="input-suggestions" class="col-sm-3 col-form-label">{{ entry_suggestions }}</label>
+                <div class="col-sm-9"><div class="form-check form-switch form-switch-lg"><input type="hidden" name="module_linkchecker_suggestions" value="0"/><input type="checkbox" name="module_linkchecker_suggestions" value="1" id="input-suggestions" class="form-check-input"{% if module_linkchecker_suggestions %} checked{% endif %}/></div><div class="form-text">{{ help_suggestions }}</div></div>
+              </div>
+
+              <h5 class="border-bottom pb-2 mt-4 mb-3">{{ text_section_front }}</h5>
+              {% for key, label in {'front_style': 'entry_front_style', 'front_nofollow': 'entry_front_nofollow', 'front_remove': 'entry_front_remove', 'front_admin_only': 'entry_front_admin'} %}
+                <div class="row mb-3">
+                  <label for="input-{{ key|replace({'_': '-'}) }}" class="col-sm-3 col-form-label">{{ attribute(_context, label) }}</label>
+                  <div class="col-sm-9"><div class="form-check form-switch form-switch-lg"><input type="hidden" name="module_linkchecker_{{ key }}" value="0"/><input type="checkbox" name="module_linkchecker_{{ key }}" value="1" id="input-{{ key|replace({'_': '-'}) }}" class="form-check-input"{% if attribute(_context, 'module_linkchecker_' ~ key) %} checked{% endif %}/></div><div class="form-text">{{ attribute(_context, 'help_' ~ (key == 'front_admin_only' ? 'front_admin' : key)) }}</div></div>
+                </div>
+              {% endfor %}
+              <div class="row mb-3">
+                <label for="input-css" class="col-sm-3 col-form-label">{{ entry_css }}</label>
+                <div class="col-sm-9"><textarea name="module_linkchecker_css" rows="3" id="input-css" class="form-control font-monospace">{{ module_linkchecker_css|e }}</textarea><div id="error-css" class="invalid-feedback"></div></div>
+              </div>
+
+              <div class="text-end"><button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> {{ button_save }}</button></div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script type="text/javascript"><!--
+(function($) {
+    var urls = {list: {{ list|json_encode }}, scan: {{ scan|json_encode }}, action: {{ action|json_encode }}, details: {{ details|json_encode }}, suggest: {{ suggest|json_encode }}, exp: {{ export|json_encode }}};
+    var text = {scanning: {{ text_scanning|json_encode }}, progress: {{ text_progress|json_encode }}, progressScan: {{ text_progress_scan|json_encode }}, idle: {{ text_idle|json_encode }}, busy: {{ text_busy|json_encode }}, scan: {{ button_scan|json_encode }}, stop: {{ button_cancel|json_encode }}, confirmUnlink: {{ text_confirm_unlink|json_encode }}, confirmBulk: {{ text_confirm_bulk|json_encode }}, suggestNone: {{ text_suggest_none|json_encode }}, suggestTimeout: {{ text_suggest_timeout|json_encode }}, suggestFound: {{ text_suggest_found|json_encode }}, use: {{ text_use|json_encode }}, url: {{ entry_url|json_encode }}, update: {{ button_update|json_encode }}, cancel: {{ button_cancel|json_encode }}, suggest: {{ button_suggest|json_encode }}};
+    var status = {{ filter_status|json_encode }};
+    var suggestions = {{ module_linkchecker_suggestions ? 'true' : 'false' }};
+    var $list = $('#linkchecker-list');
+
+    function fmt(s) { var a = Array.prototype.slice.call(arguments, 1), i = 0; return s.replace(/%s/g, function() { return a[i++]; }); }
+    function esc(s) { return $('<div/>').text(s == null ? '' : s).html(); }
+
+    function query() {
+        var q = '&filter_status=' + encodeURIComponent(status);
+        $('#lc-filter').find('input, select').each(function() { if ($(this).val() !== '') q += '&' + this.name + '=' + encodeURIComponent($(this).val()); });
+        return q;
+    }
+
+    function reload(url) {
+        $list.css('opacity', .5).load(url || urls.list + query(), function() { $list.css('opacity', 1); });
+        $('#button-export').attr('href', urls.exp + query());
+    }
+
+    function counts(summary) {
+        if (!summary) return;
+        $('[data-count]').each(function() { var k = $(this).data('count'); if (summary[k] !== undefined) $(this).text(summary[k]); });
+    }
+
+    function alert(type, message) {
+        $('#alert').prepend('<div class="alert alert-' + type + ' alert-dismissible"><i class="fa-solid fa-circle-' + (type == 'success' ? 'check' : 'exclamation') + '"></i> ' + message + ' <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
+    }
+
+    $('#lc-status').on('click', 'a', function(e) {
+        e.preventDefault();
+        status = $(this).data('status');
+        $('#lc-status a').removeClass('active');
+        $(this).addClass('active');
+        reload();
+    });
+
+    $('#button-filter').on('click', function() { reload(); });
+    $('#lc-filter input').on('keydown', function(e) { if (e.key == 'Enter') { e.preventDefault(); reload(); } });
+    $list.on('click', '.pagination a, thead a', function(e) { e.preventDefault(); reload($(this).attr('href')); });
+    $list.on('change', '#lc-check-all', function() { $list.find('input[name="selected[]"]').prop('checked', this.checked); });
+
+    function act(data, done) {
+        $.ajax({url: urls.action, type: 'post', data: data, dataType: 'json'}).done(function(json) {
+            if (json.error) { alert('danger', json.error); return; }
+            alert('success', json.success);
+            counts(json.summary);
+            if (done) done(json); else reload();
+        }).fail(function(xhr) { alert('danger', xhr.statusText); });
+    }
+
+    // Row actions
+    $list.on('click', '[data-lc]', function(e) {
+        e.preventDefault();
+        var a = $(this).data('lc'), $row = $(this).closest('tr'), id = $row.data('id');
+        $list.find('tr.lc-extra[data-for="' + id + '"]').remove();
+
+        if (a == 'details') {
+            var $tr = $('<tr class="lc-extra" data-for="' + id + '"><td colspan="6" class="bg-light"><i class="fa-solid fa-circle-notch fa-spin"></i></td></tr>').insertAfter($row);
+            $tr.find('td').load(urls.details + '&link_id=' + id);
+            return;
+        }
+
+        if (a == 'edit') {
+            var url = $row.data('url');
+            var $tr = $('<tr class="lc-extra" data-for="' + id + '"><td></td><td colspan="5" class="bg-light"><label class="form-label small mb-1">' + text.url + '</label><div class="input-group input-group-sm"><input type="text" class="form-control font-monospace lc-new-url"/><button type="button" class="btn btn-primary lc-save">' + text.update + '</button>' + (suggestions ? '<button type="button" class="btn btn-outline-secondary lc-suggest"><i class="fa-solid fa-clock-rotate-left"></i> ' + text.suggest + '</button>' : '') + '<button type="button" class="btn btn-light lc-cancel">' + text.cancel + '</button></div><div class="small mt-2 lc-suggestion"></div></td></tr>').insertAfter($row);
+            $tr.find('.lc-new-url').val(url).focus();
+            return;
+        }
+
+        if (a == 'unlink' && !confirm(text.confirmUnlink)) return;
+
+        var $cell = $(this);
+        $cell.addClass('disabled');
+        act({action: a, link_id: id});
+    });
+
+    $list.on('click', '.lc-cancel', function() { $(this).closest('tr').remove(); });
+
+    $list.on('click', '.lc-save', function() {
+        var $tr = $(this).closest('tr');
+        act({action: 'edit', link_id: $tr.data('for'), url: $tr.find('.lc-new-url').val()});
+    });
+
+    $list.on('keydown', '.lc-new-url', function(e) { if (e.key == 'Enter') $(this).closest('tr').find('.lc-save').click(); if (e.key == 'Escape') $(this).closest('tr').remove(); });
+
+    $list.on('click', '.lc-suggest', function() {
+        var $tr = $(this).closest('tr'), $out = $tr.find('.lc-suggestion').html('<i class="fa-solid fa-circle-notch fa-spin"></i>');
+        $.getJSON(urls.suggest + '&link_id=' + $tr.data('for'), function(json) {
+            if (!json.url) { $out.text(json.timeout ? text.suggestTimeout : text.suggestNone); return; }
+            $out.html(fmt(text.suggestFound, esc(json.date)) + ' <a href="' + esc(json.url) + '" target="_blank" rel="noopener noreferrer" class="font-monospace">' + esc(json.url) + '</a> <button type="button" class="btn btn-sm btn-link p-0 ms-2 lc-use">' + text.use + '</button>');
+            $out.find('.lc-use').on('click', function() { $tr.find('.lc-new-url').val(json.url).focus(); });
+        });
+    });
+
+    // Bulk actions
+    $('#lc-bulk button').on('click', function() {
+        var a = $('#lc-bulk select').val(), ids = $list.find('input[name="selected[]"]:checked').map(function() { return this.value; }).get();
+        if (!a || !ids.length || !confirm(a == 'unlink' ? text.confirmUnlink : text.confirmBulk)) return;
+        var $b = $(this).prop('disabled', true);
+        act({action: a, selected: ids}, function() { $b.prop('disabled', false); reload(); });
+        setTimeout(function() { $b.prop('disabled', false); }, 30000);
+    });
+
+    // Scan now: run after run until nothing is due.
+    var scanning = false, totals = {parsed: 0, checked: 0};
+
+    function progress(json) {
+        var $t = $('#lc-progress-text'), $i = $('#lc-progress-icon');
+        if (scanning) {
+            $i.attr('class', 'fa-solid fa-circle-notch fa-spin text-primary');
+            $t.text(json.busy ? text.busy : (json.scanning && !totals.checked ? text.progressScan + ' ' : '') + fmt(text.progress, totals.parsed, totals.checked, json.due));
+        } else {
+            $i.attr('class', 'fa-solid fa-circle-check text-success');
+            $t.text(fmt(text.idle, json.last_run || ''));
+        }
+    }
+
+    function step(restart) {
+        if (!scanning) return;
+        $.ajax({url: urls.scan, type: 'post', data: restart ? {restart: 1} : {}, dataType: 'json'}).done(function(json) {
+            if (json.error) { alert('danger', json.error); stop(); return; }
+            totals.parsed += json.parsed || 0;
+            totals.checked += json.checked || 0;
+            counts(json);
+            progress(json);
+            if (scanning && (json.busy || json.due > 0 || json.scanning)) {
+                setTimeout(step, json.busy ? 5000 : 300);
+                if (totals.checked && totals.checked % 30 < (json.checked || 0)) reload();
+            } else {
+                stop(json);
+            }
+        }).fail(function() { setTimeout(step, 5000); });
+    }
+
+    function stop(json) {
+        scanning = false;
+        $('#button-scan span').text(text.scan);
+        $('#button-scan').removeClass('btn-warning').addClass('btn-primary');
+        if (json) progress(json);
+        reload();
+    }
+
+    function start(restart) {
+        scanning = true;
+        totals = {parsed: 0, checked: 0};
+        $('#button-scan span').text(text.stop);
+        $('#button-scan').removeClass('btn-primary').addClass('btn-warning');
+        progress({due: '…'});
+        step(restart);
+    }
+
+    $('#button-scan').on('click', function() { if (scanning) stop(); else start(false); });
+    $('#button-rescan').on('click', function() { if (!scanning) start(true); });
+
+    $('#button-copy-cron').on('click', function() {
+        var $i = $('#input-cron-url');
+        if (navigator.clipboard) navigator.clipboard.writeText($i.val()); else { $i.select(); document.execCommand('copy'); }
+    });
+
+    $(document).ajaxSuccess(function(e, xhr, settings) {
+        if (settings.url && settings.url.indexOf('linkchecker.save') !== -1 && xhr.responseJSON && xhr.responseJSON.cron_url) {
+            $('#input-cron-url').val(xhr.responseJSON.cron_url);
+            $('#input-new-key').prop('checked', false);
+        }
+    });
+})(jQuery);
+//--></script>
+{{ footer }}
