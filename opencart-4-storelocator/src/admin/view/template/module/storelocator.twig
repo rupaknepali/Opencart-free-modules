@@ -1,0 +1,150 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="float-end">
+        <button type="submit" form="form-module" data-bs-toggle="tooltip" title="{{ button_save }}" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i></button>
+        <a href="{{ back }}" data-bs-toggle="tooltip" title="{{ button_back }}" class="btn btn-light"><i class="fa-solid fa-reply"></i></a>
+      </div>
+      <h1>{{ heading_title }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    <div class="card">
+      <div class="card-header"><i class="fa-solid fa-pencil"></i> {{ text_edit }}</div>
+      <div class="card-body">
+        <form id="form-module" action="{{ save }}" method="post" data-oc-toggle="ajax">
+          <div class="row mb-3">
+            <label for="input-status" class="col-sm-2 col-form-label">{{ entry_status }}</label>
+            <div class="col-sm-10">
+              <div class="form-check form-switch form-switch-lg">
+                <input type="hidden" name="module_storelocator_status" value="0"/>
+                <input type="checkbox" name="module_storelocator_status" value="1" id="input-status" class="form-check-input"{% if module_storelocator_status %} checked{% endif %}/>
+              </div>
+              <div class="form-text"><a href="{{ storefront }}" target="_blank" rel="noopener">{{ text_view_page }} <i class="fa-solid fa-arrow-up-right-from-square"></i></a></div>
+            </div>
+          </div>
+
+          <h5 class="mt-4 mb-3 border-bottom pb-2">{{ text_page }}</h5>
+          {% for language in languages %}
+            <div class="row mb-3">
+              <label for="input-heading-{{ language.language_id }}" class="col-sm-2 col-form-label">{{ entry_heading }}</label>
+              <div class="col-sm-10">
+                <div class="input-group">
+                  <span class="input-group-text"><img src="{{ language.image }}" title="{{ language.name }}"/></span>
+                  <input type="text" name="module_storelocator_heading[{{ language.language_id }}]" value="{{ module_storelocator_heading[language.language_id]|e }}" id="input-heading-{{ language.language_id }}" class="form-control"/>
+                </div>
+                <div id="error-heading-{{ language.language_id }}" class="invalid-feedback"></div>
+              </div>
+            </div>
+            <div class="row mb-3">
+              <label for="input-intro-{{ language.language_id }}" class="col-sm-2 col-form-label">{{ entry_intro }}</label>
+              <div class="col-sm-10">
+                <div class="input-group">
+                  <span class="input-group-text"><img src="{{ language.image }}" title="{{ language.name }}"/></span>
+                  <textarea name="module_storelocator_intro[{{ language.language_id }}]" rows="2" id="input-intro-{{ language.language_id }}" class="form-control">{{ module_storelocator_intro[language.language_id]|e }}</textarea>
+                </div>
+              </div>
+            </div>
+          {% endfor %}
+
+          <h5 class="mt-4 mb-3 border-bottom pb-2">{{ text_stores }}</h5>
+          {% if locations %}
+            <div class="table-responsive">
+              <table class="table table-bordered table-hover">
+                <thead>
+                  <tr>
+                    <td class="text-center" style="width:1px;"></td>
+                    <td class="text-start">{{ column_store }}</td>
+                    <td class="text-start">{{ column_geocode }}</td>
+                    <td class="text-end">{{ column_action }}</td>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for location in locations %}
+                    <tr>
+                      <td class="text-center"><input type="checkbox" name="module_storelocator_locations[]" value="{{ location.location_id }}" id="input-location-{{ location.location_id }}" class="form-check-input"{% if location.location_id in module_storelocator_locations %} checked{% endif %}/></td>
+                      <td class="text-start"><label for="input-location-{{ location.location_id }}"><strong>{{ location.name|e }}</strong></label><br/><small class="text-muted">{{ location.address|e|nl2br }}</small></td>
+                      <td class="text-start">
+                        {% if location.geocode_ok %}
+                          <span class="badge bg-success">{{ text_geocode_ok }}</span> <code>{{ location.geocode|e }}</code>
+                        {% else %}
+                          <span class="text-warning"><i class="fa-solid fa-triangle-exclamation"></i> {{ text_geocode_missing }}</span>
+                        {% endif %}
+                      </td>
+                      <td class="text-end"><a href="{{ location.edit }}" data-bs-toggle="tooltip" title="{{ button_edit }}" class="btn btn-primary btn-sm"><i class="fa-solid fa-pencil"></i></a></td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+            <div class="form-text mb-3">{{ text_all_locations }} {{ help_geocode }}</div>
+          {% else %}
+            <div class="alert alert-info"><i class="fa-solid fa-circle-info"></i> {{ text_no_locations }} {{ help_geocode }}</div>
+          {% endif %}
+          <div class="mb-4">
+            <a href="{{ manage_locations }}" class="btn btn-outline-primary btn-sm"><i class="fa-solid fa-location-dot"></i> {{ text_manage }}</a>
+            <a href="{{ add_location }}" class="btn btn-outline-secondary btn-sm"><i class="fa-solid fa-plus"></i> {{ text_add }}</a>
+          </div>
+
+          <h5 class="mt-4 mb-3 border-bottom pb-2">{{ text_features }}</h5>
+          <div class="row mb-3">
+            <label for="input-footer-link" class="col-sm-2 col-form-label">{{ entry_footer_link }}</label>
+            <div class="col-sm-10">
+              <div class="form-check form-switch form-switch-lg">
+                <input type="hidden" name="module_storelocator_footer_link" value="0"/>
+                <input type="checkbox" name="module_storelocator_footer_link" value="1" id="input-footer-link" class="form-check-input"{% if module_storelocator_footer_link %} checked{% endif %}/>
+              </div>
+              <div class="form-text">{{ help_footer_link }}</div>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label for="input-near-me" class="col-sm-2 col-form-label">{{ entry_near_me }}</label>
+            <div class="col-sm-10">
+              <div class="form-check form-switch form-switch-lg">
+                <input type="hidden" name="module_storelocator_near_me" value="0"/>
+                <input type="checkbox" name="module_storelocator_near_me" value="1" id="input-near-me" class="form-check-input"{% if module_storelocator_near_me %} checked{% endif %}/>
+              </div>
+              <div class="form-text">{{ help_near_me }}</div>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label for="input-unit" class="col-sm-2 col-form-label">{{ entry_unit }}</label>
+            <div class="col-sm-10">
+              <select name="module_storelocator_unit" id="input-unit" class="form-select">
+                <option value="km"{% if module_storelocator_unit == 'km' %} selected{% endif %}>{{ text_km }}</option>
+                <option value="mi"{% if module_storelocator_unit == 'mi' %} selected{% endif %}>{{ text_mi }}</option>
+              </select>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label for="input-map" class="col-sm-2 col-form-label">{{ entry_map }}</label>
+            <div class="col-sm-10">
+              <div class="form-check form-switch form-switch-lg">
+                <input type="hidden" name="module_storelocator_map" value="0"/>
+                <input type="checkbox" name="module_storelocator_map" value="1" id="input-map" class="form-check-input"{% if module_storelocator_map %} checked{% endif %}/>
+              </div>
+              <div class="form-text">{{ help_map }}</div>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label for="input-schema" class="col-sm-2 col-form-label">{{ entry_schema }}</label>
+            <div class="col-sm-10">
+              <div class="form-check form-switch form-switch-lg">
+                <input type="hidden" name="module_storelocator_schema" value="0"/>
+                <input type="checkbox" name="module_storelocator_schema" value="1" id="input-schema" class="form-check-input"{% if module_storelocator_schema %} checked{% endif %}/>
+              </div>
+              <div class="form-text">{{ help_schema }}</div>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{{ footer }}

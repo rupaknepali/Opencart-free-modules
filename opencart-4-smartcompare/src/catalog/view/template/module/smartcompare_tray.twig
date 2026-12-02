@@ -1,0 +1,133 @@
+<div id="sc-tray" class="sc-tray sc-{{ position }}" hidden>
+  <button type="button" class="sc-toggle" aria-expanded="true" aria-controls="sc-body">
+    <i class="fa-solid fa-arrow-right-arrow-left"></i> <span class="sc-title"></span> <i class="fa-solid fa-chevron-down sc-chevron"></i>
+  </button>
+  <div id="sc-body" class="sc-body">
+    <ul class="sc-items"></ul>
+    <div class="sc-foot">
+      <a href="#" class="btn btn-primary btn-sm sc-go"></a>
+      <button type="button" class="btn btn-link btn-sm sc-clear"></button>
+    </div>
+  </div>
+</div>
+<style>
+#sc-tray{position:fixed;bottom:1rem;z-index:1040;width:min(360px,calc(100vw - 2rem));background:var(--bs-body-bg,#fff);color:var(--bs-body-color,#212529);border:1px solid var(--bs-border-color,#dee2e6);border-radius:.75rem;box-shadow:0 .5rem 1.5rem rgba(0,0,0,.15);font-size:.925rem}
+#sc-tray.sc-left{left:1rem}#sc-tray.sc-right{right:1rem}
+#sc-tray[hidden]{display:none}
+#sc-tray .sc-toggle{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:.5rem;width:100%;padding:.65rem .9rem;font-weight:600;cursor:pointer}
+#sc-tray .sc-toggle:focus-visible{outline:2px solid var(--bs-primary,#0d6efd);outline-offset:-2px;border-radius:.75rem}
+#sc-tray .sc-chevron{margin-left:auto;transition:transform .2s}
+#sc-tray.sc-collapsed .sc-chevron{transform:rotate(180deg)}
+#sc-tray.sc-collapsed .sc-body{display:none}
+#sc-tray .sc-body{padding:0 .9rem .8rem}
+#sc-tray .sc-items{list-style:none;margin:0 0 .6rem;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem}
+#sc-tray .sc-item,#sc-tray .sc-slot{position:relative;aspect-ratio:1;border:1px solid var(--bs-border-color,#dee2e6);border-radius:.5rem;overflow:hidden;background:#fff}
+#sc-tray .sc-item img{width:100%;height:100%;object-fit:contain}
+#sc-tray .sc-slot{border-style:dashed;display:flex;align-items:center;justify-content:center;color:var(--bs-secondary-color,#6c757d);font-size:.75rem;text-align:center;padding:.25rem;background:transparent}
+#sc-tray .sc-remove{position:absolute;top:2px;right:2px;width:22px;height:22px;border:0;border-radius:50%;background:rgba(0,0,0,.65);color:#fff;font-size:.8rem;line-height:22px;padding:0;cursor:pointer}
+#sc-tray .sc-foot{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
+#sc-tray .sc-go.disabled{pointer-events:none;opacity:.5}
+@media (max-width:575.98px){ #sc-tray{bottom:.5rem;width:calc(100vw - 1rem)}#sc-tray.sc-left,#sc-tray.sc-right{left:.5rem;right:auto}}
+</style>
+<script>
+(function () {
+  var cfg = {{ config }};
+  var tray = document.getElementById('sc-tray');
+
+  if (!tray) {
+    return;
+  }
+
+  var list = tray.querySelector('.sc-items');
+  var go = tray.querySelector('.sc-go');
+  var clear = tray.querySelector('.sc-clear');
+  var toggle = tray.querySelector('.sc-toggle');
+  var KEY = 'sc-collapsed';
+
+  go.textContent = cfg.labels.compare;
+  go.href = cfg.compare;
+  clear.textContent = cfg.labels.clear;
+
+  function esc(s) {
+    var d = document.createElement('div');
+    d.textContent = s;
+    return d.innerHTML;
+  }
+
+  function render(items) {
+    tray.hidden = items.length === 0;
+    tray.querySelector('.sc-title').textContent = cfg.labels.title.replace('%s', items.length).replace('%s', 4);
+
+    var html = '';
+
+    items.forEach(function (p) {
+      html += '<li class="sc-item"><a href="' + esc(p.href) + '" title="' + esc(p.name) + '"><img src="' + esc(p.thumb) + '" alt="' + esc(p.name) + '" width="80" height="80"/></a>'
+        + '<button type="button" class="sc-remove" data-id="' + p.product_id + '" aria-label="' + esc(cfg.labels.remove + ' ' + p.name) + '">&times;</button></li>';
+    });
+
+    for (var i = items.length; i < 4; i++) {
+      html += '<li class="sc-slot">' + (i === items.length ? esc(cfg.labels.add_one) : '') + '</li>';
+    }
+
+    list.innerHTML = html;
+
+    // Comparing one product shows nothing useful, so the button waits for a second one.
+    go.classList.toggle('disabled', items.length < 2);
+    go.setAttribute('aria-disabled', items.length < 2 ? 'true' : 'false');
+  }
+
+  function send(url, body) {
+    return fetch(url, body ? {method: 'POST', body: body, credentials: 'same-origin'} : {credentials: 'same-origin', cache: 'no-store'})
+      .then(function (r) { return r.json(); })
+      .then(function (json) { render(json.items || []); })
+      .catch(function () {});
+  }
+
+  list.addEventListener('click', function (e) {
+    var button = e.target.closest('.sc-remove');
+
+    if (button) {
+      var body = new FormData();
+      body.append('product_id', button.dataset.id);
+      send(cfg.remove, body);
+    }
+  });
+
+  clear.addEventListener('click', function () {
+    var body = new FormData();
+    body.append('clear', '1');
+    send(cfg.remove, body);
+  });
+
+  function setCollapsed(on) {
+    tray.classList.toggle('sc-collapsed', on);
+    toggle.setAttribute('aria-expanded', on ? 'false' : 'true');
+    try { localStorage.setItem(KEY, on ? '1' : '0'); } catch (e) {}
+  }
+
+  toggle.addEventListener('click', function () {
+    setCollapsed(!tray.classList.contains('sc-collapsed'));
+  });
+
+  try { if (localStorage.getItem(KEY) === '1') { setCollapsed(true); } } catch (e) {}
+
+  // Core "Add to compare" buttons post through common.js with jQuery. Refresh the tray when one succeeds.
+  if (window.jQuery) {
+    jQuery(document).ajaxSuccess(function (event, xhr, settings) {
+      if (settings && settings.url && settings.url.indexOf('compare.add') !== -1) {
+        setCollapsed(false);
+        send(cfg.tray);
+      }
+    });
+  }
+
+  // Pages can come from the browser's back/forward cache with an old list.
+  window.addEventListener('pageshow', function (e) {
+    if (e.persisted) {
+      send(cfg.tray);
+    }
+  });
+
+  render(cfg.items);
+})();
+</script>

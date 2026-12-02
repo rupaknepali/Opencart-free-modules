@@ -1,0 +1,100 @@
+<div id="sc-toolbar" class="sc-toolbar">
+  <div class="form-check form-switch">
+    <input class="form-check-input" type="checkbox" role="switch" id="sc-highlight"{% if highlight %} checked{% endif %}/>
+    <label class="form-check-label" for="sc-highlight">{{ text_highlight }}</label>
+  </div>
+  <div class="form-check form-switch">
+    <input class="form-check-input" type="checkbox" role="switch" id="sc-only"{% if only %} checked{% endif %}/>
+    <label class="form-check-label" for="sc-only">{{ text_only }}</label>
+  </div>
+  <span id="sc-count" class="sc-count text-muted"></span>
+</div>
+<style>
+.sc-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1.5rem;margin:0 0 1rem;padding:.75rem 1rem;border:1px solid var(--bs-border-color);border-radius:.5rem;background:var(--bs-tertiary-bg)}
+.sc-toolbar .form-check{margin:0}
+.sc-count{font-size:.875rem;margin-left:auto}
+.sc-table table td:first-child{position:sticky;left:0;z-index:1;background:var(--bs-body-bg);font-weight:600;min-width:120px}
+.sc-table table td{min-width:160px}
+.sc-highlight tr.sc-diff > td:not(:first-child){background:rgba(var(--bs-warning-rgb),.18)}
+.sc-highlight tr.sc-diff > td:first-child{box-shadow:inset 4px 0 0 var(--bs-warning)}
+.sc-only tr.sc-same{display:none}
+.sc-only thead.sc-empty{display:none}
+</style>
+<script>
+// This toolbar is printed above the table, so wait until the whole page has been parsed.
+document.addEventListener('DOMContentLoaded', function () {
+  var wrap = document.querySelector('.sc-table');
+  var table = wrap ? wrap.querySelector('table') : null;
+
+  if (!table) {
+    return;
+  }
+
+  var highlight = document.getElementById('sc-highlight');
+  var only = document.getElementById('sc-only');
+  var count = document.getElementById('sc-count');
+  var label = {{ text_same|json_encode }};
+  var products = table.tBodies[0].rows[0].cells.length - 1;
+  var diff = 0, same = 0;
+
+  // A row is "the same" when every product cell has the same text (ignoring spacing and case).
+  // Rows with no first-column label (the add to cart / remove buttons) are left alone.
+  table.querySelectorAll('tr').forEach(function (row) {
+    var cells = Array.prototype.slice.call(row.children);
+
+    if (cells.length !== products + 1 || cells[0].textContent.trim() === '') {
+      return;
+    }
+
+    var values = cells.slice(1).map(function (td) {
+      var img = td.querySelector('img');
+      var text = td.textContent.replace(/\s+/g, ' ').trim().toLowerCase();
+
+      // Images and star ratings differ by markup, not text: compare those by what they show.
+      if (img && !text) {
+        text = 'img:' + img.getAttribute('src');
+      }
+
+      if (td.classList.contains('rating')) {
+        text = td.querySelectorAll('.fa-solid.fa-star').length + '|' + text;
+      }
+
+      return text;
+    });
+
+    var isSame = values.every(function (v) { return v === values[0]; });
+
+    row.classList.add(isSame ? 'sc-same' : 'sc-diff');
+    isSame ? same++ : diff++;
+  });
+
+  // Hide an attribute group heading when every attribute under it is the same.
+  table.querySelectorAll('thead').forEach(function (head, i) {
+    if (i === 0) {
+      return;
+    }
+
+    var next = head.nextElementSibling, any = false;
+
+    while (next && next.tagName === 'TBODY') {
+      if (next.querySelector('tr.sc-diff')) {
+        any = true;
+      }
+
+      next = next.nextElementSibling;
+    }
+
+    head.classList.toggle('sc-empty', !any);
+  });
+
+  function apply() {
+    table.classList.toggle('sc-highlight', highlight.checked);
+    table.classList.toggle('sc-only', only.checked);
+    count.textContent = label.replace('%s', same).replace('%s', diff);
+  }
+
+  highlight.addEventListener('change', apply);
+  only.addEventListener('change', apply);
+  apply();
+});
+</script>

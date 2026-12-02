@@ -1,0 +1,212 @@
+{{ header }}
+<div id="store-locator" class="container">
+  <ul class="breadcrumb">
+    {% for breadcrumb in breadcrumbs %}
+      <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+    {% endfor %}
+  </ul>
+  <div class="row">{{ column_left }}
+    <div id="content" class="col">{{ content_top }}
+      <h1>{{ heading_title|e }}</h1>
+      {% if intro %}<p class="lead sl-intro">{{ intro|e|nl2br }}</p>{% endif %}
+      {% if stores %}
+        <div class="sl-toolbar">
+          <div class="input-group">
+            <span class="input-group-text"><i class="fa-solid fa-magnifying-glass"></i></span>
+            <input type="search" id="sl-search" class="form-control" placeholder="{{ text_search }}" aria-label="{{ text_search }}" autocomplete="off"/>
+          </div>
+          {% if near_me %}<button type="button" id="sl-near" class="btn btn-primary"><i class="fa-solid fa-location-crosshairs"></i> {{ text_near_me }}</button>{% endif %}
+        </div>
+        <p id="sl-status" class="sl-status" aria-live="polite"></p>
+        <div class="row g-4">
+          <div class="{{ has_map ? 'col-lg-5' : 'col-12' }}">
+            <ul id="sl-list" class="sl-list{{ has_map ? '' : ' sl-grid' }}">
+              {% for store in stores %}
+                <li id="store-{{ store.id }}" class="sl-store" data-search="{{ store.search|e }}" data-lat="{{ store.lat }}" data-lng="{{ store.lng }}">
+                  {% if store.image %}<img src="{{ store.image }}" alt="{{ store.name|e }}" class="sl-photo" loading="lazy" width="400" height="260"/>{% endif %}
+                  <div class="sl-head">
+                    <h2 class="sl-name">{{ store.name|e }}</h2>
+                    <span class="sl-distance badge"></span>
+                  </div>
+                  <address class="sl-address">{{ store.address|e|nl2br }}</address>
+                  {% if store.telephone %}<p class="sl-phone"><i class="fa-solid fa-phone"></i> <a href="tel:{{ store.tel|e }}">{{ store.telephone|e }}</a></p>{% endif %}
+                  {% if store.open %}
+                    <div class="sl-hours"><strong><i class="fa-regular fa-clock"></i> {{ text_hours }}</strong><br/>{{ store.open|e|nl2br }}</div>
+                  {% endif %}
+                  {% if store.comment %}<p class="sl-comment">{{ store.comment|e|nl2br }}</p>{% endif %}
+                  <div class="sl-actions">
+                    <a href="{{ store.directions|e }}" target="_blank" rel="noopener" class="btn btn-sm btn-primary"><i class="fa-solid fa-diamond-turn-right"></i> {{ text_directions }}</a>
+                    {% if store.telephone %}<a href="tel:{{ store.tel|e }}" class="btn btn-sm btn-outline-secondary"><i class="fa-solid fa-phone"></i> {{ text_call }}</a>{% endif %}
+                    {% if has_map and store.lat is not same as('') %}<button type="button" class="btn btn-sm btn-outline-secondary sl-show"><i class="fa-solid fa-map-location-dot"></i> {{ text_show_map }}</button>{% endif %}
+                  </div>
+                </li>
+              {% endfor %}
+            </ul>
+            <p id="sl-none" class="sl-none" hidden>{{ text_no_match }}</p>
+          </div>
+          {% if has_map %}
+            <div class="col-lg-7">
+              <div class="sl-map-wrap">
+                <iframe id="sl-map" title="{{ text_map_title }}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                <p class="sl-credit">{{ text_map_credit }}</p>
+              </div>
+            </div>
+          {% endif %}
+        </div>
+      {% else %}
+        <p>{{ text_no_stores }}</p>
+      {% endif %}
+      {{ content_bottom }}
+    </div>
+    {{ column_right }}
+  </div>
+</div>
+{% if schema %}<script type="application/ld+json">{{ schema }}</script>{% endif %}
+<style>
+#store-locator .sl-toolbar{display:flex;gap:.75rem;flex-wrap:wrap;margin:1rem 0 .25rem}
+#store-locator .sl-toolbar .input-group{flex:1 1 260px}
+#store-locator .sl-status{min-height:1.5em;color:var(--bs-secondary-color);margin:.25rem 0 1rem}
+#store-locator .sl-list{list-style:none;margin:0;padding:0;display:grid;gap:1rem}
+#store-locator .sl-list:not(.sl-grid){max-height:70vh;overflow-y:auto;padding-right:.25rem}
+#store-locator .sl-grid{grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+#store-locator .sl-store{border:1px solid var(--bs-border-color);border-radius:.5rem;padding:1rem;background:var(--bs-body-bg);transition:border-color .2s,box-shadow .2s}
+#store-locator .sl-store.sl-active{border-color:var(--bs-primary);box-shadow:0 0 0 .2rem rgba(var(--bs-primary-rgb),.15)}
+#store-locator .sl-photo{width:100%;height:auto;border-radius:.375rem;margin-bottom:.75rem}
+#store-locator .sl-head{display:flex;justify-content:space-between;align-items:baseline;gap:.5rem}
+#store-locator .sl-name{font-size:1.15rem;margin:0 0 .5rem}
+#store-locator .sl-distance{background:var(--bs-primary);color:#fff;white-space:nowrap}
+#store-locator .sl-distance:empty{display:none}
+#store-locator .sl-address{margin-bottom:.5rem}
+#store-locator .sl-hours,#store-locator .sl-comment{font-size:.925rem;margin-bottom:.5rem}
+#store-locator .sl-actions{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.75rem}
+#store-locator .sl-map-wrap{position:sticky;top:1rem}
+#store-locator #sl-map{width:100%;height:70vh;min-height:320px;border:0;border-radius:.5rem;background:var(--bs-tertiary-bg)}
+#store-locator .sl-credit{font-size:.8rem;color:var(--bs-secondary-color);margin:.25rem 0 0}
+@media (max-width:991.98px){ #store-locator .sl-list:not(.sl-grid){max-height:none;overflow:visible}#store-locator #sl-map{height:45vh}#store-locator .sl-map-wrap{position:static}}
+</style>
+<script>
+(function () {
+  var root = document.getElementById('store-locator');
+  var list = document.getElementById('sl-list');
+
+  if (!root || !list) {
+    return;
+  }
+
+  var labels = {{ labels }};
+  var stores = Array.prototype.slice.call(list.querySelectorAll('.sl-store'));
+  var search = document.getElementById('sl-search');
+  var status = document.getElementById('sl-status');
+  var none = document.getElementById('sl-none');
+  var map = document.getElementById('sl-map');
+
+  function show(store) {
+    if (!map || store.dataset.lat === '') {
+      return;
+    }
+
+    var lat = parseFloat(store.dataset.lat), lng = parseFloat(store.dataset.lng), d = 0.01;
+
+    map.src = 'https://www.openstreetmap.org/export/embed.html?bbox=' + [lng - d * 1.6, lat - d, lng + d * 1.6, lat + d].map(function (n) { return n.toFixed(5); }).join('%2C') + '&layer=mapnik&marker=' + lat.toFixed(5) + '%2C' + lng.toFixed(5);
+
+    stores.forEach(function (s) { s.classList.toggle('sl-active', s === store); });
+  }
+
+  function firstVisibleWithMap() {
+    return stores.filter(function (s) { return !s.hidden && s.dataset.lat !== ''; })[0];
+  }
+
+  // Search filters as you type: name, address and postcode are all in data-search.
+  if (search) {
+    search.addEventListener('input', function () {
+      var q = search.value.trim().toLowerCase();
+      var shown = 0;
+
+      stores.forEach(function (s) {
+        s.hidden = q !== '' && s.dataset.search.indexOf(q) === -1;
+        shown += s.hidden ? 0 : 1;
+      });
+
+      none.hidden = shown > 0;
+
+      var first = firstVisibleWithMap();
+
+      if (first) {
+        show(first);
+      }
+    });
+  }
+
+  list.addEventListener('click', function (e) {
+    var button = e.target.closest('.sl-show');
+
+    if (button) {
+      show(button.closest('.sl-store'));
+
+      if (window.innerWidth < 992 && map) {
+        map.scrollIntoView({behavior: 'smooth', block: 'center'});
+      }
+    }
+  });
+
+  // Distance on a sphere (haversine). Runs only in the browser; the position is never sent anywhere.
+  function distance(lat1, lng1, lat2, lng2) {
+    var r = labels.unit === 'mi' ? 3958.8 : 6371, rad = Math.PI / 180;
+    var a = Math.pow(Math.sin((lat2 - lat1) * rad / 2), 2) + Math.cos(lat1 * rad) * Math.cos(lat2 * rad) * Math.pow(Math.sin((lng2 - lng1) * rad / 2), 2);
+
+    return 2 * r * Math.asin(Math.sqrt(a));
+  }
+
+  var near = document.getElementById('sl-near');
+
+  if (near) {
+    near.addEventListener('click', function () {
+      if (!navigator.geolocation) {
+        status.textContent = labels.denied;
+        return;
+      }
+
+      status.textContent = labels.locating;
+      near.disabled = true;
+
+      navigator.geolocation.getCurrentPosition(function (pos) {
+        var lat = pos.coords.latitude, lng = pos.coords.longitude;
+
+        stores.forEach(function (s) {
+          if (s.dataset.lat === '') {
+            s.dataset.km = '999999';
+            return;
+          }
+
+          var km = distance(lat, lng, parseFloat(s.dataset.lat), parseFloat(s.dataset.lng));
+
+          s.dataset.km = km;
+          s.querySelector('.sl-distance').textContent = (km < 10 ? km.toFixed(1) : Math.round(km)) + ' ' + labels.unit + ' ' + labels.away;
+        });
+
+        stores.sort(function (a, b) { return parseFloat(a.dataset.km) - parseFloat(b.dataset.km); });
+        stores.forEach(function (s) { list.appendChild(s); });
+
+        status.textContent = labels.nearest;
+        near.disabled = false;
+
+        var first = firstVisibleWithMap();
+
+        if (first) {
+          show(first);
+          list.scrollTop = 0;
+        }
+      }, function () {
+        status.textContent = labels.denied;
+        near.disabled = false;
+      }, {enableHighAccuracy: false, timeout: 10000, maximumAge: 600000});
+    });
+  }
+
+  // Open the store from the URL (#store-3), otherwise the first store with coordinates.
+  var target = location.hash ? document.getElementById(location.hash.slice(1)) : null;
+
+  show(target && target.classList.contains('sl-store') ? target : firstVisibleWithMap() || stores[0]);
+})();
+</script>
+{{ footer }}

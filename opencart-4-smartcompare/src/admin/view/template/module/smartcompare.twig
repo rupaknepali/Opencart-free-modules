@@ -1,0 +1,88 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="float-end">
+        <button type="submit" form="form-module" data-bs-toggle="tooltip" title="{{ button_save }}" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i></button>
+        <a href="{{ back }}" data-bs-toggle="tooltip" title="{{ button_back }}" class="btn btn-light"><i class="fa-solid fa-reply"></i></a>
+      </div>
+      <h1>{{ heading_title }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    <div class="card">
+      <div class="card-header"><i class="fa-solid fa-pencil"></i> {{ text_edit }}</div>
+      <div class="card-body">
+        <form id="form-module" action="{{ save }}" method="post" data-oc-toggle="ajax">
+          <div class="row mb-3">
+            <label for="input-status" class="col-sm-2 col-form-label">{{ entry_status }}</label>
+            <div class="col-sm-10">
+              <div class="form-check form-switch form-switch-lg">
+                <input type="hidden" name="module_smartcompare_status" value="0"/>
+                <input type="checkbox" name="module_smartcompare_status" value="1" id="input-status" class="form-check-input"{% if module_smartcompare_status %} checked{% endif %}/>
+              </div>
+            </div>
+          </div>
+
+          <h5 class="mt-4 mb-3 border-bottom pb-2">{{ text_tray }}</h5>
+          <div class="row mb-3">
+            <label for="input-tray" class="col-sm-2 col-form-label">{{ entry_tray }}</label>
+            <div class="col-sm-10">
+              <div class="form-check form-switch form-switch-lg">
+                <input type="hidden" name="module_smartcompare_tray" value="0"/>
+                <input type="checkbox" name="module_smartcompare_tray" value="1" id="input-tray" class="form-check-input"{% if module_smartcompare_tray %} checked{% endif %}/>
+              </div>
+              <div class="form-text">{{ help_tray }}</div>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label for="input-position" class="col-sm-2 col-form-label">{{ entry_position }}</label>
+            <div class="col-sm-10">
+              <select name="module_smartcompare_position" id="input-position" class="form-select">
+                <option value="left"{% if module_smartcompare_position == 'left' %} selected{% endif %}>{{ text_left }}</option>
+                <option value="right"{% if module_smartcompare_position == 'right' %} selected{% endif %}>{{ text_right }}</option>
+              </select>
+              <div class="form-text">{{ help_position }}</div>
+            </div>
+          </div>
+
+          <h5 class="mt-4 mb-3 border-bottom pb-2">{{ text_page }}</h5>
+          <div class="row mb-3">
+            <label for="input-differences" class="col-sm-2 col-form-label">{{ entry_differences }}</label>
+            <div class="col-sm-10">
+              <div class="form-check form-switch form-switch-lg">
+                <input type="hidden" name="module_smartcompare_differences" value="0"/>
+                <input type="checkbox" name="module_smartcompare_differences" value="1" id="input-differences" class="form-check-input"{% if module_smartcompare_differences %} checked{% endif %}/>
+              </div>
+              <div class="form-text">{{ help_differences }}</div>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label for="input-highlight" class="col-sm-2 col-form-label">{{ entry_highlight }}</label>
+            <div class="col-sm-10">
+              <div class="form-check form-switch form-switch-lg">
+                <input type="hidden" name="module_smartcompare_highlight" value="0"/>
+                <input type="checkbox" name="module_smartcompare_highlight" value="1" id="input-highlight" class="form-check-input"{% if module_smartcompare_highlight %} checked{% endif %}/>
+              </div>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label for="input-default-view" class="col-sm-2 col-form-label">{{ entry_default_view }}</label>
+            <div class="col-sm-10">
+              <select name="module_smartcompare_default_view" id="input-default-view" class="form-select">
+                <option value="all"{% if module_smartcompare_default_view == 'all' %} selected{% endif %}>{{ text_view_all }}</option>
+                <option value="differences"{% if module_smartcompare_default_view == 'differences' %} selected{% endif %}>{{ text_view_diff }}</option>
+              </select>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{{ footer }}
