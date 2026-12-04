@@ -1,0 +1,72 @@
+<style>
+.pc-box { margin: 1rem 0; padding: 1rem; border: 1px solid #dee2e6; border-radius: 10px; }
+.pc-box h4 { font-size: 1rem; margin: 0 0 .6rem; display: flex; align-items: center; gap: .5rem; }
+.pc-box form { display: flex; gap: .5rem; }
+.pc-box input { max-width: 14rem; text-transform: uppercase; }
+.pc-result { margin: .6rem 0 0; display: flex; gap: .5rem; align-items: flex-start; }
+.pc-result[hidden] { display: none; }
+.pc-ok { color: #1e7b34; }
+.pc-no { color: #b02a37; }
+</style>
+<div id="pc-box" class="pc-box" hidden>
+  <h4><i class="fa-solid fa-truck-fast"></i> {{ title|e }}</h4>
+  <form id="pc-form" novalidate>
+    <label for="pc-input" class="visually-hidden">{{ entry_postcode }}</label>
+    <input type="text" id="pc-input" name="postcode" maxlength="12" autocomplete="postal-code" placeholder="{{ entry_postcode }}" class="form-control"/>
+    <button type="submit" id="pc-button" class="btn btn-outline-secondary">{{ button_check }}</button>
+  </form>
+  <p id="pc-result" class="pc-result" role="status" aria-live="polite" hidden><i></i><span></span></p>
+</div>
+<script>
+(function () {
+  var url = '{{ url|e('js') }}', remember = {{ remember ? 'true' : 'false' }}, key = 'pc-postcode';
+
+  function ready(fn) { if (document.readyState !== 'loading') { fn(); } else { document.addEventListener('DOMContentLoaded', fn); } }
+
+  ready(function () {
+    var box = document.getElementById('pc-box');
+    var product = document.getElementById('product');
+    if (!box || !product) { return; }
+
+    // Sit right under the add to cart form.
+    product.parentNode.insertBefore(box, product.nextSibling);
+    box.hidden = false;
+
+    var form = document.getElementById('pc-form'), input = document.getElementById('pc-input');
+    var button = document.getElementById('pc-button'), result = document.getElementById('pc-result');
+
+    function show(ok, text) {
+      result.hidden = false;
+      result.className = 'pc-result ' + (ok ? 'pc-ok' : 'pc-no');
+      result.querySelector('i').className = 'fa-solid ' + (ok ? 'fa-circle-check' : 'fa-circle-xmark');
+      result.querySelector('span').textContent = text;
+    }
+
+    function check(postcode) {
+      button.disabled = true;
+      var body = new URLSearchParams(); body.append('postcode', postcode);
+      fetch(url, { method: 'POST', body: body, headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+        .then(function (r) { return r.json(); })
+        .then(function (json) {
+          if (json.error) { show(false, json.error); return; }
+          show(json.success, json.message);
+          input.value = json.postcode;
+          if (remember) { try { localStorage.setItem(key, json.postcode); } catch (e) {} }
+        })
+        .catch(function () { show(false, '{{ text_error|e('js') }}'); })
+        .finally(function () { button.disabled = false; });
+    }
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      check(input.value);
+    });
+
+    if (remember) {
+      var saved = null;
+      try { saved = localStorage.getItem(key); } catch (e) {}
+      if (saved) { input.value = saved; check(saved); }
+    }
+  });
+})();
+</script>

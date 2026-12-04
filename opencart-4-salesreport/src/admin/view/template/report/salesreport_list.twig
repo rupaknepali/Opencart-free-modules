@@ -1,0 +1,63 @@
+<p class="text-secondary mb-3">{{ text_period }}</p>
+<div class="row g-3 mb-4">
+  {% for tile in tiles %}
+    <div class="col-sm-6 col-xl-3">
+      <div class="sr-tile">
+        <div class="sr-tile-title">{{ tile.title }}</div>
+        <div class="sr-tile-value">{{ tile.value }}</div>
+        {% if tile.change is not null %}
+          <div class="small {{ tile.change >= 0 ? 'sr-up' : 'sr-down' }}"><i class="fa-solid {{ tile.change >= 0 ? 'fa-arrow-up' : 'fa-arrow-down' }}"></i> {{ tile.change|abs|number_format(1) }}%</div>
+        {% else %}
+          <div class="small text-secondary">&nbsp;</div>
+        {% endif %}
+      </div>
+    </div>
+  {% endfor %}
+</div>
+{% if rows %}
+  {% if group == 'month' and rows|length > 1 %}
+    <div class="sr-months" aria-hidden="true">
+      {% for row in rows %}<div style="height: {{ row.bar }}%;" title="{{ row.name|e }}: {{ row.revenue }}"></div>{% endfor %}
+    </div>
+    <div class="sr-months-labels mb-4" aria-hidden="true">
+      {% for row in rows %}<span>{{ row.name|slice(0, 3) }}</span>{% endfor %}
+    </div>
+  {% endif %}
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead>
+        <tr>
+          <th>{{ column_name }}</th>
+          <th class="text-end">{{ column_units }}</th>
+          <th class="text-end">{{ column_orders }}</th>
+          <th class="text-end">{{ column_revenue }}</th>
+          <th style="width: 22%;">{{ column_share }}</th>
+          {% if group != 'month' %}<th class="text-end">{{ column_change }}</th>{% endif %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in rows %}
+          <tr>
+            <td>{{ row.name|e }}</td>
+            <td class="text-end">{{ row.units }}</td>
+            <td class="text-end">{{ row.orders }}</td>
+            <td class="text-end">{{ row.revenue }}</td>
+            <td><div class="d-flex align-items-center gap-2"><div class="sr-bar flex-grow-1"><span style="width: {{ row.bar }}%;"></span></div><span class="small text-secondary" style="width: 3rem;">{{ row.share }}%</span></div></td>
+            {% if group != 'month' %}
+              <td class="text-end">
+                {% if row.change is null %}
+                  <span class="badge bg-info-subtle text-info-emphasis">{{ text_new }}</span>
+                {% else %}
+                  <span class="{{ row.change >= 0 ? 'sr-up' : 'sr-down' }}">{{ row.change >= 0 ? '+' : '' }}{{ row.change|number_format(1) }}%</span>
+                {% endif %}
+              </td>
+            {% endif %}
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if text_showing %}<p class="small text-secondary mb-0">{{ text_showing }}</p>{% endif %}
+{% else %}
+  <p class="text-center my-4">{{ text_no_results }}</p>
+{% endif %}

@@ -1,0 +1,124 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="float-end">
+        <button type="submit" form="form-module" data-bs-toggle="tooltip" title="{{ button_save }}" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i></button>
+        <a href="{{ back }}" data-bs-toggle="tooltip" title="{{ button_back }}" class="btn btn-light"><i class="fa-solid fa-reply"></i></a>
+      </div>
+      <h1>{{ heading_title }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    <div class="card">
+      <div class="card-header"><i class="fa-solid fa-pencil"></i> {{ text_edit }}</div>
+      <div class="card-body">
+        <form id="form-module" action="{{ save }}" method="post" data-oc-toggle="ajax">
+          <div class="row mb-3">
+            <label for="input-status" class="col-sm-2 col-form-label">{{ entry_status }}</label>
+            <div class="col-sm-10">
+              <div class="form-check form-switch form-switch-lg">
+                <input type="hidden" name="module_postcodecheck_status" value="0"/>
+                <input type="checkbox" name="module_postcodecheck_status" value="1" id="input-status" class="form-check-input"{% if module_postcodecheck_status %} checked{% endif %}/>
+              </div>
+            </div>
+          </div>
+
+          <h5 class="mt-4 mb-2 border-bottom pb-2">{{ text_rules }}</h5>
+          <p class="text-secondary">{{ text_rules_help }}</p>
+          <div class="table-responsive">
+            <table class="table table-bordered align-top">
+              <thead>
+                <tr>
+                  <th style="width: 40%;">{{ column_postcodes }}</th>
+                  <th>{{ column_message }}</th>
+                  <th style="width: 1%;"></th>
+                </tr>
+              </thead>
+              <tbody id="rules">
+                {% set rule_row = 0 %}
+                {% for rule in module_postcodecheck_rules %}
+                  <tr id="rule-row-{{ rule_row }}">
+                    <td>
+                      <textarea name="module_postcodecheck_rules[{{ rule_row }}][postcodes]" rows="3" id="input-rule-{{ rule_row }}-postcodes" class="form-control font-monospace">{{ rule.postcodes|e }}</textarea>
+                      <div id="error-rule-{{ rule_row }}-postcodes" class="invalid-feedback"></div>
+                    </td>
+                    <td>
+                      <input type="text" name="module_postcodecheck_rules[{{ rule_row }}][message]" value="{{ rule.message|e }}" id="input-rule-{{ rule_row }}-message" class="form-control"/>
+                      <div id="error-rule-{{ rule_row }}-message" class="invalid-feedback"></div>
+                    </td>
+                    <td><button type="button" onclick="$('#rule-row-{{ rule_row }}').remove();" data-bs-toggle="tooltip" title="{{ button_remove }}" class="btn btn-danger"><i class="fa-solid fa-minus-circle"></i></button></td>
+                  </tr>
+                  {% set rule_row = rule_row + 1 %}
+                {% endfor %}
+              </tbody>
+              <tfoot>
+                <tr>
+                  <td class="text-secondary small">{{ help_postcodes }}</td>
+                  <td class="text-secondary small">{{ help_message }}</td>
+                  <td><button type="button" id="button-rule-add" data-bs-toggle="tooltip" title="{{ button_rule_add }}" class="btn btn-primary"><i class="fa-solid fa-plus-circle"></i></button></td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+
+          <h5 class="mt-4 mb-3 border-bottom pb-2">{{ text_box }}</h5>
+          <div class="row mb-3">
+            <label for="input-title" class="col-sm-2 col-form-label">{{ entry_title }}</label>
+            <div class="col-sm-10">
+              <input type="text" name="module_postcodecheck_title" value="{{ module_postcodecheck_title|e }}" id="input-title" class="form-control"/>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label for="input-fail" class="col-sm-2 col-form-label">{{ entry_fail }}</label>
+            <div class="col-sm-10">
+              <input type="text" name="module_postcodecheck_fail" value="{{ module_postcodecheck_fail|e }}" id="input-fail" class="form-control"/>
+              <div class="form-text">{{ help_message }}</div>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label for="input-shipping-only" class="col-sm-2 col-form-label">{{ entry_shipping_only }}</label>
+            <div class="col-sm-10">
+              <div class="form-check form-switch form-switch-lg">
+                <input type="hidden" name="module_postcodecheck_shipping_only" value="0"/>
+                <input type="checkbox" name="module_postcodecheck_shipping_only" value="1" id="input-shipping-only" class="form-check-input"{% if module_postcodecheck_shipping_only %} checked{% endif %}/>
+              </div>
+              <div class="form-text">{{ help_shipping_only }}</div>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label for="input-remember" class="col-sm-2 col-form-label">{{ entry_remember }}</label>
+            <div class="col-sm-10">
+              <div class="form-check form-switch form-switch-lg">
+                <input type="hidden" name="module_postcodecheck_remember" value="0"/>
+                <input type="checkbox" name="module_postcodecheck_remember" value="1" id="input-remember" class="form-check-input"{% if module_postcodecheck_remember %} checked{% endif %}/>
+              </div>
+              <div class="form-text">{{ help_remember }}</div>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+<script type="text/javascript">
+var rule_row = {{ rule_row }};
+
+$('#button-rule-add').on('click', function () {
+    var html = '<tr id="rule-row-' + rule_row + '">';
+    html += '<td><textarea name="module_postcodecheck_rules[' + rule_row + '][postcodes]" rows="3" id="input-rule-' + rule_row + '-postcodes" class="form-control font-monospace"></textarea><div id="error-rule-' + rule_row + '-postcodes" class="invalid-feedback"></div></td>';
+    html += '<td><input type="text" name="module_postcodecheck_rules[' + rule_row + '][message]" value="" id="input-rule-' + rule_row + '-message" class="form-control"/><div id="error-rule-' + rule_row + '-message" class="invalid-feedback"></div></td>';
+    html += '<td><button type="button" onclick="$(\'#rule-row-' + rule_row + '\').remove();" title="{{ button_remove|e('js') }}" class="btn btn-danger"><i class="fa-solid fa-minus-circle"></i></button></td>';
+    html += '</tr>';
+
+    $('#rules').append(html);
+
+    rule_row++;
+});
+</script>
+{{ footer }}

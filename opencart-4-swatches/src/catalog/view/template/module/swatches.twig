@@ -1,0 +1,141 @@
+<style>
+.sw-group { display: flex; flex-wrap: wrap; gap: .5rem; margin: .25rem 0 .5rem; }
+.sw-item { --sw-size: 36px; position: relative; min-width: var(--sw-size); height: var(--sw-size); padding: 0; border: 1px solid #c9ced6; background: #fff; border-radius: 50%; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; overflow: hidden; transition: box-shadow .15s, border-color .15s; }
+.sw-square .sw-item { border-radius: 8px; }
+.sw-item.sw-text { border-radius: 999px; padding: 0 .9rem; font-size: .9rem; color: #212529; }
+.sw-square .sw-item.sw-text { border-radius: 8px; }
+.sw-item.sw-color { width: var(--sw-size); }
+.sw-item.sw-image { width: var(--sw-size); }
+.sw-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.sw-item:hover { border-color: #6c757d; }
+.sw-item:focus-visible { outline: 2px solid #1e5bd8; outline-offset: 2px; }
+.sw-item[aria-checked="true"] { border-color: #212529; box-shadow: 0 0 0 2px #fff, 0 0 0 4px #212529; }
+.sw-item.sw-text[aria-checked="true"] { background: #212529; color: #fff; box-shadow: none; }
+.sw-picked { font-weight: 400; color: #6c757d; }
+.sw-hidden { position: absolute !important; width: 1px !important; height: 1px !important; overflow: hidden !important; clip: rect(0 0 0 0) !important; white-space: nowrap !important; }
+</style>
+<script>
+(function () {
+  var cfg = {{ config }};
+
+  function ready(fn) { if (document.readyState !== 'loading') { fn(); } else { document.addEventListener('DOMContentLoaded', fn); } }
+
+  ready(function () {
+    var mainLink = document.querySelector('.magnific-popup a');
+    var mainImg = mainLink ? mainLink.querySelector('img') : null;
+
+    cfg.groups.forEach(function (group) {
+      var holder = document.getElementById('input-option-' + group.id);
+      if (!holder) { return; }
+
+      var block = holder.closest('.mb-3');
+      var heading = block ? block.querySelector('.form-label') : null;
+      var picked = null;
+
+      if (cfg.label && heading) {
+        picked = document.createElement('span');
+        picked.className = 'sw-picked';
+        heading.appendChild(picked);
+      }
+
+      var box = document.createElement('div');
+      box.className = 'sw-group' + (cfg.shape === 'square' ? ' sw-square' : '');
+      box.setAttribute('role', 'radiogroup');
+      if (heading) { box.setAttribute('aria-label', heading.textContent.trim()); }
+
+      var buttons = [];
+
+      function current() {
+        if (group.type === 'select') { return holder.value; }
+        var on = holder.querySelector('input:checked');
+        return on ? on.value : '';
+      }
+
+      function sync() {
+        var value = current();
+        buttons.forEach(function (b) {
+          var on = b.dataset.value === value;
+          b.setAttribute('aria-checked', on ? 'true' : 'false');
+          b.tabIndex = on || (!value && b === buttons[0]) ? 0 : -1;
+        });
+        var item = group.values.filter(function (v) { return String(v.id) === value; })[0];
+        if (picked) { picked.textContent = item ? ': ' + item.name : ''; }
+        if (item && item.thumb) {
+          // A gallery extension that swaps images from its thumbnails (such as Image Zoom) keeps
+          // its own state, so click its thumbnail instead of changing the image behind its back.
+          var thumb = document.querySelector('.magnific-popup a[data-iz="0"]') ? document.querySelector('.magnific-popup a[data-iz="' + item.index + '"]') : null;
+          if (thumb) {
+            thumb.click();
+          } else if (mainImg) {
+            mainImg.src = item.thumb;
+            mainLink.href = item.popup || item.thumb;
+          }
+        }
+      }
+
+      function pick(value) {
+        if (group.type === 'select') {
+          holder.value = value;
+          holder.dispatchEvent(new Event('change', { bubbles: true }));
+        } else {
+          var input = holder.querySelector('input[value="' + value + '"]');
+          if (input) { input.checked = true; input.dispatchEvent(new Event('change', { bubbles: true })); }
+        }
+        // Core only clears "required" errors on the next add to cart; clear this one now.
+        var error = document.getElementById('error-option-' + group.id);
+        if (error) { error.classList.remove('d-block'); }
+        holder.classList.remove('is-invalid');
+        sync();
+      }
+
+      group.values.forEach(function (v) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'sw-item sw-' + v.kind;
+        b.style.setProperty('--sw-size', cfg.size + 'px');
+        b.dataset.value = String(v.id);
+        b.setAttribute('role', 'radio');
+        var label = v.name + (v.price ? ' (' + v.price + ')' : '');
+        b.setAttribute('aria-label', label);
+        b.title = label;
+
+        if (v.kind === 'color') {
+          b.style.background = v.color;
+        } else if (v.kind === 'image') {
+          var img = document.createElement('img');
+          img.src = v.image; img.alt = ''; img.loading = 'lazy';
+          b.appendChild(img);
+        } else {
+          b.textContent = v.name;
+        }
+
+        b.addEventListener('click', function () { pick(b.dataset.value); });
+        b.addEventListener('keydown', function (e) {
+          var i = buttons.indexOf(b), next = null;
+          if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { next = buttons[(i + 1) % buttons.length]; }
+          if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { next = buttons[(i - 1 + buttons.length) % buttons.length]; }
+          if (next) { e.preventDefault(); next.focus(); pick(next.dataset.value); }
+        });
+
+        buttons.push(b);
+        box.appendChild(b);
+      });
+
+      // Keep the core inputs in the form for add to cart, only hide them.
+      if (group.type === 'select') {
+        holder.classList.add('sw-hidden');
+        holder.setAttribute('tabindex', '-1');
+        holder.setAttribute('aria-hidden', 'true');
+        holder.parentNode.insertBefore(box, holder.nextSibling);
+      } else {
+        Array.prototype.forEach.call(holder.children, function (c) { c.classList.add('sw-hidden'); });
+        holder.querySelectorAll('input').forEach(function (i) { i.tabIndex = -1; });
+        holder.appendChild(box);
+      }
+
+      holder.addEventListener('change', sync);
+      sync();
+    });
+  });
+})();
+</script>

@@ -1,0 +1,213 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="float-end">
+        <button type="button" id="button-run" data-bs-toggle="tooltip" title="{{ button_run }}" class="btn btn-warning"><i class="fa-solid fa-paper-plane"></i> {{ button_run }}</button>
+        <button type="submit" form="form-module" data-bs-toggle="tooltip" title="{{ button_save }}" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i></button>
+        <a href="{{ back }}" data-bs-toggle="tooltip" title="{{ button_back }}" class="btn btn-light"><i class="fa-solid fa-reply"></i></a>
+      </div>
+      <h1>{{ heading_title }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    {% if mail_off %}
+      <div class="alert alert-warning"><i class="fa-solid fa-triangle-exclamation"></i> {{ text_mail_off }}</div>
+    {% endif %}
+    <div class="row">
+      <div class="col-xl-7">
+        <div class="card mb-3">
+          <div class="card-header"><i class="fa-solid fa-pencil"></i> {{ text_edit }}</div>
+          <div class="card-body">
+            <form id="form-module" action="{{ save }}" method="post" data-oc-toggle="ajax">
+              <div class="row mb-3">
+                <label for="input-status" class="col-sm-3 col-form-label">{{ entry_status }}</label>
+                <div class="col-sm-9">
+                  <div class="form-check form-switch form-switch-lg">
+                    <input type="hidden" name="module_replenish_status" value="0"/>
+                    <input type="checkbox" name="module_replenish_status" value="1" id="input-status" class="form-check-input"{% if module_replenish_status %} checked{% endif %}/>
+                  </div>
+                </div>
+              </div>
+
+              <h5 class="mt-4 mb-2 border-bottom pb-2">{{ text_products }}</h5>
+              <p class="text-secondary">{{ text_products_help }}</p>
+              <div class="mb-3">
+                <label for="input-product" class="form-label">{{ entry_product }}</label>
+                <input type="text" name="product_name" value="" placeholder="{{ entry_product }}" id="input-product" data-oc-target="autocomplete-product" class="form-control" autocomplete="off"/>
+                <ul id="autocomplete-product" class="dropdown-menu"></ul>
+              </div>
+              <table class="table table-bordered align-middle">
+                <thead>
+                  <tr>
+                    <th>{{ column_product }}</th>
+                    <th style="width: 190px;">{{ column_days }}</th>
+                    <th style="width: 1%;"></th>
+                  </tr>
+                </thead>
+                <tbody id="products">
+                  {% for product in products %}
+                    <tr id="product-row-{{ product.product_id }}">
+                      <td>{{ product.name|e }}</td>
+                      <td>
+                        <input type="number" name="product[{{ product.product_id }}]" value="{{ product.days }}" min="1" max="365" id="input-product-{{ product.product_id }}" class="form-control"/>
+                        <div id="error-product-{{ product.product_id }}" class="invalid-feedback"></div>
+                      </td>
+                      <td><button type="button" onclick="$('#product-row-{{ product.product_id }}').remove();" title="{{ button_remove }}" class="btn btn-danger"><i class="fa-solid fa-minus-circle"></i></button></td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+
+              <h5 class="mt-4 mb-3 border-bottom pb-2">{{ text_email }}</h5>
+              <div class="row mb-3">
+                <label for="input-consent" class="col-sm-3 col-form-label">{{ entry_consent }}</label>
+                <div class="col-sm-9">
+                  <select name="module_replenish_consent" id="input-consent" class="form-select">
+                    <option value="newsletter"{% if module_replenish_consent != 'all' %} selected{% endif %}>{{ text_consent_news }}</option>
+                    <option value="all"{% if module_replenish_consent == 'all' %} selected{% endif %}>{{ text_consent_all }}</option>
+                  </select>
+                  <div class="form-text">{{ help_consent }}</div>
+                </div>
+              </div>
+              <div class="row mb-3">
+                <label for="input-subject" class="col-sm-3 col-form-label">{{ entry_subject }}</label>
+                <div class="col-sm-9">
+                  <input type="text" name="module_replenish_subject" value="{{ module_replenish_subject|e }}" id="input-subject" class="form-control"/>
+                  <div id="error-subject" class="invalid-feedback"></div>
+                </div>
+              </div>
+              <div class="row mb-3">
+                <label for="input-body" class="col-sm-3 col-form-label">{{ entry_body }}</label>
+                <div class="col-sm-9">
+                  <textarea name="module_replenish_body" rows="7" id="input-body" class="form-control">{{ module_replenish_body|e }}</textarea>
+                  <div id="error-body" class="invalid-feedback"></div>
+                  <div class="form-text">{{ text_placeholders }}</div>
+                </div>
+              </div>
+              <div class="row mb-3">
+                <label for="input-button" class="col-sm-3 col-form-label">{{ entry_button }}</label>
+                <div class="col-sm-9">
+                  <input type="text" name="module_replenish_button" value="{{ module_replenish_button|e }}" id="input-button" class="form-control"/>
+                  <div id="error-button" class="invalid-feedback"></div>
+                </div>
+              </div>
+              <div class="row mb-3">
+                <label for="input-window" class="col-sm-3 col-form-label">{{ entry_window }}</label>
+                <div class="col-sm-9">
+                  <input type="number" name="module_replenish_window" value="{{ module_replenish_window }}" min="1" max="90" id="input-window" class="form-control"/>
+                  <div class="form-text">{{ help_window }}</div>
+                </div>
+              </div>
+              <div class="row mb-3">
+                <label for="input-limit" class="col-sm-3 col-form-label">{{ entry_limit }}</label>
+                <div class="col-sm-9">
+                  <input type="number" name="module_replenish_limit" value="{{ module_replenish_limit }}" min="1" max="500" id="input-limit" class="form-control"/>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+      <div class="col-xl-5">
+        <div class="card mb-3">
+          <div class="card-header"><i class="fa-solid fa-clock"></i> {{ text_due }} ({{ due|length }})</div>
+          <div class="card-body">
+            <p class="text-secondary small">{{ text_due_help }}</p>
+            {% if due %}
+              <table class="table table-sm">
+                <thead><tr><th>{{ column_order }}</th><th>{{ column_email }}</th><th>{{ column_product }}</th><th>{{ column_ordered }}</th></tr></thead>
+                <tbody>
+                  {% for row in due %}
+                    <tr><td><a href="{{ row.order }}">#{{ row.order_id }}</a></td><td>{{ row.email|e }}</td><td>{{ row.name|e }}</td><td>{{ row.date_added }}</td></tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            {% else %}
+              <p class="mb-0">{{ text_no_due }}</p>
+            {% endif %}
+          </div>
+        </div>
+        <div class="card mb-3">
+          <div class="card-header"><i class="fa-solid fa-list"></i> {{ text_log }}</div>
+          <div class="card-body">
+            <p class="small">{{ text_stats }} {{ text_optouts }}: {{ optouts }}.</p>
+            {% if log %}
+              <table class="table table-sm">
+                <thead><tr><th>{{ column_order }}</th><th>{{ column_email }}</th><th>{{ column_product }}</th><th>{{ column_status }}</th><th>{{ column_date }}</th></tr></thead>
+                <tbody>
+                  {% for row in log %}
+                    <tr><td>#{{ row.order_id }}</td><td>{{ row.email|e }}</td><td>{{ row.name|e }}</td><td>{{ row.status }}{% if row.clicked %} <span class="badge bg-success">{{ text_clicked }}</span>{% endif %}</td><td>{{ row.date_added }}</td></tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            {% else %}
+              <p class="mb-0">{{ text_no_log }}</p>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script type="text/javascript">
+$('#input-product').autocomplete({
+    'source': function (request, response) {
+        $.ajax({
+            url: 'index.php?route=catalog/product.autocomplete&user_token={{ user_token }}&filter_name=' + encodeURIComponent(request),
+            dataType: 'json',
+            success: function (json) {
+                response($.map(json, function (item) {
+                    return {label: item['name'], value: item['product_id']};
+                }));
+            }
+        });
+    },
+    'select': function (item) {
+        $('#input-product').val('');
+
+        if ($('#product-row-' + item['value']).length) {
+            return;
+        }
+
+        var html = '<tr id="product-row-' + item['value'] + '">';
+        html += '<td class="product-name"></td>';
+        html += '<td><input type="number" name="product[' + item['value'] + ']" value="30" min="1" max="365" id="input-product-' + item['value'] + '" class="form-control"/><div id="error-product-' + item['value'] + '" class="invalid-feedback"></div></td>';
+        html += '<td><button type="button" onclick="$(\'#product-row-' + item['value'] + '\').remove();" title="{{ button_remove|e('js') }}" class="btn btn-danger"><i class="fa-solid fa-minus-circle"></i></button></td>';
+        html += '</tr>';
+
+        $('#products').append(html);
+        $('#product-row-' + item['value'] + ' .product-name').text(item['label']);
+    }
+});
+
+$('#button-run').on('click', function () {
+    var button = this;
+
+    $.ajax({
+        url: '{{ run|e('js') }}'.replaceAll('&amp;', '&'),
+        dataType: 'json',
+        beforeSend: function () { $(button).button('loading'); },
+        complete: function () { $(button).button('reset'); },
+        success: function (json) {
+            $('.alert-dismissible').remove();
+
+            if (json['error']) {
+                $('#alert').prepend('<div class="alert alert-danger alert-dismissible"><i class="fa-solid fa-circle-exclamation"></i> ' + json['error'] + ' <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
+            }
+
+            if (json['success']) {
+                $('#alert').prepend('<div class="alert alert-success alert-dismissible"><i class="fa-solid fa-circle-check"></i> ' + json['success'] + ' <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
+
+                setTimeout(function () { location.reload(); }, 1500);
+            }
+        }
+    });
+});
+</script>
+{{ footer }}
