@@ -1,0 +1,113 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="pull-right">
+        <button type="submit" form="form-module" data-toggle="tooltip" title="{{ button_save }}" class="btn btn-primary"><i class="fa fa-save"></i></button>
+        <a href="{{ cancel }}" data-toggle="tooltip" title="{{ button_cancel }}" class="btn btn-default"><i class="fa fa-reply"></i></a></div>
+      <h1>{{ heading_title }}</h1>
+      <ul class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+        <li><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+  <div class="container-fluid">
+    {% if error_warning %}
+    <div class="alert alert-danger alert-dismissible"><i class="fa fa-exclamation-circle"></i> {{ error_warning }}
+      <button type="button" class="close" data-dismiss="alert">&times;</button>
+    </div>
+    {% endif %}
+    <div class="alert alert-info"><i class="fa fa-info-circle"></i> {{ text_info }}</div>
+    <div class="panel panel-default">
+      <div class="panel-heading">
+        <h3 class="panel-title"><i class="fa fa-pencil"></i> {{ text_edit }}</h3>
+      </div>
+      <div class="panel-body">
+        <form action="{{ action }}" method="post" enctype="multipart/form-data" id="form-module" class="form-horizontal">
+          <div class="form-group">
+            <label class="col-sm-2 control-label" for="input-status">{{ entry_status }}</label>
+            <div class="col-sm-10">
+              <input type="hidden" name="module_ordertracking_status" value="0" />
+              <div class="checkbox"><label><input type="checkbox" name="module_ordertracking_status" value="1" id="input-status"{% if module_ordertracking_status %} checked="checked"{% endif %} /> {{ text_enabled }}</label></div>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="col-sm-2 control-label" for="input-order-status"><span data-toggle="tooltip" title="{{ help_order_status }}">{{ entry_order_status }}</span></label>
+            <div class="col-sm-10">
+              <select name="module_ordertracking_order_status_id" id="input-order-status" class="form-control">
+                <option value="0">{{ text_none }}</option>
+                {% for order_status in order_statuses %}
+                <option value="{{ order_status.order_status_id }}"{% if order_status.order_status_id == module_ordertracking_order_status_id %} selected="selected"{% endif %}>{{ order_status.name }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="col-sm-2 control-label" for="input-notify"><span data-toggle="tooltip" title="{{ help_notify }}">{{ entry_notify }}</span></label>
+            <div class="col-sm-10">
+              <input type="hidden" name="module_ordertracking_notify" value="0" />
+              <div class="checkbox"><label><input type="checkbox" name="module_ordertracking_notify" value="1" id="input-notify"{% if module_ordertracking_notify %} checked="checked"{% endif %} /> {{ text_enabled }}</label></div>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="col-sm-2 control-label" for="input-comment"><span data-toggle="tooltip" title="{{ help_comment }}">{{ entry_comment }}</span></label>
+            <div class="col-sm-10">
+              <textarea name="module_ordertracking_comment" rows="4" id="input-comment" class="form-control">{{ module_ordertracking_comment }}</textarea>
+            </div>
+          </div>
+          <fieldset>
+            <legend>{{ text_carriers }}</legend>
+            <p class="help-block">{{ help_carriers }}</p>
+            <div class="table-responsive">
+              <table class="table table-bordered table-hover">
+                <thead>
+                  <tr>
+                    <td class="text-left" style="width: 25%;">{{ entry_carrier_name }}</td>
+                    <td class="text-left">{{ entry_carrier_url }}</td>
+                    <td style="width: 1px;"></td>
+                  </tr>
+                </thead>
+                <tbody id="carrier-rows">
+                  {% set carrier_row = 0 %}
+                  {% for carrier in module_ordertracking_carriers %}
+                  <tr id="carrier-row-{{ carrier_row }}">
+                    <td class="text-left"><input type="text" name="module_ordertracking_carriers[{{ carrier_row }}][name]" value="{{ carrier.name }}" class="form-control" /></td>
+                    <td class="text-left"><input type="text" name="module_ordertracking_carriers[{{ carrier_row }}][url]" value="{{ carrier.url }}" class="form-control" />
+                      {% if error_carrier[carrier_row] %}<div class="text-danger">{{ error_carrier[carrier_row] }}</div>{% endif %}</td>
+                    <td class="text-left"><button type="button" onclick="$('#carrier-row-{{ carrier_row }}').remove();" class="btn btn-danger"><i class="fa fa-minus-circle"></i></button></td>
+                  </tr>
+                  {% set carrier_row = carrier_row + 1 %}
+                  {% endfor %}
+                </tbody>
+                <tfoot>
+                  <tr>
+                    <td colspan="2"></td>
+                    <td class="text-left"><button type="button" id="button-add-carrier" data-toggle="tooltip" title="{{ button_add_carrier }}" class="btn btn-primary"><i class="fa fa-plus-circle"></i></button></td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          </fieldset>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+<script type="text/javascript"><!--
+var carrier_row = {{ carrier_row }};
+
+$('#button-add-carrier').on('click', function() {
+	var html = '<tr id="carrier-row-' + carrier_row + '">';
+	html += '  <td class="text-left"><input type="text" name="module_ordertracking_carriers[' + carrier_row + '][name]" value="" class="form-control" /></td>';
+	html += '  <td class="text-left"><input type="text" name="module_ordertracking_carriers[' + carrier_row + '][url]" value="https://" class="form-control" /></td>';
+	html += '  <td class="text-left"><button type="button" onclick="$(\'#carrier-row-' + carrier_row + '\').remove();" class="btn btn-danger"><i class="fa fa-minus-circle"></i></button></td>';
+	html += '</tr>';
+
+	$('#carrier-rows').append(html);
+
+	carrier_row++;
+});
+//--></script>
+{{ footer }}

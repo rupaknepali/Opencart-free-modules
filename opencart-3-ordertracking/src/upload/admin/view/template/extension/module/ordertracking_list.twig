@@ -1,0 +1,29 @@
+{% if trackings %}
+<div class="table-responsive">
+  <table class="table table-bordered table-hover">
+    <thead>
+      <tr>
+        <td class="text-left">{{ column_carrier }}</td>
+        <td class="text-left">{{ column_tracking }}</td>
+        <td class="text-left">{{ column_date_added }}</td>
+        <td class="text-right">{{ column_action }}</td>
+      </tr>
+    </thead>
+    <tbody>
+      {% for tracking in trackings %}
+      <tr>
+        <td class="text-left">{{ tracking.carrier|e }}</td>
+        <td class="text-left"><code>{{ tracking.tracking_number|e }}</code></td>
+        <td class="text-left">{{ tracking.date_added }}</td>
+        <td class="text-right text-nowrap">
+          <a href="{{ tracking.url|e }}" target="_blank" rel="noopener noreferrer" class="btn btn-default btn-sm"><i class="fa fa-external-link"></i> {{ button_track }}</a>
+          {% if can_modify %}<button type="button" value="{{ tracking.order_tracking_id }}" class="btn btn-danger btn-sm ordertracking-remove"><i class="fa fa-trash-o"></i></button>{% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<p class="text-muted">{{ text_no_tracking }}</p>
+{% endif %}
