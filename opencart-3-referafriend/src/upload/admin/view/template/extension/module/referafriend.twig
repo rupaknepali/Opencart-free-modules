@@ -1,0 +1,160 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="pull-right">
+        <button type="submit" form="form-module" data-toggle="tooltip" title="{{ button_save }}" class="btn btn-primary"><i class="fa fa-save"></i></button>
+        <a href="{{ cancel }}" data-toggle="tooltip" title="{{ button_cancel }}" class="btn btn-default"><i class="fa fa-reply"></i></a>
+      </div>
+      <h1>{{ heading_title }}</h1>
+      <ul class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+        <li><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+  <div class="container-fluid">
+    {% if error_warning %}
+    <div class="alert alert-danger alert-dismissible"><i class="fa fa-exclamation-circle"></i> {{ error_warning }}
+      <button type="button" class="close" data-dismiss="alert">&times;</button>
+    </div>
+    {% endif %}
+    {% if success %}
+    <div class="alert alert-success alert-dismissible"><i class="fa fa-check-circle"></i> {{ success }}
+      <button type="button" class="close" data-dismiss="alert">&times;</button>
+    </div>
+    {% endif %}
+    <div class="alert alert-info"><i class="fa fa-info-circle"></i> {{ text_info }}</div>
+    <div class="panel panel-default">
+      <div class="panel-heading">
+        <h3 class="panel-title"><i class="fa fa-pencil"></i> {{ text_edit }}</h3>
+      </div>
+      <div class="panel-body">
+        <form action="{{ action }}" method="post" enctype="multipart/form-data" id="form-module" class="form-horizontal">
+          <div class="form-group">
+            <label class="col-sm-3 control-label" for="input-status">{{ entry_status }}</label>
+            <div class="col-sm-9">
+              <select name="module_referafriend_status" id="input-status" class="form-control" style="max-width: 200px;">
+                <option value="1"{% if module_referafriend_status %} selected="selected"{% endif %}>{{ text_enabled }}</option>
+                <option value="0"{% if not module_referafriend_status %} selected="selected"{% endif %}>{{ text_disabled }}</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group required{% if error_param %} has-error{% endif %}">
+            <label class="col-sm-3 control-label" for="input-param">{{ entry_param }}</label>
+            <div class="col-sm-9">
+              <input type="text" name="module_referafriend_param" value="{{ module_referafriend_param|e }}" id="input-param" class="form-control" style="max-width: 200px;"/>
+              <span class="help-block">{{ help_param }}</span>
+              {% if error_param %}<div class="text-danger">{{ error_param }}</div>{% endif %}
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="col-sm-3 control-label" for="input-days">{{ entry_days }}</label>
+            <div class="col-sm-9"><input type="number" name="module_referafriend_days" value="{{ module_referafriend_days|e }}" min="1" id="input-days" class="form-control" style="max-width: 200px;"/></div>
+          </div>
+          <fieldset>
+            <legend>{{ text_friend }}</legend>
+            <div class="form-group required{% if error_discount %} has-error{% endif %}">
+              <label class="col-sm-3 control-label" for="input-discount">{{ entry_discount }}</label>
+              <div class="col-sm-9">
+                <div class="input-group" style="max-width: 360px;">
+                  <input type="text" name="module_referafriend_discount" value="{{ module_referafriend_discount|e }}" id="input-discount" class="form-control"/>
+                  <span class="input-group-btn" style="width: 50%;">
+                    <select name="module_referafriend_discount_type" class="form-control">
+                      <option value="P"{% if module_referafriend_discount_type == 'P' %} selected="selected"{% endif %}>{{ text_percent }}</option>
+                      <option value="F"{% if module_referafriend_discount_type == 'F' %} selected="selected"{% endif %}>{{ text_fixed }} ({{ currency }})</option>
+                    </select>
+                  </span>
+                </div>
+                {% if error_discount %}<div class="text-danger">{{ error_discount }}</div>{% endif %}
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="col-sm-3 control-label" for="input-min-total">{{ entry_min_total }}</label>
+              <div class="col-sm-9"><input type="text" name="module_referafriend_min_total" value="{{ module_referafriend_min_total|e }}" id="input-min-total" class="form-control" style="max-width: 200px;"/></div>
+            </div>
+            <div class="form-group">
+              <label class="col-sm-3 control-label" for="input-valid">{{ entry_valid }}</label>
+              <div class="col-sm-9"><input type="number" name="module_referafriend_valid" value="{{ module_referafriend_valid|e }}" min="1" id="input-valid" class="form-control" style="max-width: 200px;"/></div>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>{{ text_referrer }}</legend>
+            <div class="form-group required{% if error_reward %} has-error{% endif %}">
+              <label class="col-sm-3 control-label" for="input-reward">{{ entry_reward }}</label>
+              <div class="col-sm-9">
+                <div class="input-group" style="max-width: 360px;">
+                  <input type="text" name="module_referafriend_reward" value="{{ module_referafriend_reward|e }}" id="input-reward" class="form-control"/>
+                  <span class="input-group-btn" style="width: 50%;">
+                    <select name="module_referafriend_reward_type" class="form-control">
+                      <option value="credit"{% if module_referafriend_reward_type == 'credit' %} selected="selected"{% endif %}>{{ text_credit }}</option>
+                      <option value="points"{% if module_referafriend_reward_type == 'points' %} selected="selected"{% endif %}>{{ text_points }}</option>
+                    </select>
+                  </span>
+                </div>
+                <span class="help-block">{{ help_reward|format(currency) }}</span>
+                {% if error_reward %}<div class="text-danger">{{ error_reward }}</div>{% endif %}
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="col-sm-3 control-label" for="input-reward-min">{{ entry_reward_min }}</label>
+              <div class="col-sm-9"><input type="text" name="module_referafriend_reward_min" value="{{ module_referafriend_reward_min|e }}" id="input-reward-min" class="form-control" style="max-width: 200px;"/></div>
+            </div>
+            <div class="form-group">
+              <label class="col-sm-3 control-label">{{ entry_reward_status }}</label>
+              <div class="col-sm-9">
+                <div class="well well-sm" style="height: 150px; overflow: auto;">
+                  {% for order_status in order_statuses %}
+                  <div class="checkbox">
+                    <label><input type="checkbox" name="module_referafriend_reward_status[]" value="{{ order_status.order_status_id }}"{% if order_status.order_status_id in module_referafriend_reward_status %} checked="checked"{% endif %}/> {{ order_status.name }}</label>
+                  </div>
+                  {% endfor %}
+                </div>
+                <span class="help-block">{{ help_reward_status }}</span>
+              </div>
+            </div>
+          </fieldset>
+        </form>
+      </div>
+    </div>
+    <div class="panel panel-default">
+      <div class="panel-heading">
+        <h3 class="panel-title"><i class="fa fa-user-plus"></i> {{ text_referrals }}</h3>
+      </div>
+      <div class="panel-body">
+        <div class="table-responsive">
+          <table class="table table-bordered table-hover">
+            <thead>
+              <tr>
+                <td class="text-left">{{ column_referrer }}</td>
+                <td class="text-left">{{ column_friend }}</td>
+                <td class="text-left">{{ column_coupon }}</td>
+                <td class="text-left">{{ column_ip }}</td>
+                <td class="text-left">{{ column_status }}</td>
+                <td class="text-left">{{ column_order }}</td>
+                <td class="text-left">{{ column_date }}</td>
+              </tr>
+            </thead>
+            <tbody>
+              {% for referral in referrals %}
+              <tr>
+                <td class="text-left"><a href="{{ referral.referrer_href }}">{{ referral.referrer|e }}</a></td>
+                <td class="text-left"><a href="{{ referral.friend_href }}">{{ referral.friend|e }}</a></td>
+                <td class="text-left">{{ referral.coupon }}</td>
+                <td class="text-left">{{ referral.ip|e }}</td>
+                <td class="text-left">{{ referral.status }}</td>
+                <td class="text-left">{% if referral.order_id %}<a href="{{ referral.order_href }}">#{{ referral.order_id }}</a>{% endif %}</td>
+                <td class="text-left">{{ referral.date_added }}</td>
+              </tr>
+              {% else %}
+              <tr><td colspan="7" class="text-center">{{ text_no_results }}</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{{ footer }}

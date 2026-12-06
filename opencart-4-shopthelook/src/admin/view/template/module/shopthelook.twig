@@ -1,0 +1,262 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="float-end">
+        <button type="submit" form="form-module" data-bs-toggle="tooltip" title="{{ button_save }}" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i></button>
+        <a href="{{ back }}" data-bs-toggle="tooltip" title="{{ button_back }}" class="btn btn-light"><i class="fa-solid fa-reply"></i></a>
+      </div>
+      <h1>{{ heading_title }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    <div class="alert alert-info"><i class="fa-solid fa-circle-info"></i> {{ text_info }}</div>
+    <div class="card">
+      <div class="card-header"><i class="fa-solid fa-pencil"></i> {{ text_edit }}</div>
+      <div class="card-body">
+        <form id="form-module" action="{{ save }}" method="post" data-oc-toggle="ajax">
+          <div class="row mb-3 required">
+            <label for="input-name" class="col-sm-2 col-form-label">{{ entry_name }}</label>
+            <div class="col-sm-10">
+              <input type="text" name="name" value="{{ name|e }}" id="input-name" class="form-control"/>
+              <div class="form-text">{{ help_name }}</div>
+              <div id="error-name" class="invalid-feedback"></div>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label for="input-title" class="col-sm-2 col-form-label">{{ entry_title }}</label>
+            <div class="col-sm-10">
+              <input type="text" name="title" value="{{ title|e }}" id="input-title" class="form-control"/>
+              <div class="form-text">{{ help_title }}</div>
+            </div>
+          </div>
+          <div class="row mb-3 required">
+            <label class="col-sm-2 col-form-label">{{ entry_image }}</label>
+            <div class="col-sm-10">
+              <div class="border rounded d-block" style="max-width: 160px;">
+                <img src="{{ thumb }}" alt="" title="" id="thumb-image" data-oc-placeholder="{{ placeholder }}" class="img-fluid"/> <input type="hidden" name="image" value="{{ image|e }}" id="input-image"/>
+                <div class="d-grid">
+                  <button type="button" data-oc-toggle="image" data-oc-target="#input-image" data-oc-thumb="#thumb-image" class="btn btn-primary rounded-0"><i class="fa-solid fa-pencil"></i> {{ button_edit }}</button>
+                  <button type="button" data-oc-toggle="clear" data-oc-target="#input-image" data-oc-thumb="#thumb-image" class="btn btn-warning rounded-0"><i class="fa-regular fa-trash-can"></i> {{ button_clear }}</button>
+                </div>
+              </div>
+              <div id="error-image" class="invalid-feedback"></div>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label for="input-width" class="col-sm-2 col-form-label">{{ entry_width }}</label>
+            <div class="col-sm-10">
+              <input type="number" name="width" value="{{ width }}" min="200" max="2400" id="input-width" class="form-control" style="max-width: 160px;"/>
+              <div class="form-text">{{ help_width }}</div>
+            </div>
+          </div>
+          <div class="row mb-3 required">
+            <label class="col-sm-2 col-form-label">{{ entry_hotspot }}</label>
+            <div class="col-sm-10">
+              <p id="stl-hint" class="form-text mt-2">{{ text_no_image }}</p>
+              <div id="stl-editor" class="stl-editor">
+                <img id="stl-image" src="" alt=""/>
+              </div>
+              <div class="table-responsive mt-3">
+                <table id="stl-table" class="table table-bordered table-sm align-middle">
+                  <thead>
+                    <tr>
+                      <th style="width: 50px;">{{ column_number }}</th>
+                      <th style="width: 120px;">{{ column_x }}</th>
+                      <th style="width: 120px;">{{ column_y }}</th>
+                      <th>{{ column_product }}</th>
+                      <th style="width: 50px;"></th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+              <input type="hidden" name="hotspot_check" value="" id="input-hotspot"/>
+              <div id="error-hotspot" class="invalid-feedback"></div>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label for="input-status" class="col-sm-2 col-form-label">{{ entry_status }}</label>
+            <div class="col-sm-10">
+              <div class="form-check form-switch form-switch-lg">
+                <input type="hidden" name="status" value="0"/>
+                <input type="checkbox" name="status" value="1" id="input-status" class="form-check-input"{% if status %} checked{% endif %}/>
+              </div>
+            </div>
+          </div>
+          <input type="hidden" name="module_id" value="{{ module_id }}" id="input-module-id"/>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+<style>
+.stl-editor { position: relative; display: none; max-width: 100%; cursor: crosshair; user-select: none; }
+.stl-editor img { display: block; max-width: 100%; height: auto; }
+.stl-dot { position: absolute; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%; background: #fff; color: #222; border: 3px solid #f6821f; font: 700 13px/24px sans-serif; text-align: center; cursor: move; box-shadow: 0 2px 6px rgba(0,0,0,.35); }
+.stl-dot.active { background: #f6821f; color: #fff; }
+</style>
+<script type="text/javascript"><!--
+var stl_base = '{{ image_base|escape('js') }}';
+var stl_row = 0;
+var stl_dragging = null;
+var stl_moved = false;
+
+function stlNumber() {
+    $('#stl-table tbody tr').each(function(i) {
+        var id = $(this).attr('data-row');
+
+        $(this).find('.stl-number').text(i + 1);
+        $('#stl-dot-' + id).text(i + 1);
+    });
+}
+
+function stlAdd(x, y, product_id, name) {
+    var id = stl_row++;
+
+    var html = '<tr id="stl-row-' + id + '" data-row="' + id + '">';
+    html += '  <td class="stl-number"></td>';
+    html += '  <td><input type="number" step="0.1" min="0" max="100" name="hotspot[' + id + '][x]" value="' + x + '" class="form-control form-control-sm stl-x"/></td>';
+    html += '  <td><input type="number" step="0.1" min="0" max="100" name="hotspot[' + id + '][y]" value="' + y + '" class="form-control form-control-sm stl-y"/></td>';
+    html += '  <td><input type="text" value="" id="stl-name-' + id + '" data-oc-target="autocomplete-stl-' + id + '" class="form-control form-control-sm" autocomplete="off"/><ul id="autocomplete-stl-' + id + '" class="dropdown-menu"></ul>';
+    html += '  <input type="hidden" name="hotspot[' + id + '][product_id]" value="' + product_id + '" class="stl-product"/></td>';
+    html += '  <td class="text-end"><button type="button" class="btn btn-danger btn-sm stl-remove"><i class="fa-solid fa-circle-minus"></i></button></td>';
+    html += '</tr>';
+
+    $('#stl-table tbody').append(html);
+    $('#stl-name-' + id).val(name);
+
+    $('#stl-editor').append('<span id="stl-dot-' + id + '" class="stl-dot" data-row="' + id + '" style="left: ' + x + '%; top: ' + y + '%;"></span>');
+
+    $('#stl-name-' + id).autocomplete({
+        source: function(request, response) {
+            $.ajax({
+                url: 'index.php?route=catalog/product.autocomplete&user_token={{ user_token }}&filter_name=' + encodeURIComponent(request),
+                dataType: 'json',
+                success: function(json) {
+                    response($.map(json, function(item) {
+                        return {label: item['name'], value: item['product_id']};
+                    }));
+                }
+            });
+        },
+        select: function(item) {
+            $('#stl-name-' + id).val(item['label']);
+            $('#stl-row-' + id + ' .stl-product').val(item['value']);
+        }
+    });
+
+    stlNumber();
+
+    return id;
+}
+
+function stlLoad() {
+    var image = $('#input-image').val();
+
+    if (image) {
+        $('#stl-image').attr('src', stl_base + image);
+        $('#stl-editor').css('display', 'inline-block');
+        $('#stl-hint').text('{{ text_editor|escape('js') }}');
+    } else {
+        $('#stl-editor').hide();
+        $('#stl-hint').text('{{ text_no_image|escape('js') }}');
+    }
+}
+
+function stlPoint(e) {
+    var rect = document.getElementById('stl-image').getBoundingClientRect();
+
+    var x = Math.max(0, Math.min(100, (e.clientX - rect.left) / rect.width * 100));
+    var y = Math.max(0, Math.min(100, (e.clientY - rect.top) / rect.height * 100));
+
+    return {x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10};
+}
+
+// Add a hotspot where the image is clicked
+$('#stl-editor').on('click', function(e) {
+    if (stl_moved || $(e.target).hasClass('stl-dot')) {
+        stl_moved = false;
+
+        return;
+    }
+
+    var point = stlPoint(e);
+    var id = stlAdd(point.x, point.y, 0, '');
+
+    $('#stl-name-' + id).trigger('focus');
+});
+
+// Drag a dot to move it
+$('#stl-editor').on('mousedown', '.stl-dot', function(e) {
+    e.preventDefault();
+
+    stl_dragging = $(this).attr('data-row');
+    stl_moved = false;
+
+    $('.stl-dot').removeClass('active');
+    $(this).addClass('active');
+});
+
+$(document).on('mousemove', function(e) {
+    if (stl_dragging === null) {
+        return;
+    }
+
+    var point = stlPoint(e);
+
+    stl_moved = true;
+
+    $('#stl-dot-' + stl_dragging).css({left: point.x + '%', top: point.y + '%'});
+    $('#stl-row-' + stl_dragging + ' .stl-x').val(point.x);
+    $('#stl-row-' + stl_dragging + ' .stl-y').val(point.y);
+});
+
+$(document).on('mouseup', function() {
+    stl_dragging = null;
+});
+
+// Typing a position moves the dot
+$('#stl-table').on('input', '.stl-x, .stl-y', function() {
+    var row = $(this).closest('tr');
+
+    $('#stl-dot-' + row.attr('data-row')).css({left: row.find('.stl-x').val() + '%', top: row.find('.stl-y').val() + '%'});
+});
+
+$('#stl-table').on('click', '.stl-remove', function() {
+    var row = $(this).closest('tr');
+
+    $('#stl-dot-' + row.attr('data-row')).remove();
+    row.remove();
+
+    stlNumber();
+});
+
+$('#stl-table').on('focusin', 'tr', function() {
+    $('.stl-dot').removeClass('active');
+    $('#stl-dot-' + $(this).attr('data-row')).addClass('active');
+});
+
+// The file manager changes the hidden input without an event, so watch it.
+var stl_image = $('#input-image').val();
+
+setInterval(function() {
+    if ($('#input-image').val() !== stl_image) {
+        stl_image = $('#input-image').val();
+
+        stlLoad();
+    }
+}, 400);
+
+{% for hotspot in hotspots %}
+stlAdd({{ hotspot.x }}, {{ hotspot.y }}, {{ hotspot.product_id }}, '{{ hotspot.name|escape('js') }}');
+{% endfor %}
+
+stlLoad();
+//--></script>
+{{ footer }}

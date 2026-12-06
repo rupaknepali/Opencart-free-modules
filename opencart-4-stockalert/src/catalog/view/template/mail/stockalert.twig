@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8"/>
+<title>{{ title|e }}</title>
+</head>
+<body style="font-family: Arial, Helvetica, sans-serif; font-size: 14px; color: #222222; margin: 0; padding: 20px; background: #f4f5f7;">
+<div style="max-width: 640px; margin: 0 auto; background: #ffffff; border-radius: 8px; padding: 24px;">
+  <h2 style="margin: 0 0 12px; font-size: 20px;">{{ title|e }}</h2>
+  <p style="margin: 0 0 16px;">{{ intro }}</p>
+  <table style="width: 100%; border-collapse: collapse;">
+    <thead>
+      <tr>
+        <th style="text-align: left; padding: 8px; border-bottom: 2px solid #dddddd;">{{ column_product }}</th>
+        <th style="text-align: left; padding: 8px; border-bottom: 2px solid #dddddd;">{{ column_model }}</th>
+        <th style="text-align: right; padding: 8px; border-bottom: 2px solid #dddddd;">{{ column_quantity }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for item in items %}
+        <tr>
+          <td style="padding: 8px; border-bottom: 1px solid #eeeeee;">{{ item.name|e }}{% if item.option %}<br/><small style="color: #666666;">{{ item.option|e }}</small>{% endif %}</td>
+          <td style="padding: 8px; border-bottom: 1px solid #eeeeee;">{{ item.model|e }}</td>
+          <td style="padding: 8px; border-bottom: 1px solid #eeeeee; text-align: right; font-weight: bold; color: {% if item.quantity <= 0 %}#c62828{% else %}#e65100{% endif %};">{{ item.quantity }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p style="margin: 20px 0 0; font-size: 12px; color: #777777;">{{ text_footer }}</p>
+</div>
+</body>
+</html>

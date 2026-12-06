@@ -1,0 +1,121 @@
+{% if title %}<h3>{{ title }}</h3>{% endif %}
+<div id="{{ id }}" class="stl mb-4">
+  <div class="stl-frame">
+    <img src="{{ image }}" alt="{{ title ? title|e : name|e }}" width="{{ width }}" height="{{ height }}" class="stl-image" loading="lazy"/>
+    {% for hotspot in hotspots %}
+      <div class="stl-spot{% if hotspot.x > 55 %} stl-left{% endif %}{% if hotspot.y > 55 %} stl-up{% endif %}" style="left: {{ hotspot.x }}%; top: {{ hotspot.y }}%;">
+        <button type="button" class="stl-dot" aria-expanded="false" aria-label="{{ text_hotspot|format(hotspot.name)|e }}"><span></span></button>
+        <div class="stl-card" role="dialog" aria-label="{{ hotspot.name|e }}">
+          <button type="button" class="stl-close" aria-label="{{ button_close }}">&times;</button>
+          <a href="{{ hotspot.href }}" class="stl-thumb"><img src="{{ hotspot.thumb }}" alt="{{ hotspot.name|e }}" width="120" height="120" loading="lazy"/></a>
+          <div class="stl-body">
+            <a href="{{ hotspot.href }}" class="stl-name">{{ hotspot.name }}</a>
+            {% if hotspot.price %}
+              <div class="stl-price">
+                {% if hotspot.special %}<span class="price-new">{{ hotspot.special }}</span> <span class="price-old">{{ hotspot.price }}</span>{% else %}<span class="price-new">{{ hotspot.price }}</span>{% endif %}
+              </div>
+            {% endif %}
+            {% if hotspot.has_options %}
+              <a href="{{ hotspot.href }}" class="btn btn-primary btn-sm">{{ text_options }}</a>
+            {% else %}
+              <button type="button" onclick="cart.add('{{ hotspot.product_id }}', '{{ hotspot.minimum }}');" class="btn btn-primary btn-sm"><i class="fa fa-shopping-cart"></i> {{ button_cart }}</button>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+<style>
+.stl-frame { position: relative; display: inline-block; max-width: 100%; line-height: 0; }
+.stl-image { display: block; max-width: 100%; height: auto; border-radius: 8px; }
+.stl-spot { position: absolute; z-index: 2; line-height: 1.4; }
+.stl-spot.open { z-index: 5; }
+.stl-dot { position: relative; width: 34px; height: 34px; margin: -17px 0 0 -17px; padding: 0; border: 0; border-radius: 50%; background: rgba(255,255,255,.55); cursor: pointer; }
+.stl-dot span { position: absolute; inset: 8px; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.4); }
+.stl-dot::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 2px solid #fff; animation: stl-pulse 2s infinite; }
+.stl-spot.open .stl-dot span, .stl-dot:focus-visible span { background: #229ac8; }
+@keyframes stl-pulse { 0% { transform: scale(1); opacity: .9; } 100% { transform: scale(1.8); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .stl-dot::after { animation: none; } }
+.stl-card { display: none; position: absolute; top: 24px; left: -20px; width: 260px; padding: 12px; gap: 10px; background: #fff; color: #222; border-radius: 10px; box-shadow: 0 8px 28px rgba(0,0,0,.25); text-align: left; }
+.stl-spot.open .stl-card { display: flex; }
+.stl-left .stl-card { left: auto; right: -20px; }
+.stl-up .stl-card { top: auto; bottom: 24px; }
+.stl-thumb img { width: 80px; height: 80px; object-fit: cover; border-radius: 6px; }
+.stl-body { flex: 1; min-width: 0; }
+.stl-name { display: block; font-weight: 600; color: inherit; text-decoration: none; margin-bottom: 4px; padding-right: 14px; }
+.stl-price { margin-bottom: 8px; }
+.stl-price .price-old { text-decoration: line-through; color: #999; font-size: .9em; }
+.stl-close { position: absolute; top: 4px; right: 8px; border: 0; background: none; font-size: 20px; line-height: 1; color: #666; }
+@media (max-width: 575px) { .stl-card { width: 220px; } }
+</style>
+<script type="text/javascript"><!--
+(function() {
+    var root = document.getElementById('{{ id }}');
+
+    function closeAll(except) {
+        root.querySelectorAll('.stl-spot.open').forEach(function(spot) {
+            if (spot !== except) {
+                spot.classList.remove('open');
+                spot.querySelector('.stl-dot').setAttribute('aria-expanded', 'false');
+            }
+        });
+    }
+
+    root.querySelectorAll('.stl-spot').forEach(function(spot) {
+        var dot = spot.querySelector('.stl-dot');
+
+        dot.addEventListener('click', function(e) {
+            e.stopPropagation();
+
+            closeAll(spot);
+
+            var open = spot.classList.toggle('open');
+
+            dot.setAttribute('aria-expanded', open ? 'true' : 'false');
+
+            // Keep the card inside the screen on phones.
+            var card = spot.querySelector('.stl-card');
+
+            card.style.transform = '';
+
+            if (open) {
+                var rect = card.getBoundingClientRect();
+                var screen = document.documentElement.clientWidth;
+                var shift = 0;
+
+                if (rect.right > screen - 8) {
+                    shift = screen - 8 - rect.right;
+                }
+
+                if (rect.left + shift < 8) {
+                    shift = 8 - rect.left;
+                }
+
+                if (shift) {
+                    card.style.transform = 'translateX(' + Math.round(shift) + 'px)';
+                }
+            }
+        });
+
+        spot.querySelector('.stl-close').addEventListener('click', function() {
+            closeAll(null);
+            dot.focus();
+        });
+
+        spot.querySelector('.stl-card').addEventListener('click', function(e) {
+            e.stopPropagation();
+        });
+    });
+
+    document.addEventListener('click', function() {
+        closeAll(null);
+    });
+
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            closeAll(null);
+        }
+    });
+})();
+//--></script>

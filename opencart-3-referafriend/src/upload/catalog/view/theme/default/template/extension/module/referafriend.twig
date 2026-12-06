@@ -1,0 +1,79 @@
+{{ header }}
+<div id="account-referafriend" class="container">
+  <ul class="breadcrumb">
+    {% for breadcrumb in breadcrumbs %}
+    <li><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+    {% endfor %}
+  </ul>
+  <div class="row">{{ column_left }}
+    {% if column_left and column_right %}
+    {% set class = 'col-sm-6' %}
+    {% elseif column_left or column_right %}
+    {% set class = 'col-sm-9' %}
+    {% else %}
+    {% set class = 'col-sm-12' %}
+    {% endif %}
+    <div id="content" class="{{ class }}">{{ content_top }}
+      <h1>{{ heading_title }}</h1>
+      <p class="lead">{{ text_offer }}</p>
+      <div class="well">
+        <label for="raf-link"><strong>{{ text_link }}</strong></label>
+        <div class="input-group">
+          <input type="text" value="{{ link|e }}" id="raf-link" class="form-control" readonly="readonly"/>
+          <span class="input-group-btn"><button type="button" id="raf-copy" class="btn btn-primary"><i class="fa fa-clipboard"></i> <span>{{ text_copy }}</span></button></span>
+        </div>
+        <p style="margin: 15px 0 0;">{{ text_share }}:
+          <a href="{{ share_email|e }}" class="btn btn-default btn-sm"><i class="fa fa-envelope"></i> Email</a>
+          <a href="{{ share_whatsapp|e }}" target="_blank" rel="noopener" class="btn btn-default btn-sm"><i class="fa fa-whatsapp"></i> WhatsApp</a>
+          <a href="{{ share_x|e }}" target="_blank" rel="noopener" class="btn btn-default btn-sm"><i class="fa fa-twitter"></i> X</a>
+        </p>
+      </div>
+      <h2>{{ text_how }}</h2>
+      <ol>
+        <li>{{ text_step_1 }}</li>
+        <li>{{ text_step_2 }}</li>
+        <li>{{ text_step_3 }}</li>
+      </ol>
+      <h2>{{ text_referrals }}</h2>
+      {% if referrals %}
+      <div class="table-responsive">
+        <table class="table table-bordered table-hover">
+          <thead>
+            <tr>
+              <td class="text-left">{{ column_name }}</td>
+              <td class="text-left">{{ column_status }}</td>
+              <td class="text-left">{{ column_date }}</td>
+            </tr>
+          </thead>
+          <tbody>
+            {% for referral in referrals %}
+            <tr>
+              <td class="text-left">{{ referral.name|e }}</td>
+              <td class="text-left">{{ referral.status }}</td>
+              <td class="text-left">{{ referral.date_added }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <p>{{ text_no_referrals }}</p>
+      {% endif %}
+      {{ content_bottom }}</div>
+    {{ column_right }}</div>
+</div>
+<script type="text/javascript"><!--
+$('#raf-copy').on('click', function() {
+	var input = document.getElementById('raf-link');
+	var label = $(this).find('span');
+
+	input.select();
+
+	(navigator.clipboard ? navigator.clipboard.writeText(input.value) : Promise.resolve(document.execCommand('copy'))).then(function() {
+		label.text('{{ text_copied|escape('js') }}');
+
+		setTimeout(function() { label.text('{{ text_copy|escape('js') }}'); }, 2000);
+	});
+});
+//--></script>
+{{ footer }}

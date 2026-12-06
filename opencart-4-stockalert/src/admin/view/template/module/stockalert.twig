@@ -1,0 +1,134 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="float-end">
+        <button type="submit" form="form-module" data-bs-toggle="tooltip" title="{{ button_save }}" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i></button>
+        <a href="{{ back }}" data-bs-toggle="tooltip" title="{{ button_back }}" class="btn btn-light"><i class="fa-solid fa-reply"></i></a>
+      </div>
+      <h1>{{ heading_title }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    {% if mail_off %}
+      <div class="alert alert-warning"><i class="fa-solid fa-triangle-exclamation"></i> {{ text_mail_off|format(setting_mail) }}</div>
+    {% endif %}
+    <div class="alert alert-info"><i class="fa-solid fa-circle-info"></i> {{ text_info }}</div>
+    <form id="form-module" action="{{ save }}" method="post" data-oc-toggle="ajax">
+      <div class="card mb-3">
+        <div class="card-header"><i class="fa-solid fa-pencil"></i> {{ text_edit }}</div>
+        <div class="card-body">
+          <div class="row mb-3">
+            <label for="input-status" class="col-sm-3 col-form-label">{{ entry_status }}</label>
+            <div class="col-sm-9">
+              <div class="form-check form-switch form-switch-lg">
+                <input type="hidden" name="module_stockalert_status" value="0"/>
+                <input type="checkbox" name="module_stockalert_status" value="1" id="input-status" class="form-check-input"{% if module_stockalert_status %} checked{% endif %}/>
+              </div>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label for="input-threshold" class="col-sm-3 col-form-label">{{ entry_threshold }}</label>
+            <div class="col-sm-9">
+              <input type="number" name="module_stockalert_threshold" value="{{ module_stockalert_threshold|e }}" min="0" step="1" id="input-threshold" class="form-control" style="max-width: 200px;"/>
+              <div class="form-text">{{ help_threshold }}</div>
+              <div id="error-threshold" class="invalid-feedback"></div>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label for="input-options" class="col-sm-3 col-form-label">{{ entry_options }}</label>
+            <div class="col-sm-9">
+              <div class="form-check form-switch form-switch-lg">
+                <input type="hidden" name="module_stockalert_options" value="0"/>
+                <input type="checkbox" name="module_stockalert_options" value="1" id="input-options" class="form-check-input"{% if module_stockalert_options %} checked{% endif %}/>
+              </div>
+              <div class="form-text">{{ help_options }}</div>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label for="input-instant" class="col-sm-3 col-form-label">{{ entry_instant }}</label>
+            <div class="col-sm-9">
+              <div class="form-check form-switch form-switch-lg">
+                <input type="hidden" name="module_stockalert_instant" value="0"/>
+                <input type="checkbox" name="module_stockalert_instant" value="1" id="input-instant" class="form-check-input"{% if module_stockalert_instant %} checked{% endif %}/>
+              </div>
+              <div class="form-text">{{ help_instant }}</div>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label for="input-digest" class="col-sm-3 col-form-label">{{ entry_digest }}</label>
+            <div class="col-sm-9">
+              <div class="form-check form-switch form-switch-lg">
+                <input type="hidden" name="module_stockalert_digest" value="0"/>
+                <input type="checkbox" name="module_stockalert_digest" value="1" id="input-digest" class="form-check-input"{% if module_stockalert_digest %} checked{% endif %}/>
+              </div>
+              <div class="form-text">{{ help_digest }}</div>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label for="input-email" class="col-sm-3 col-form-label">{{ entry_email }}</label>
+            <div class="col-sm-9">
+              <input type="text" name="module_stockalert_email" value="{{ module_stockalert_email|e }}" placeholder="{{ config_email|e }}" id="input-email" class="form-control"/>
+              <div class="form-text">{{ help_email|format(config_email|e) }}</div>
+              <div id="error-email" class="invalid-feedback"></div>
+            </div>
+          </div>
+          <div class="row">
+            <label class="col-sm-3 col-form-label">{{ text_cron }}</label>
+            <div class="col-sm-9">
+              {% if cron_url %}
+                <div class="input-group">
+                  <input type="text" value="{{ cron_url|e }}" class="form-control" readonly/>
+                  <a href="{{ cron_url|e }}" target="_blank" rel="noopener" class="btn btn-outline-primary"><i class="fa-solid fa-paper-plane"></i> {{ text_open }}</a>
+                </div>
+                <div class="form-text">{{ text_cron_help }}</div>
+                <code class="d-block mt-1">0 8 * * * curl -s "{{ cron_url|e }}" &gt; /dev/null</code>
+              {% else %}
+                <div class="form-control-plaintext">{{ text_cron_save }}</div>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+    </form>
+    <div class="card">
+      <div class="card-header"><i class="fa-solid fa-boxes-stacked"></i> {{ text_low }} <span class="badge bg-warning text-dark ms-1">{{ text_low_count|format(items|length, module_stockalert_threshold) }}</span></div>
+      <div class="card-body">
+        <div class="table-responsive">
+          <table class="table table-bordered table-hover mb-0">
+            <thead>
+              <tr>
+                <th>{{ column_product }}</th>
+                <th>{{ column_option }}</th>
+                <th>{{ column_model }}</th>
+                <th class="text-end">{{ column_quantity }}</th>
+                <th>{{ column_alerted }}</th>
+                <th class="text-end">{{ column_action }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for item in items %}
+                <tr>
+                  <td>{{ item.name|e }}</td>
+                  <td>{{ item.option|e }}</td>
+                  <td>{{ item.model|e }}</td>
+                  <td class="text-end"><span class="badge {% if item.quantity <= 0 %}bg-danger{% else %}bg-warning text-dark{% endif %}">{{ item.quantity }}</span></td>
+                  <td>{{ item.alerted ?: text_not_sent }}</td>
+                  <td class="text-end"><a href="{{ item.href }}" data-bs-toggle="tooltip" title="{{ button_edit }}" class="btn btn-primary btn-sm"><i class="fa-solid fa-pencil"></i></a></td>
+                </tr>
+              {% else %}
+                <tr><td colspan="6" class="text-center">{{ text_no_results }}</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{{ footer }}

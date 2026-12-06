@@ -1,0 +1,129 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="pull-right">
+        <button type="submit" form="form-module" data-toggle="tooltip" title="{{ button_save }}" class="btn btn-primary"><i class="fa fa-save"></i></button>
+        <a href="{{ cancel }}" data-toggle="tooltip" title="{{ button_cancel }}" class="btn btn-default"><i class="fa fa-reply"></i></a>
+      </div>
+      <h1>{{ heading_title }}</h1>
+      <ul class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+        <li><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+  <div class="container-fluid">
+    {% if error_warning %}
+    <div class="alert alert-danger alert-dismissible"><i class="fa fa-exclamation-circle"></i> {{ error_warning }}
+      <button type="button" class="close" data-dismiss="alert">&times;</button>
+    </div>
+    {% endif %}
+    {% if success %}
+    <div class="alert alert-success alert-dismissible"><i class="fa fa-check-circle"></i> {{ success }}
+      <button type="button" class="close" data-dismiss="alert">&times;</button>
+    </div>
+    {% endif %}
+    {% if mail_off %}
+    <div class="alert alert-warning"><i class="fa fa-exclamation-triangle"></i> {{ text_mail_off|format(setting_mail) }}</div>
+    {% endif %}
+    <div class="alert alert-info"><i class="fa fa-info-circle"></i> {{ text_info }}</div>
+    <div class="panel panel-default">
+      <div class="panel-heading">
+        <h3 class="panel-title"><i class="fa fa-pencil"></i> {{ text_edit }}</h3>
+      </div>
+      <div class="panel-body">
+        <form action="{{ action }}" method="post" enctype="multipart/form-data" id="form-module" class="form-horizontal">
+          <div class="form-group">
+            <label class="col-sm-3 control-label" for="input-status">{{ entry_status }}</label>
+            <div class="col-sm-9">
+              <select name="module_stockalert_status" id="input-status" class="form-control" style="max-width: 200px;">
+                <option value="1"{% if module_stockalert_status %} selected="selected"{% endif %}>{{ text_enabled }}</option>
+                <option value="0"{% if not module_stockalert_status %} selected="selected"{% endif %}>{{ text_disabled }}</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group required{% if error_threshold %} has-error{% endif %}">
+            <label class="col-sm-3 control-label" for="input-threshold">{{ entry_threshold }}</label>
+            <div class="col-sm-9">
+              <input type="text" name="module_stockalert_threshold" value="{{ module_stockalert_threshold|e }}" id="input-threshold" class="form-control" style="max-width: 200px;"/>
+              <span class="help-block">{{ help_threshold }}</span>
+              {% if error_threshold %}<div class="text-danger">{{ error_threshold }}</div>{% endif %}
+            </div>
+          </div>
+          {% for field in ['options', 'instant', 'digest'] %}
+          {% set name = 'module_stockalert_' ~ field %}
+          <div class="form-group">
+            <label class="col-sm-3 control-label">{{ attribute(_context, 'entry_' ~ field) }}</label>
+            <div class="col-sm-9">
+              <label class="radio-inline"><input type="radio" name="{{ name }}" value="1"{% if attribute(_context, name) %} checked="checked"{% endif %}/> {{ text_yes }}</label>
+              <label class="radio-inline"><input type="radio" name="{{ name }}" value="0"{% if not attribute(_context, name) %} checked="checked"{% endif %}/> {{ text_no }}</label>
+              <span class="help-block">{{ attribute(_context, 'help_' ~ field) }}</span>
+            </div>
+          </div>
+          {% endfor %}
+          <div class="form-group{% if error_email %} has-error{% endif %}">
+            <label class="col-sm-3 control-label" for="input-email">{{ entry_email }}</label>
+            <div class="col-sm-9">
+              <input type="text" name="module_stockalert_email" value="{{ module_stockalert_email|e }}" placeholder="{{ config_email|e }}" id="input-email" class="form-control"/>
+              <span class="help-block">{{ help_email|format(config_email|e) }}</span>
+              {% if error_email %}<div class="text-danger">{{ error_email }}</div>{% endif %}
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="col-sm-3 control-label">{{ text_cron }}</label>
+            <div class="col-sm-9">
+              {% if cron_url %}
+              <div class="input-group">
+                <input type="text" value="{{ cron_url|e }}" class="form-control" readonly="readonly"/>
+                <span class="input-group-btn"><a href="{{ cron_url|e }}" target="_blank" rel="noopener" class="btn btn-default"><i class="fa fa-paper-plane"></i> {{ text_open }}</a></span>
+              </div>
+              <span class="help-block">{{ text_cron_help }}</span>
+              <code style="display: block; white-space: normal; word-break: break-all;">0 8 * * * curl -s "{{ cron_url|e }}" &gt; /dev/null</code>
+              {% else %}
+              <p class="form-control-static">{{ text_cron_save }}</p>
+              {% endif %}
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+    <div class="panel panel-default">
+      <div class="panel-heading">
+        <h3 class="panel-title"><i class="fa fa-cubes"></i> {{ text_low }} <span class="label label-warning">{{ text_low_count|format(items|length, threshold) }}</span></h3>
+      </div>
+      <div class="panel-body">
+        <div class="table-responsive">
+          <table class="table table-bordered table-hover">
+            <thead>
+              <tr>
+                <td class="text-left">{{ column_product }}</td>
+                <td class="text-left">{{ column_option }}</td>
+                <td class="text-left">{{ column_model }}</td>
+                <td class="text-right">{{ column_quantity }}</td>
+                <td class="text-left">{{ column_alerted }}</td>
+                <td class="text-right">{{ column_action }}</td>
+              </tr>
+            </thead>
+            <tbody>
+              {% for item in items %}
+              <tr>
+                <td class="text-left">{{ item.name|e }}</td>
+                <td class="text-left">{{ item.option|e }}</td>
+                <td class="text-left">{{ item.model|e }}</td>
+                <td class="text-right"><span class="label {% if item.quantity <= 0 %}label-danger{% else %}label-warning{% endif %}">{{ item.quantity }}</span></td>
+                <td class="text-left">{{ item.alerted ?: text_not_sent }}</td>
+                <td class="text-right"><a href="{{ item.href }}" data-toggle="tooltip" title="{{ button_edit }}" class="btn btn-primary btn-sm"><i class="fa fa-pencil"></i></a></td>
+              </tr>
+              {% else %}
+              <tr><td colspan="6" class="text-center">{{ text_no_results }}</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{{ footer }}

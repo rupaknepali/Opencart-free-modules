@@ -1,0 +1,147 @@
+{% macro rule(i, rule, d) %}
+  <div id="rule-{{ i }}" class="card mb-3 pr-rule">
+    <div class="card-header d-flex justify-content-between align-items-center">
+      <strong class="pr-title">{{ d.text_rule|format('') }}</strong>
+      <button type="button" class="btn btn-outline-danger btn-sm pr-remove"><i class="fa-solid fa-trash-can"></i> {{ d.button_rule_remove }}</button>
+    </div>
+    <div class="card-body">
+      <div class="row mb-3">
+        <label class="col-sm-3 col-form-label">{{ d.entry_payment }}</label>
+        <div class="col-sm-9">
+          <select name="rule[{{ i }}][payment]" class="form-select">
+            <option value="">{{ d.text_select }}</option>
+            {% for payment in d.payments %}
+              <option value="{{ payment.code }}"{% if payment.code == rule.payment %} selected{% endif %}>{{ payment.name }}</option>
+            {% endfor %}
+          </select>
+          <div id="error-rule-{{ i }}" class="invalid-feedback"></div>
+        </div>
+      </div>
+      <div class="row mb-3">
+        <label class="col-sm-3 col-form-label">{{ d.entry_customer_group }}</label>
+        <div class="col-sm-9">
+          {% for customer_group in d.customer_groups %}
+            <div class="form-check form-check-inline">
+              <input type="checkbox" name="rule[{{ i }}][customer_group][]" value="{{ customer_group.customer_group_id }}" id="rule-{{ i }}-cg-{{ customer_group.customer_group_id }}" class="form-check-input"{% if customer_group.customer_group_id in rule.customer_group %} checked{% endif %}/>
+              <label for="rule-{{ i }}-cg-{{ customer_group.customer_group_id }}" class="form-check-label">{{ customer_group.name }}</label>
+            </div>
+          {% endfor %}
+          <div class="form-text">{{ d.text_any }} = none checked</div>
+        </div>
+      </div>
+      <div class="row mb-3">
+        <label class="col-sm-3 col-form-label">{{ d.entry_total }}</label>
+        <div class="col-sm-9">
+          <div class="input-group" style="max-width: 420px;">
+            <span class="input-group-text">{{ d.entry_total_min }}</span>
+            <input type="text" name="rule[{{ i }}][total_min]" value="{{ rule.total_min }}" class="form-control"/>
+            <span class="input-group-text">{{ d.entry_total_max }}</span>
+            <input type="text" name="rule[{{ i }}][total_max]" value="{{ rule.total_max }}" class="form-control"/>
+          </div>
+          <div class="form-text">{{ d.help_total }}</div>
+        </div>
+      </div>
+      <div class="row mb-3">
+        <label class="col-sm-3 col-form-label">{{ d.entry_shipping }}</label>
+        <div class="col-sm-9">
+          {% for shipping in d.shippings %}
+            <div class="form-check form-check-inline">
+              <input type="checkbox" name="rule[{{ i }}][shipping][]" value="{{ shipping.code }}" id="rule-{{ i }}-sh-{{ shipping.code }}" class="form-check-input"{% if shipping.code in rule.shipping %} checked{% endif %}/>
+              <label for="rule-{{ i }}-sh-{{ shipping.code }}" class="form-check-label">{{ shipping.name }}</label>
+            </div>
+          {% endfor %}
+          <div class="form-text">{{ d.help_shipping }}</div>
+        </div>
+      </div>
+      <div class="row mb-3">
+        <label class="col-sm-3 col-form-label">{{ d.entry_category }}</label>
+        <div class="col-sm-9">
+          <select name="rule[{{ i }}][category][]" class="form-select" multiple size="5">
+            {% for category in d.categories %}
+              <option value="{{ category.category_id }}"{% if category.category_id in rule.category %} selected{% endif %}>{{ category.name }}</option>
+            {% endfor %}
+          </select>
+          <div class="form-text">{{ d.text_ctrl }}</div>
+        </div>
+      </div>
+      <div class="row">
+        <label class="col-sm-3 col-form-label">{{ d.entry_note }}</label>
+        <div class="col-sm-9">
+          <input type="text" name="rule[{{ i }}][note]" value="{{ rule.note|e }}" class="form-control"/>
+          <div class="form-text">{{ d.help_note }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endmacro %}
+{% import _self as m %}
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="float-end">
+        <button type="submit" form="form-module" data-bs-toggle="tooltip" title="{{ button_save }}" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i></button>
+        <a href="{{ back }}" data-bs-toggle="tooltip" title="{{ button_back }}" class="btn btn-light"><i class="fa-solid fa-reply"></i></a>
+      </div>
+      <h1>{{ heading_title }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    <div class="alert alert-info"><i class="fa-solid fa-circle-info"></i> {{ text_info }}</div>
+    <form id="form-module" action="{{ save }}" method="post" data-oc-toggle="ajax">
+      <div class="card mb-3">
+        <div class="card-header"><i class="fa-solid fa-pencil"></i> {{ text_edit }}</div>
+        <div class="card-body">
+          <div class="row">
+            <label for="input-status" class="col-sm-3 col-form-label">{{ entry_status }}</label>
+            <div class="col-sm-9">
+              <div class="form-check form-switch form-switch-lg">
+                <input type="hidden" name="module_paymentrules_status" value="0"/>
+                <input type="checkbox" name="module_paymentrules_status" value="1" id="input-status" class="form-check-input"{% if module_paymentrules_status %} checked{% endif %}/>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div id="pr-rules">
+        {% for rule in rules %}
+          {{ m.rule(loop.index0, rule, _context) }}
+        {% endfor %}
+      </div>
+      <p id="pr-empty" class="text-muted"{% if rules %} style="display: none;"{% endif %}>{{ text_no_rules }}</p>
+      <button type="button" id="button-rule-add" class="btn btn-primary"><i class="fa-solid fa-plus-circle"></i> {{ button_rule_add }}</button>
+    </form>
+  </div>
+</div>
+<template id="pr-template">{{ m.rule('__i__', {'payment': '', 'customer_group': [], 'total_min': '', 'total_max': '', 'shipping': [], 'category': [], 'note': ''}, _context) }}</template>
+<script type="text/javascript"><!--
+var pr_row = {{ rules|length }};
+
+function prNumber() {
+    $('#pr-rules .pr-rule').each(function(i) {
+        $(this).find('.pr-title').text('{{ text_rule|format('')|escape('js') }}' + (i + 1));
+    });
+
+    $('#pr-empty').toggle($('#pr-rules .pr-rule').length == 0);
+}
+
+$('#button-rule-add').on('click', function() {
+    $('#pr-rules').append($('#pr-template').html().replace(/__i__/g, pr_row++));
+
+    prNumber();
+});
+
+$('#pr-rules').on('click', '.pr-remove', function() {
+    $(this).closest('.pr-rule').remove();
+
+    prNumber();
+});
+
+prNumber();
+//--></script>
+{{ footer }}
