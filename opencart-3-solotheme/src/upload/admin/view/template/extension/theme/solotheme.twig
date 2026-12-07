@@ -1,0 +1,269 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="pull-right">
+        <button type="submit" form="form-solo" data-toggle="tooltip" title="{{ button_save }}" class="btn btn-primary"><i class="fa fa-save"></i></button>
+        <a href="{{ back }}" data-toggle="tooltip" title="{{ button_cancel }}" class="btn btn-default"><i class="fa fa-reply"></i></a>
+      </div>
+      <h1>{{ heading_title }}</h1>
+      <ul class="breadcrumb">{% for breadcrumb in breadcrumbs %}<li><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>{% endfor %}</ul>
+    </div>
+  </div>
+  <div class="container-fluid">
+    <div id="solo-alert"></div>
+    <div class="alert alert-info"><i class="fa fa-cube"></i> {{ text_info }}
+      <select class="form-control input-sm" style="display:inline-block;width:auto;" onchange="location = this.value;">
+        {% for store in stores %}<option value="{{ store.href }}"{% if store.store_id == store_id %} selected{% endif %}>{{ store.name|e }}</option>{% endfor %}
+      </select>
+    </div>
+    {% if not active %}<div class="alert alert-warning"><i class="fa fa-exclamation-triangle"></i> {{ text_not_active }} <a href="{{ settings }}">{{ text_go_settings }}</a></div>{% endif %}
+    <div class="panel panel-default">
+      <div class="panel-heading"><h3 class="panel-title"><i class="fa fa-pencil"></i> {{ text_edit }}</h3></div>
+      <div class="panel-body">
+        <form id="form-solo" action="{{ save }}" method="post" class="form-horizontal">
+          <div class="form-group">
+            <label class="col-sm-2 control-label" for="input-status">{{ entry_status }}</label>
+            <div class="col-sm-10">
+              <input type="hidden" name="status" value="0"/>
+              <label class="checkbox-inline"><input type="checkbox" name="status" value="1" id="input-status"{% if s.status %} checked{% endif %}/></label>
+              <p class="help-block">{{ help_status }}</p>
+            </div>
+          </div>
+          <ul class="nav nav-tabs">
+            <li class="active"><a href="#tab-product" data-toggle="tab">{{ text_product }}</a></li>
+            <li><a href="#tab-content" data-toggle="tab">{{ text_content }}</a></li>
+            <li><a href="#tab-design" data-toggle="tab">{{ text_design }}</a></li>
+            <li><a href="#tab-sections" data-toggle="tab">{{ text_sections }}</a></li>
+            <li><a href="#tab-images" data-toggle="tab">{{ text_images }}</a></li>
+          </ul>
+          <div class="tab-content">
+            <div class="tab-pane active" id="tab-product">
+              <div class="form-group">
+                <label class="col-sm-2 control-label" for="input-product">{{ entry_product }}</label>
+                <div class="col-sm-10">
+                  <input type="text" name="product" value="{{ product_name|e }}" placeholder="{{ entry_product }}" id="input-product" class="form-control" autocomplete="off"/>
+                  <input type="hidden" name="product_id" value="{{ s.product_id }}" id="input-product-id"/>
+                  <p class="help-block">{{ help_product }}</p>
+                </div>
+              </div>
+              {% for key in ['buy_now', 'single_item', 'skip_cart'] %}
+              <div class="form-group">
+                <label class="col-sm-2 control-label" for="input-{{ key }}">{{ attribute(_context, 'entry_' ~ key) }}</label>
+                <div class="col-sm-10">
+                  <input type="hidden" name="{{ key }}" value="0"/>
+                  <label class="checkbox-inline"><input type="checkbox" name="{{ key }}" value="1" id="input-{{ key }}"{% if attribute(s, key) %} checked{% endif %}/></label>
+                  <p class="help-block">{{ attribute(_context, 'help_' ~ key) }}</p>
+                </div>
+              </div>
+              {% endfor %}
+              <div class="form-group">
+                <label class="col-sm-2 control-label" for="input-button-text">{{ entry_button_text }}</label>
+                <div class="col-sm-10"><input type="text" name="button_text" value="{{ s.button_text|e }}" id="input-button-text" class="form-control"/></div>
+              </div>
+            </div>
+            <div class="tab-pane" id="tab-content">
+              {% for key in ['eyebrow', 'headline', 'subheadline', 'guarantee'] %}
+              <div class="form-group">
+                <label class="col-sm-2 control-label" for="input-{{ key }}">{{ attribute(_context, 'entry_' ~ key) }}</label>
+                <div class="col-sm-10">
+                  <input type="text" name="{{ key }}" value="{{ attribute(s, key)|e }}" id="input-{{ key }}" class="form-control"/>
+                  {% if key in ['headline', 'subheadline'] %}<p class="help-block">{{ attribute(_context, 'help_' ~ key) }}</p>{% endif %}
+                </div>
+              </div>
+              {% endfor %}
+              <div class="form-group">
+                <label class="col-sm-2 control-label" for="input-features">{{ entry_features }}</label>
+                <div class="col-sm-10"><textarea name="features" rows="6" id="input-features" class="form-control" style="font-family:monospace;">{{ s.features|e }}</textarea><p class="help-block">{{ help_features }}</p></div>
+              </div>
+              <div class="form-group">
+                <label class="col-sm-2 control-label" for="input-offer-end">{{ entry_offer_end }}</label>
+                <div class="col-sm-10"><input type="datetime-local" name="offer_end" value="{{ s.offer_end|e }}" id="input-offer-end" class="form-control" style="width:auto;"/><p class="help-block">{{ help_offer_end }}</p></div>
+              </div>
+            </div>
+            <div class="tab-pane" id="tab-design">
+              <div class="form-group">
+                <label class="col-sm-2 control-label">{{ entry_effect }}</label>
+                <div class="col-sm-10">
+                  {% for value in ['book', 'tilt', 'spin'] %}
+                  <div class="radio"><label><input type="radio" name="effect" value="{{ value }}"{% if s.effect == value %} checked{% endif %}/> {{ attribute(_context, 'text_' ~ value) }}</label></div>
+                  {% endfor %}
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="col-sm-2 control-label">{{ text_presets }}</label>
+                <div class="col-sm-10" id="solo-presets"></div>
+              </div>
+              <div class="form-group">
+                <label class="col-sm-2 control-label" for="input-scheme">{{ entry_scheme }}</label>
+                <div class="col-sm-10"><select name="scheme" id="input-scheme" class="form-control" style="width:auto;"><option value="dark"{% if s.scheme == 'dark' %} selected{% endif %}>{{ text_dark }}</option><option value="light"{% if s.scheme == 'light' %} selected{% endif %}>{{ text_light }}</option></select></div>
+              </div>
+              {% for key in ['color_primary', 'color_accent', 'color_background', 'color_text'] %}
+              <div class="form-group">
+                <label class="col-sm-2 control-label" for="input-{{ key }}">{{ attribute(_context, 'entry_' ~ key) }}</label>
+                <div class="col-sm-10">
+                  <div class="input-group" style="max-width:260px;"><span class="input-group-addon" style="padding:2px;"><input type="color" value="{{ attribute(s, key) }}" data-solo-color="{{ key }}" style="width:40px;height:28px;border:0;padding:0;background:none;"/></span><input type="text" name="{{ key }}" value="{{ attribute(s, key) }}" id="input-{{ key }}" class="form-control"/></div>
+                </div>
+              </div>
+              {% endfor %}
+              <div class="form-group">
+                <label class="col-sm-2 control-label" for="input-font">{{ entry_font }}</label>
+                <div class="col-sm-10"><select name="font" id="input-font" class="form-control" style="width:auto;">{% for value, label in fonts %}<option value="{{ value }}"{% if s.font == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+              </div>
+              <div class="form-group">
+                <label class="col-sm-2 control-label" for="input-font-source">{{ entry_font_source }}</label>
+                <div class="col-sm-10"><select name="font_source" id="input-font-source" class="form-control" style="width:auto;"><option value="google"{% if s.font_source == 'google' %} selected{% endif %}>{{ text_google }}</option><option value="system"{% if s.font_source == 'system' %} selected{% endif %}>{{ text_system }}</option></select></div>
+              </div>
+            </div>
+            <div class="tab-pane" id="tab-sections">
+              {% for key in ['minimal_header', 'show_marquee', 'show_gallery', 'show_description', 'show_specs', 'show_reviews', 'sticky_bar', 'particles'] %}
+              <div class="form-group">
+                <label class="col-sm-2 control-label" for="input-{{ key }}">{{ attribute(_context, 'entry_' ~ key) }}</label>
+                <div class="col-sm-10">
+                  <input type="hidden" name="{{ key }}" value="0"/>
+                  <label class="checkbox-inline"><input type="checkbox" name="{{ key }}" value="1" id="input-{{ key }}"{% if attribute(s, key) %} checked{% endif %}/></label>
+                  {% if key == 'minimal_header' %}<p class="help-block">{{ help_minimal_header }}</p>{% endif %}
+                </div>
+              </div>
+              {% endfor %}
+              <div class="form-group">
+                <label class="col-sm-2 control-label" for="input-details-style">{{ entry_details_style }}</label>
+                <div class="col-sm-10">
+                  <select name="details_style" id="input-details-style" class="form-control" style="width:auto;">
+                    {% for value in ['auto', 'flip', 'text'] %}<option value="{{ value }}"{% if s.details_style == value %} selected{% endif %}>{{ attribute(_context, 'text_details_' ~ value) }}</option>{% endfor %}
+                  </select>
+                  <p class="help-block">{{ help_details_style }}</p>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="col-sm-2 control-label" for="input-sample-pages">{{ entry_sample_pages }}</label>
+                <div class="col-sm-10"><textarea name="sample_pages" rows="10" id="input-sample-pages" class="form-control">{{ s.sample_pages|e }}</textarea><p class="help-block">{{ help_sample_pages }}</p></div>
+              </div>
+            </div>
+            <div class="tab-pane" id="tab-images">
+              {% for key in ['product_limit', 'product_description_length'] %}
+              <div class="form-group">
+                <label class="col-sm-2 control-label" for="input-{{ key }}">{{ attribute(_context, 'entry_' ~ key) }}</label>
+                <div class="col-sm-10"><input type="number" name="{{ key }}" value="{{ attribute(s, key) }}" id="input-{{ key }}" class="form-control" style="width:120px;"/></div>
+              </div>
+              {% endfor %}
+              {% for key in image_keys %}
+              <div class="form-group">
+                <label class="col-sm-2 control-label">{{ attribute(_context, 'text_image_' ~ key) }}</label>
+                <div class="col-sm-10 form-inline">
+                  <input type="number" name="image_{{ key }}_width" value="{{ attribute(s, 'image_' ~ key ~ '_width') }}" placeholder="{{ text_width }}" class="form-control" style="width:100px;"/> x
+                  <input type="number" name="image_{{ key }}_height" value="{{ attribute(s, 'image_' ~ key ~ '_height') }}" placeholder="{{ text_height }}" class="form-control" style="width:100px;"/>
+                </div>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+<script type="text/javascript"><!--
+$('#input-product').autocomplete({
+    'source': function(request, response) {
+        $.ajax({
+            url: 'index.php?route=catalog/product/autocomplete&user_token={{ user_token }}&filter_name=' + encodeURIComponent(request),
+            dataType: 'json',
+            success: function(json) {
+                response($.map(json, function(item) {
+                    return {label: item['name'], value: item['product_id']};
+                }));
+            }
+        });
+    },
+    'select': function(item) {
+        $('#input-product').val($('<textarea/>').html(item['label']).text());
+        $('#input-product-id').val(item['value']);
+    }
+});
+
+// OpenCart 3's common.js also calls submit() when a submit button is clicked, so one click fires this twice.
+// Two saves at once would interleave their delete and insert and leave every setting twice in the table.
+var saving = false;
+
+$('#form-solo').on('submit', function(e) {
+    e.preventDefault();
+
+    if (saving) {
+        return;
+    }
+
+    saving = true;
+
+    $.ajax({
+        url: $(this).attr('action'),
+        type: 'post',
+        data: $(this).serialize(),
+        dataType: 'json',
+        complete: function() {
+            saving = false;
+        },
+        success: function(json) {
+            $('#solo-alert').empty();
+            $('#form-solo .text-danger').remove();
+            $('#form-solo .has-error').removeClass('has-error');
+
+            if (json['error']) {
+                $('#solo-alert').html('<div class="alert alert-danger alert-dismissible"><i class="fa fa-exclamation-circle"></i> ' + json['error']['warning'] + ' <button type="button" class="close" data-dismiss="alert">&times;</button></div>');
+
+                for (var key in json['error']) {
+                    var field = $('#form-solo [name="' + key + '"]');
+
+                    if (key != 'warning' && field.length) {
+                        field.closest('.form-group').addClass('has-error');
+                        field.last().after('<div class="text-danger">' + json['error'][key] + '</div>');
+                    }
+                }
+            }
+
+            if (json['success']) {
+                $('#solo-alert').html('<div class="alert alert-success alert-dismissible"><i class="fa fa-check-circle"></i> ' + json['success'] + ' <button type="button" class="close" data-dismiss="alert">&times;</button></div>');
+            }
+
+            $('html, body').animate({scrollTop: 0}, 'fast');
+        }
+    });
+});
+
+// Color pickers and text boxes stay in step.
+$('[data-solo-color]').on('input', function() {
+    $('#input-' + $(this).attr('data-solo-color')).val($(this).val());
+});
+
+$('#form-solo input[name^="color_"]').on('input', function() {
+    if (/^#[0-9a-fA-F]{6}$/.test(this.value)) {
+        $('[data-solo-color="' + this.name + '"]').val(this.value);
+    }
+});
+
+var presets = {
+    'Midnight violet': ['dark', '#7c5cff', '#ff8a3d', '#0b0b14', '#f4f4fb'],
+    'Ocean': ['dark', '#22d3ee', '#a3e635', '#06131d', '#eefbff'],
+    'Rose cream': ['light', '#e11d74', '#f59e0b', '#fff6f2', '#2a1620'],
+    'Forest': ['light', '#15803d', '#ea580c', '#f4f8f1', '#13241a'],
+    'Gold noir': ['dark', '#eab308', '#f97316', '#111111', '#f7f3e8']
+};
+
+$.each(presets, function(name, p) {
+    var button = $('<button type="button" class="btn btn-default" style="margin:0 6px 6px 0;"></button>');
+
+    button.append('<span style="display:inline-block;width:42px;height:16px;border-radius:8px;vertical-align:middle;margin-right:6px;background:linear-gradient(90deg,' + p[1] + ',' + p[2] + ');box-shadow:0 0 0 3px ' + p[3] + ';"></span>').append(document.createTextNode(name));
+
+    button.on('click', function() {
+        $('#input-scheme').val(p[0]);
+
+        ['color_primary', 'color_accent', 'color_background', 'color_text'].forEach(function(key, i) {
+            $('#input-' + key).val(p[i + 1]);
+            $('[data-solo-color="' + key + '"]').val(p[i + 1]);
+        });
+    });
+
+    $('#solo-presets').append(button);
+});
+//--></script>
+{{ footer }}

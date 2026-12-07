@@ -1,0 +1,2151 @@
+/* Solo One-Product Theme 1.1.0 for OpenCart 3 - https://webocreation.com/opencart-one-product-theme/
+ * Colors and font come from the theme settings as --solo-* variables (see catalog/controller/extension/theme/solotheme.php).
+ * OpenCart 3 uses Bootstrap 3, so the store-wide rules below restyle its panels, forms and buttons.
+ */
+
+/* ---------- Whole store ---------- */
+/* Bootstrap 3 sets the root font size to 10px; the theme's rem sizes are made for 16px (Bootstrap 3 itself uses px). */
+html:has(> body.solo) {
+  font-size: 16px;
+}
+
+body.solo {
+  --solo-surface: rgba(var(--solo-text-rgb), .06);
+  --solo-border: rgba(var(--solo-text-rgb), .12);
+  --solo-muted: rgba(var(--solo-text-rgb), .68);
+  --solo-grad: linear-gradient(100deg, var(--solo-primary), var(--solo-accent));
+  background: var(--solo-bg);
+  color: var(--solo-text);
+  font-family: var(--solo-font);
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+body.solo h1, body.solo h2, body.solo h3, body.solo h4, body.solo h5, body.solo h6, body.solo legend {
+  font-family: var(--solo-font);
+  color: var(--solo-text);
+}
+
+body.solo a {
+  color: var(--solo-primary);
+}
+
+body.solo a:hover,
+body.solo a:focus {
+  color: var(--solo-accent);
+}
+
+body.solo a.solo-btn,
+body.solo a.solo-btn:hover,
+body.solo a.solo-btn:focus {
+  color: #fff;
+  text-decoration: none;
+}
+
+body.solo a.solo-rating {
+  color: var(--solo-muted);
+  text-decoration: none;
+}
+
+body.solo a.solo-rating:hover {
+  color: var(--solo-text);
+}
+
+body.solo #top {
+  background: transparent;
+  border-bottom: 1px solid var(--solo-border);
+  margin: 0;
+}
+
+body.solo #top .btn-link,
+body.solo #top-links a,
+body.solo #top-links li {
+  color: var(--solo-muted);
+  text-shadow: none;
+}
+
+body.solo header {
+  position: sticky;
+  top: 0;
+  z-index: 1030;
+  padding: .75rem 0 .25rem;
+  background: rgba(var(--solo-bg-rgb), .72);
+  backdrop-filter: blur(14px) saturate(1.4);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  border-bottom: 1px solid var(--solo-border);
+}
+
+body.solo #logo {
+  margin: 0 0 .5rem;
+}
+
+body.solo #logo h1 {
+  margin: 4px 0 0;
+}
+
+body.solo #logo h1 a {
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--solo-text);
+  text-decoration: none;
+  letter-spacing: -.02em;
+}
+
+body.solo #menu {
+  background: transparent;
+  border: 1px solid var(--solo-border);
+  border-radius: 14px;
+}
+
+body.solo #menu .nav > li > a {
+  color: var(--solo-text);
+  text-shadow: none;
+}
+
+body.solo #menu .nav > li > a:hover,
+body.solo #menu .nav > li.open > a {
+  background: rgba(var(--solo-primary-rgb), .18);
+}
+
+/* Minimal header: logo and cart only. */
+body.solo.solo-minimal #top,
+body.solo.solo-minimal #search,
+body.solo.solo-minimal #menu {
+  display: none !important;
+}
+
+body.solo.solo-minimal header .row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+body.solo.solo-minimal header .row::before,
+body.solo.solo-minimal header .row::after {
+  display: none;
+}
+
+body.solo.solo-minimal header .col-sm-5 {
+  display: none;
+}
+
+body.solo.solo-minimal header .col-sm-4 {
+  flex: 1 1 auto;
+  width: auto;
+}
+
+body.solo.solo-minimal header .col-sm-3 {
+  flex: 0 0 auto;
+  width: auto;
+  min-width: 220px;
+}
+
+body.solo #cart {
+  margin-bottom: .5rem;
+}
+
+body.solo #cart > .btn {
+  background: var(--solo-surface);
+  background-image: none;
+  border: 1px solid var(--solo-border);
+  color: var(--solo-text);
+  border-radius: 999px;
+  text-shadow: none;
+  box-shadow: none;
+  font-size: 14px;
+  line-height: 20px;
+  padding: 10px 18px;
+}
+
+body.solo #cart > .btn:hover,
+body.solo #cart.open > .btn {
+  background: rgba(var(--solo-primary-rgb), .16);
+  border-color: var(--solo-primary);
+  color: var(--solo-text);
+}
+
+body.solo .dropdown-menu {
+  background: var(--solo-bg);
+  border-color: var(--solo-border);
+  color: var(--solo-text);
+}
+
+body.solo .dropdown-menu li > a {
+  color: var(--solo-text);
+}
+
+body.solo .dropdown-menu li > a:hover {
+  background: rgba(var(--solo-primary-rgb), .18);
+  color: var(--solo-text);
+}
+
+body.solo #cart .dropdown-menu .table td {
+  border-color: var(--solo-border);
+}
+
+/* Buttons and form controls */
+body.solo .btn-primary {
+  background: var(--solo-primary);
+  background-image: none;
+  border-color: var(--solo-primary);
+  color: #fff;
+  border-radius: 999px;
+  font-weight: 600;
+  text-shadow: none;
+  box-shadow: none;
+}
+
+body.solo .btn-primary:hover,
+body.solo .btn-primary:focus,
+body.solo .btn-primary:active,
+body.solo .btn-primary.active,
+body.solo .btn-primary[disabled] {
+  background: var(--solo-accent);
+  border-color: var(--solo-accent);
+  color: #fff;
+}
+
+body.solo .btn-default {
+  background: var(--solo-surface);
+  background-image: none;
+  border-color: var(--solo-border);
+  color: var(--solo-text);
+  text-shadow: none;
+  box-shadow: none;
+}
+
+body.solo .btn-default:hover {
+  background: rgba(var(--solo-primary-rgb), .16);
+  color: var(--solo-text);
+}
+
+body.solo .form-control {
+  background: rgba(var(--solo-text-rgb), .04);
+  border-color: var(--solo-border);
+  color: var(--solo-text);
+  border-radius: 12px;
+  box-shadow: none;
+  height: 40px;
+}
+
+body.solo textarea.form-control {
+  height: auto;
+}
+
+body.solo select.form-control option {
+  background: var(--solo-bg);
+  color: var(--solo-text);
+}
+
+body.solo .form-control:focus {
+  border-color: var(--solo-primary);
+  box-shadow: 0 0 0 3px rgba(var(--solo-primary-rgb), .25);
+}
+
+body.solo .form-control::placeholder {
+  color: var(--solo-muted);
+}
+
+body.solo .input-group-addon {
+  background: var(--solo-surface);
+  border-color: var(--solo-border);
+  color: var(--solo-text);
+}
+
+body.solo .breadcrumb {
+  border: 1px solid var(--solo-border);
+  background: var(--solo-surface);
+  border-radius: 12px;
+}
+
+body.solo .breadcrumb > li::after {
+  border-color: var(--solo-border);
+}
+
+body.solo .panel,
+body.solo .well,
+body.solo .list-group-item,
+body.solo .thumbnail,
+body.solo .product-thumb {
+  background: var(--solo-surface);
+  border-color: var(--solo-border);
+  color: var(--solo-text);
+  box-shadow: none;
+}
+
+body.solo .panel {
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+body.solo .panel-default > .panel-heading {
+  background: rgba(var(--solo-text-rgb), .05);
+  border-color: var(--solo-border);
+  color: var(--solo-text);
+}
+
+body.solo .panel-title a,
+body.solo .panel-title {
+  color: var(--solo-text);
+  text-decoration: none;
+}
+
+body.solo .table > thead > tr > td,
+body.solo .table > tbody > tr > td,
+body.solo .table > tfoot > tr > td,
+body.solo .table-bordered,
+body.solo .table-bordered > thead > tr > td,
+body.solo .table-bordered > tbody > tr > td,
+body.solo .table-bordered > tfoot > tr > td {
+  border-color: var(--solo-border);
+}
+
+body.solo .table > thead > tr > td {
+  background: rgba(var(--solo-text-rgb), .05);
+}
+
+body.solo legend {
+  border-color: var(--solo-border);
+}
+
+body.solo .help-block,
+body.solo .text-muted {
+  color: var(--solo-muted);
+}
+
+body.solo .product-thumb {
+  border-radius: 18px;
+  overflow: hidden;
+}
+
+body.solo .product-thumb .button-group {
+  background: transparent;
+  border-color: var(--solo-border);
+}
+
+body.solo .product-thumb .button-group button {
+  background: transparent;
+  color: var(--solo-text);
+  border-color: var(--solo-border);
+}
+
+body.solo .product-thumb .button-group button:hover {
+  background: var(--solo-primary);
+  color: #fff;
+}
+
+body.solo .price-new {
+  color: var(--solo-accent);
+}
+
+body.solo .price-old {
+  color: var(--solo-muted);
+}
+
+body.solo .nav-tabs {
+  border-color: var(--solo-border);
+}
+
+body.solo .nav-tabs > li > a {
+  color: var(--solo-muted);
+}
+
+body.solo .nav-tabs > li.active > a,
+body.solo .nav-tabs > li.active > a:hover,
+body.solo .nav-tabs > li.active > a:focus {
+  background: var(--solo-surface);
+  border-color: var(--solo-border);
+  border-bottom-color: transparent;
+  color: var(--solo-text);
+}
+
+body.solo .alert-success {
+  background: rgba(34, 197, 94, .14);
+  border-color: rgba(34, 197, 94, .4);
+  color: var(--solo-text);
+}
+
+body.solo .alert-danger {
+  background: rgba(220, 53, 69, .14);
+  border-color: rgba(220, 53, 69, .4);
+  color: var(--solo-text);
+}
+
+body.solo .alert-info,
+body.solo .alert-warning {
+  background: var(--solo-surface);
+  border-color: var(--solo-border);
+  color: var(--solo-text);
+}
+
+body.solo .modal-content {
+  background: var(--solo-bg);
+  color: var(--solo-text);
+  border-color: var(--solo-border);
+}
+
+body.solo footer {
+  border: 0;
+  border-top: 1px solid var(--solo-border);
+  background: rgba(var(--solo-text-rgb), .03);
+  color: var(--solo-muted);
+  margin-top: 0;
+  padding-top: 2.5rem;
+}
+
+body.solo footer h5 {
+  color: var(--solo-text);
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  font-size: 12px;
+}
+
+body.solo footer a {
+  color: var(--solo-muted);
+}
+
+body.solo footer a:hover {
+  color: var(--solo-text);
+}
+
+body.solo footer hr {
+  border-color: var(--solo-border);
+}
+
+/* Checkout: the step accordion */
+body.solo #checkout-checkout .panel-heading {
+  padding: 14px 18px;
+}
+
+body.solo #checkout-checkout .panel-title {
+  font-weight: 700;
+}
+
+body.solo #checkout-checkout #accordion .panel-collapse {
+  background: transparent;
+}
+
+/* ---------- Landing page ---------- */
+.solo-landing {
+  position: relative;
+  isolation: isolate;
+  display: flow-root;
+  overflow: hidden;
+  /* clip (not hidden) keeps the pinned flipping book working */
+  overflow: clip;
+}
+
+body.solo:has(.solo-landing) header {
+  background: rgba(var(--solo-bg-rgb), .35);
+}
+
+/* Moving light behind everything */
+.solo-bg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.solo-blob {
+  position: absolute;
+  width: 46vmax;
+  height: 46vmax;
+  border-radius: 50%;
+  filter: blur(80px);
+  opacity: .38;
+  animation: solo-drift 22s ease-in-out infinite alternate;
+}
+
+.solo-blob-1 {
+  background: var(--solo-primary);
+  top: -18vmax;
+  left: -12vmax;
+}
+
+.solo-blob-2 {
+  background: var(--solo-accent);
+  top: 8vmax;
+  right: -18vmax;
+  animation-duration: 28s;
+  animation-delay: -6s;
+  opacity: .26;
+}
+
+.solo-blob-3 {
+  background: var(--solo-primary);
+  top: 120vh;
+  left: 30%;
+  opacity: .18;
+  animation-duration: 34s;
+}
+
+.solo-light .solo-blob {
+  opacity: .22;
+}
+
+@keyframes solo-drift {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(6vmax, 4vmax, 0) scale(1.12); }
+  100% { transform: translate3d(-4vmax, 8vmax, 0) scale(.94); }
+}
+
+/* Perspective floor grid under the hero */
+.solo-floor {
+  position: absolute;
+  left: -50%;
+  right: -50%;
+  top: 38vh;
+  height: 120vh;
+  background-image:
+    linear-gradient(rgba(var(--solo-text-rgb), .08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(var(--solo-text-rgb), .08) 1px, transparent 1px);
+  background-size: 64px 64px;
+  transform: perspective(700px) rotateX(68deg);
+  transform-origin: top center;
+  mask-image: linear-gradient(to bottom, transparent, #000 25%, #000 45%, transparent 75%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 25%, #000 45%, transparent 75%);
+  animation: solo-floor 6s linear infinite;
+}
+
+@keyframes solo-floor {
+  to { background-position: 0 64px, 0 0; }
+}
+
+.solo-particles i {
+  position: absolute;
+  left: calc(var(--p) * 5.4%);
+  bottom: -20px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: rgba(var(--solo-text-rgb), .55);
+  box-shadow: 0 0 10px rgba(var(--solo-primary-rgb), .9);
+  animation: solo-rise calc(9s + var(--p) * .7s) linear infinite;
+  animation-delay: calc(var(--p) * -1.3s);
+  opacity: 0;
+}
+
+.solo-particles i:nth-child(3n) {
+  width: 6px;
+  height: 6px;
+}
+
+.solo-particles i:nth-child(4n) {
+  width: 3px;
+  height: 3px;
+  box-shadow: 0 0 10px rgba(var(--solo-accent-rgb), .9);
+}
+
+@keyframes solo-rise {
+  0% { transform: translateY(0); opacity: 0; }
+  10% { opacity: .9; }
+  100% { transform: translateY(-110vh) translateX(40px); opacity: 0; }
+}
+
+/* Hero */
+.solo-hero {
+  padding: clamp(2.5rem, 7vh, 6rem) 0 clamp(3rem, 8vh, 6rem);
+  min-height: calc(100vh - 80px);
+  display: flex;
+  align-items: center;
+}
+
+.solo-hero > .container {
+  width: 100%;
+}
+
+.solo-in {
+  opacity: 0;
+  transform: translateY(24px);
+  animation: solo-in .9s cubic-bezier(.2, .8, .2, 1) forwards;
+  animation-delay: calc(var(--d, 0) * 110ms + 100ms);
+}
+
+@keyframes solo-in {
+  to { opacity: 1; transform: none; }
+}
+
+.solo-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: .55rem;
+  padding: .4rem .95rem;
+  border-radius: 999px;
+  border: 1px solid rgba(var(--solo-primary-rgb), .45);
+  background: linear-gradient(110deg, rgba(var(--solo-primary-rgb), .12) 30%, rgba(var(--solo-text-rgb), .22) 50%, rgba(var(--solo-primary-rgb), .12) 70%);
+  background-size: 250% 100%;
+  font-size: .85rem;
+  font-weight: 600;
+  letter-spacing: .02em;
+  animation: solo-in .9s cubic-bezier(.2, .8, .2, 1) forwards, solo-shimmer 3.5s linear infinite 1s;
+}
+
+@keyframes solo-shimmer {
+  from { background-position: 100% 0; }
+  to { background-position: -150% 0; }
+}
+
+.solo-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--solo-accent);
+  box-shadow: 0 0 0 0 rgba(var(--solo-accent-rgb), .7);
+  animation: solo-pulse 1.8s infinite;
+}
+
+@keyframes solo-pulse {
+  70% { box-shadow: 0 0 0 10px rgba(var(--solo-accent-rgb), 0); }
+  100% { box-shadow: 0 0 0 0 rgba(var(--solo-accent-rgb), 0); }
+}
+
+.solo-title {
+  font-size: clamp(2.4rem, 5.4vw, 4.6rem);
+  line-height: 1.02;
+  font-weight: 800;
+  letter-spacing: -.035em;
+  margin: 1.1rem 0 1rem;
+}
+
+.solo-grad {
+  background: var(--solo-grad);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: solo-gradmove 6s ease-in-out infinite alternate;
+}
+
+@keyframes solo-gradmove {
+  to { background-position: 100% 0; }
+}
+
+.solo-sub {
+  font-size: clamp(1.05rem, 1.5vw, 1.25rem);
+  color: var(--solo-muted);
+  max-width: 34rem;
+  margin-bottom: 1.25rem;
+}
+
+.solo-rating {
+  display: inline-flex;
+  align-items: center;
+  gap: .6rem;
+  color: var(--solo-muted);
+  text-decoration: none;
+  margin-bottom: 1rem;
+}
+
+.solo-rating:hover {
+  color: var(--solo-text);
+}
+
+.solo-stars {
+  color: #fbbf24;
+  letter-spacing: 2px;
+}
+
+.solo-price {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: .75rem;
+  margin-bottom: 1.25rem;
+}
+
+.solo-price-now {
+  font-size: clamp(2rem, 3.4vw, 2.7rem);
+  font-weight: 800;
+  letter-spacing: -.02em;
+}
+
+.solo-price-old {
+  font-size: 1.25rem;
+  color: var(--solo-muted);
+  text-decoration: line-through;
+}
+
+.solo-save {
+  padding: .25rem .7rem;
+  border-radius: 999px;
+  background: rgba(var(--solo-accent-rgb), .16);
+  color: var(--solo-accent);
+  font-weight: 700;
+  font-size: .9rem;
+}
+
+/* Options */
+.solo-option {
+  margin-bottom: 1rem;
+  max-width: 30rem;
+}
+
+.solo-option-label {
+  display: block;
+  font-weight: 600;
+  font-size: .9rem;
+  margin-bottom: .4rem;
+}
+
+.solo-option.required .solo-option-label::after {
+  content: " *";
+  color: var(--solo-accent);
+}
+
+.solo-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+
+.solo-chip-input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.solo-chip {
+  padding: .5rem 1rem;
+  border-radius: 999px;
+  border: 1px solid var(--solo-border);
+  background: var(--solo-surface);
+  cursor: pointer;
+  transition: border-color .2s, background .2s, transform .2s;
+  user-select: none;
+}
+
+.solo-chip:hover {
+  transform: translateY(-2px);
+}
+
+.solo-chip-input:checked + .solo-chip {
+  border-color: var(--solo-primary);
+  background: rgba(var(--solo-primary-rgb), .2);
+}
+
+.solo-chip-input:focus-visible + .solo-chip {
+  outline: 2px solid var(--solo-accent);
+  outline-offset: 2px;
+}
+
+/* Buy row */
+.solo-buy-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .75rem;
+  align-items: stretch;
+}
+
+.solo-qty {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--solo-border);
+  border-radius: 999px;
+  background: var(--solo-surface);
+  overflow: hidden;
+}
+
+.solo-qty button {
+  width: 46px;
+  height: 100%;
+  min-height: 56px;
+  border: 0;
+  background: transparent;
+  color: var(--solo-text);
+  font-size: 1.3rem;
+}
+
+.solo-qty button:hover {
+  background: rgba(var(--solo-primary-rgb), .18);
+}
+
+.solo-qty input {
+  width: 46px;
+  border: 0;
+  background: transparent;
+  color: var(--solo-text);
+  text-align: center;
+  font-weight: 700;
+  font-size: 1.1rem;
+  -moz-appearance: textfield;
+}
+
+.solo-qty input::-webkit-outer-spin-button,
+.solo-qty input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.solo-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .7rem;
+  min-height: 56px;
+  padding: 0 2rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--solo-grad);
+  background-size: 160% 100%;
+  color: #fff;
+  font-weight: 700;
+  font-size: 1.1rem;
+  letter-spacing: .01em;
+  text-decoration: none;
+  overflow: hidden;
+  cursor: pointer;
+  box-shadow: 0 10px 30px -8px rgba(var(--solo-primary-rgb), .75), inset 0 1px 0 rgba(255, 255, 255, .25);
+  transition: transform .25s cubic-bezier(.2, .8, .2, 1), box-shadow .25s, background-position .5s;
+}
+
+.solo-btn::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -60%;
+  width: 40%;
+  height: 100%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .45), transparent);
+  transform: skewX(-20deg);
+  animation: solo-shine 3.2s ease-in-out infinite;
+}
+
+@keyframes solo-shine {
+  0%, 55% { left: -60%; }
+  100% { left: 130%; }
+}
+
+.solo-btn:hover,
+.solo-btn:focus-visible {
+  color: #fff;
+  transform: translateY(-3px) scale(1.02);
+  background-position: 100% 0;
+  box-shadow: 0 18px 40px -10px rgba(var(--solo-accent-rgb), .8), inset 0 1px 0 rgba(255, 255, 255, .25);
+}
+
+.solo-btn:active {
+  transform: translateY(0) scale(.98);
+}
+
+.solo-btn i {
+  transition: transform .25s;
+}
+
+.solo-btn:hover i {
+  transform: translateX(4px);
+}
+
+.solo-btn[disabled] {
+  opacity: .55;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.solo-btn.is-loading span {
+  opacity: .6;
+}
+
+.solo-btn.is-loading i {
+  animation: solo-spin-icon .8s linear infinite;
+}
+
+.solo-btn.is-loading i::before {
+  content: "\f110";
+}
+
+@keyframes solo-spin-icon {
+  to { transform: rotate(360deg); }
+}
+
+.solo-btn-sm {
+  min-height: 44px;
+  padding: 0 1.25rem;
+  font-size: .95rem;
+}
+
+.solo-form-alert:not(:empty) {
+  margin-top: .75rem;
+  padding: .6rem .9rem;
+  border-radius: 12px;
+  background: rgba(220, 53, 69, .14);
+  border: 1px solid rgba(220, 53, 69, .4);
+  font-size: .9rem;
+}
+
+#solo-form .invalid-feedback {
+  font-size: .85rem;
+}
+
+.solo-trust {
+  list-style: none;
+  padding: 0;
+  margin: 1.25rem 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem 1.5rem;
+  color: var(--solo-muted);
+  font-size: .9rem;
+}
+
+.solo-trust i {
+  color: var(--solo-accent);
+  margin-right: .3rem;
+}
+
+/* ---------- 3D stage ---------- */
+.solo-stage {
+  --rx: 0deg;
+  --ry: 0deg;
+  position: relative;
+  height: clamp(380px, 52vw, 600px);
+  display: grid;
+  place-items: center;
+  perspective: 1400px;
+  animation: solo-stage-in 1.2s cubic-bezier(.2, .8, .2, 1) .3s both;
+}
+
+@keyframes solo-stage-in {
+  from { opacity: 0; transform: translateY(40px) scale(.92); }
+}
+
+.solo-stage::before {
+  content: "";
+  position: absolute;
+  width: 70%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(var(--solo-primary-rgb), .55), rgba(var(--solo-accent-rgb), .15) 45%, transparent 70%);
+  filter: blur(20px);
+  animation: solo-breathe 6s ease-in-out infinite;
+}
+
+@keyframes solo-breathe {
+  50% { transform: scale(1.12); opacity: .8; }
+}
+
+.solo-shadow {
+  position: absolute;
+  bottom: 6%;
+  width: 46%;
+  height: 34px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(0, 0, 0, .55), transparent);
+  animation: solo-shadow 6s ease-in-out infinite;
+}
+
+.solo-light .solo-shadow {
+  background: radial-gradient(closest-side, rgba(0, 0, 0, .22), transparent);
+}
+
+@keyframes solo-shadow {
+  50% { transform: scale(.82); opacity: .6; }
+}
+
+.solo-glare {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at var(--gx, 30%) var(--gy, 20%), rgba(255, 255, 255, .35), transparent 45%);
+  mix-blend-mode: soft-light;
+  pointer-events: none;
+}
+
+/* 3D book: the cover is the product image */
+.solo-book-wrap {
+  position: relative;
+  transform-style: preserve-3d;
+  animation: solo-float 6s ease-in-out infinite;
+}
+
+@keyframes solo-float {
+  50% { transform: translateY(-18px); }
+}
+
+.solo-book {
+  --w: clamp(200px, 22vw, 300px);
+  --h: calc(var(--w) * 1.5);
+  --t: calc(var(--w) * .17);
+  position: relative;
+  width: var(--w);
+  height: var(--h);
+  transform-style: preserve-3d;
+  transform: rotateX(calc(6deg + var(--rx))) rotateY(calc(-32deg + var(--ry)));
+  transition: transform .15s ease-out;
+}
+
+.solo-book > div {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.solo-book-front,
+.solo-book-page {
+  width: var(--w);
+  height: var(--h);
+  transform: translateZ(calc(var(--t) / 2));
+  border-radius: 2px 6px 6px 2px;
+  overflow: hidden;
+}
+
+.solo-book-front {
+  transform-origin: left center;
+  transition: transform .8s cubic-bezier(.2, .8, .2, 1);
+  box-shadow: inset 4px 0 10px rgba(0, 0, 0, .25);
+  background: var(--solo-primary);
+}
+
+.solo-book-front img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* the crease along the spine */
+.solo-book-front::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 14px;
+  background: linear-gradient(90deg, rgba(0, 0, 0, .35), rgba(255, 255, 255, .15) 40%, transparent);
+}
+
+.solo-book-page {
+  transform: translateZ(calc(var(--t) / 2 - 1px));
+  background:
+    repeating-linear-gradient(transparent 0 18px, rgba(0, 0, 0, .08) 18px 19px) 22% 18% / 60% 64% no-repeat,
+    #f7f3ea;
+}
+
+.solo-stage:hover .solo-book-front {
+  transform: translateZ(calc(var(--t) / 2)) rotateY(-24deg);
+}
+
+.solo-book-back {
+  width: var(--w);
+  height: var(--h);
+  transform: rotateY(180deg) translateZ(calc(var(--t) / 2));
+  background: color-mix(in srgb, var(--solo-primary) 70%, #000);
+  border-radius: 6px 2px 2px 6px;
+}
+
+.solo-book-spine {
+  width: var(--t);
+  height: var(--h);
+  left: calc(var(--w) / 2 - var(--t) / 2) !important;
+  transform: rotateY(-90deg) translateZ(calc(var(--w) / 2));
+  background: linear-gradient(90deg, color-mix(in srgb, var(--solo-primary) 60%, #000), color-mix(in srgb, var(--solo-primary) 85%, #000));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.solo-book-spine span {
+  writing-mode: vertical-rl;
+  color: rgba(255, 255, 255, .85);
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  max-height: 90%;
+}
+
+.solo-book-pages {
+  width: calc(var(--t) - 4px);
+  height: calc(var(--h) - 8px);
+  top: 4px !important;
+  left: calc(var(--w) / 2 - var(--t) / 2 + 2px) !important;
+  transform: rotateY(90deg) translateZ(calc(var(--w) / 2 - 3px));
+  background: repeating-linear-gradient(90deg, #fbf8f1 0 2px, #e3ddd0 2px 3px);
+}
+
+.solo-book-top,
+.solo-book-bottom {
+  width: calc(var(--w) - 4px);
+  height: calc(var(--t) - 4px);
+  top: calc(var(--h) / 2 - var(--t) / 2 + 2px) !important;
+  background: repeating-linear-gradient(#fbf8f1 0 2px, #e3ddd0 2px 3px);
+}
+
+.solo-book-top {
+  transform: rotateX(90deg) translateZ(calc(var(--h) / 2 - 2px));
+}
+
+.solo-book-bottom {
+  transform: rotateX(-90deg) translateZ(calc(var(--h) / 2 - 2px));
+}
+
+/* 3D tilt card with orbit rings */
+.solo-tilt {
+  position: relative;
+  width: clamp(240px, 28vw, 380px);
+  aspect-ratio: 1;
+  transform-style: preserve-3d;
+  transform: rotateX(var(--rx)) rotateY(var(--ry));
+  transition: transform .15s ease-out;
+  animation: solo-float 6s ease-in-out infinite;
+}
+
+.solo-card {
+  position: absolute;
+  inset: 0;
+  border-radius: 28px;
+  overflow: hidden;
+  background: #fff;
+  transform: translateZ(60px);
+  box-shadow: 0 40px 80px -30px rgba(0, 0, 0, .65), 0 0 0 1px rgba(255, 255, 255, .12);
+}
+
+.solo-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.solo-orbit {
+  position: absolute;
+  inset: -22%;
+  border-radius: 50%;
+  border: 1.5px solid rgba(var(--solo-primary-rgb), .55);
+  transform: rotateX(74deg) rotateZ(0deg);
+  transform-style: preserve-3d;
+  animation: solo-orbit 9s linear infinite;
+}
+
+.solo-orbit i {
+  position: absolute;
+  top: -7px;
+  left: 50%;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--solo-accent);
+  box-shadow: 0 0 18px var(--solo-accent);
+}
+
+.solo-orbit-2 {
+  inset: -34%;
+  border-color: rgba(var(--solo-accent-rgb), .35);
+  border-style: dashed;
+  animation-duration: 15s;
+  animation-direction: reverse;
+}
+
+.solo-orbit-2 i {
+  background: var(--solo-primary);
+  box-shadow: 0 0 18px var(--solo-primary);
+}
+
+@keyframes solo-orbit {
+  to { transform: rotateX(74deg) rotateZ(360deg); }
+}
+
+.solo-sticker {
+  position: absolute;
+  top: -6%;
+  right: -8%;
+  width: 96px;
+  height: 96px;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  border-radius: 50%;
+  background: var(--solo-accent);
+  color: #fff;
+  font-weight: 800;
+  line-height: 1.1;
+  padding: .5rem;
+  transform: translateZ(110px) rotate(12deg);
+  box-shadow: 0 14px 30px -8px rgba(var(--solo-accent-rgb), .8);
+  animation: solo-wobble 3s ease-in-out infinite;
+}
+
+@keyframes solo-wobble {
+  50% { transform: translateZ(110px) rotate(-6deg) scale(1.06); }
+}
+
+/* 3D carousel of the product images */
+.solo-spin {
+  --w: clamp(150px, 15vw, 210px);
+  --r: calc(var(--w) * .62 / tan(180deg / var(--n)));
+  position: relative;
+  width: var(--w);
+  aspect-ratio: 1;
+  transform-style: preserve-3d;
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+.solo-spin:active {
+  cursor: grabbing;
+}
+
+.solo-spin-ring {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform: rotateX(calc(-8deg + var(--rx))) rotateY(var(--spin, 0deg));
+}
+
+.solo-spin figure {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  border-radius: 22px;
+  overflow: hidden;
+  background: #fff;
+  transform: rotateY(calc(var(--i) * 360deg / var(--n))) translateZ(var(--r));
+  box-shadow: 0 30px 60px -25px rgba(0, 0, 0, .6), 0 0 0 1px rgba(255, 255, 255, .12);
+  -webkit-box-reflect: below 10px linear-gradient(transparent 70%, rgba(255, 255, 255, .25));
+}
+
+.solo-spin img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  user-select: none;
+  pointer-events: none;
+}
+
+.solo-drag {
+  position: absolute;
+  bottom: -8rem;
+  left: 50%;
+  transform: translateX(-50%) translateZ(0);
+  white-space: nowrap;
+  color: var(--solo-muted);
+  font-size: .85rem;
+}
+
+/* ---------- Sections ---------- */
+.solo-marquee {
+  overflow: hidden;
+  border-block: 1px solid var(--solo-border);
+  background: rgba(var(--solo-text-rgb), .03);
+  padding: 1rem 0;
+  transform: rotate(-1.5deg) scale(1.05);
+  margin: 1rem 0 2rem;
+}
+
+.solo-marquee-track {
+  display: flex;
+  gap: 3rem;
+  width: max-content;
+  animation: solo-marquee 36s linear infinite;
+}
+
+.solo-marquee span {
+  font-size: 1.15rem;
+  font-weight: 700;
+  white-space: nowrap;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+}
+
+.solo-marquee i {
+  color: var(--solo-accent);
+  margin-right: .5rem;
+}
+
+@keyframes solo-marquee {
+  to { transform: translateX(-50%); }
+}
+
+.solo-section {
+  padding: clamp(3rem, 8vh, 6rem) 0;
+}
+
+.solo-h2 {
+  font-size: clamp(1.8rem, 3.2vw, 2.8rem);
+  font-weight: 800;
+  letter-spacing: -.03em;
+  text-align: center;
+  margin-bottom: 2.5rem;
+}
+
+[data-solo-reveal] {
+  opacity: 0;
+  transform: translateY(40px) rotateX(8deg);
+  transform-origin: top center;
+  transition: opacity .9s cubic-bezier(.2, .8, .2, 1), transform .9s cubic-bezier(.2, .8, .2, 1);
+  transition-delay: calc(var(--d, 0) * 90ms);
+}
+
+[data-solo-reveal].is-in {
+  opacity: 1;
+  transform: none;
+}
+
+.solo-features {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1.25rem;
+}
+
+.solo-feature {
+  position: relative;
+  padding: 1.75rem;
+  border-radius: 22px;
+  border: 1px solid var(--solo-border);
+  background: linear-gradient(160deg, rgba(var(--solo-text-rgb), .08), rgba(var(--solo-text-rgb), .02));
+  transform-style: preserve-3d;
+}
+
+.solo-feature.is-in {
+  transition: transform .2s ease-out, border-color .3s, opacity .9s;
+  transition-delay: 0s;
+}
+
+.solo-feature:hover {
+  border-color: rgba(var(--solo-primary-rgb), .6);
+}
+
+.solo-feature-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 16px;
+  background: var(--solo-grad);
+  color: #fff;
+  font-size: 1.35rem;
+  margin-bottom: 1.1rem;
+  box-shadow: 0 12px 24px -10px rgba(var(--solo-primary-rgb), .9);
+}
+
+.solo-feature h3 {
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.solo-feature p {
+  margin: 0;
+  color: var(--solo-muted);
+}
+
+.solo-glass {
+  padding: clamp(1.25rem, 3vw, 2.25rem);
+  border-radius: 24px;
+  border: 1px solid var(--solo-border);
+  background: rgba(var(--solo-text-rgb), .04);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.solo-description {
+  color: var(--solo-muted);
+  font-size: 1.05rem;
+  line-height: 1.75;
+}
+
+.solo-description :where(h1, h2, h3, h4, strong, b) {
+  color: var(--solo-text);
+}
+
+.solo-description img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 14px;
+}
+
+.solo-description > :last-child {
+  margin-bottom: 0;
+}
+
+.solo-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 1rem;
+  perspective: 900px;
+}
+
+.solo-gallery a {
+  display: block;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid var(--solo-border);
+  transition: transform .2s ease-out, box-shadow .3s;
+}
+
+.solo-gallery a:hover {
+  box-shadow: 0 24px 40px -20px rgba(var(--solo-primary-rgb), .8);
+}
+
+.solo-gallery img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+  display: block;
+}
+
+.solo-specs h3 {
+  font-size: .8rem;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  color: var(--solo-accent);
+  margin: 0 0 .75rem;
+}
+
+.solo-specs h3:not(:first-child) {
+  margin-top: 1.5rem;
+}
+
+.solo-specs dl {
+  display: grid;
+  grid-template-columns: minmax(120px, 1fr) 2fr;
+  margin: 0;
+}
+
+.solo-specs dt,
+.solo-specs dd {
+  padding: .7rem 0;
+  border-bottom: 1px solid var(--solo-border);
+  margin: 0;
+}
+
+.solo-specs dt {
+  font-weight: 600;
+}
+
+.solo-specs dd {
+  color: var(--solo-muted);
+}
+
+.solo-reviews {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1.25rem;
+}
+
+.solo-review {
+  margin: 0;
+  padding: 1.5rem;
+  border-radius: 22px;
+  border: 1px solid var(--solo-border);
+  background: rgba(var(--solo-text-rgb), .04);
+  display: flex;
+  flex-direction: column;
+  gap: .9rem;
+}
+
+.solo-review blockquote {
+  margin: 0;
+  font-size: 1.02rem;
+  flex: 1;
+}
+
+.solo-review figcaption {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  font-weight: 600;
+}
+
+.solo-review small {
+  color: var(--solo-muted);
+  font-weight: 400;
+  margin-left: auto;
+}
+
+.solo-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--solo-grad);
+  color: #fff;
+  font-weight: 800;
+}
+
+/* Final call to action */
+.solo-cta {
+  position: relative;
+  text-align: center;
+  padding: clamp(2.5rem, 6vw, 4.5rem) 1.5rem;
+  border-radius: 32px;
+  overflow: hidden;
+  border: 1px solid rgba(var(--solo-primary-rgb), .4);
+  background:
+    radial-gradient(120% 140% at 50% 0%, rgba(var(--solo-primary-rgb), .35), transparent 60%),
+    rgba(var(--solo-text-rgb), .04);
+}
+
+.solo-cta::before {
+  content: "";
+  position: absolute;
+  inset: -50%;
+  background: conic-gradient(from 0deg, transparent 0 70%, rgba(var(--solo-accent-rgb), .35), transparent 85%);
+  animation: solo-rotate 8s linear infinite;
+  z-index: -1;
+}
+
+@keyframes solo-rotate {
+  to { transform: rotate(360deg); }
+}
+
+.solo-cta h2 {
+  font-size: clamp(2rem, 4vw, 3.2rem);
+  font-weight: 800;
+  letter-spacing: -.03em;
+}
+
+.solo-cta p {
+  color: var(--solo-muted);
+  font-size: 1.1rem;
+}
+
+.solo-cta-buy {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 1.25rem;
+  margin-top: 1.75rem;
+}
+
+.solo-countdown {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: .75rem;
+  margin-top: 1rem;
+}
+
+.solo-countdown-label {
+  width: 100%;
+  font-size: .8rem;
+  text-transform: uppercase;
+  letter-spacing: .12em;
+  color: var(--solo-accent);
+  font-weight: 700;
+}
+
+.solo-countdown div {
+  min-width: 78px;
+  padding: .7rem .5rem;
+  border-radius: 16px;
+  border: 1px solid var(--solo-border);
+  background: rgba(var(--solo-bg-rgb), .5);
+  perspective: 300px;
+}
+
+.solo-countdown b {
+  display: block;
+  font-size: 2rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.solo-countdown b.flip {
+  animation: solo-flip .5s ease-out;
+}
+
+@keyframes solo-flip {
+  from { transform: rotateX(-90deg); opacity: 0; }
+}
+
+.solo-countdown small {
+  color: var(--solo-muted);
+  font-size: .75rem;
+  text-transform: uppercase;
+}
+
+/* Sticky buy bar */
+.solo-bar {
+  position: fixed;
+  left: 50%;
+  bottom: 18px;
+  z-index: 1040;
+  display: flex;
+  align-items: center;
+  gap: .9rem;
+  width: min(640px, calc(100% - 24px));
+  padding: .55rem .55rem .55rem .7rem;
+  border-radius: 999px;
+  border: 1px solid var(--solo-border);
+  background: rgba(var(--solo-bg-rgb), .78);
+  backdrop-filter: blur(16px) saturate(1.4);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  box-shadow: 0 20px 50px -20px rgba(0, 0, 0, .6);
+  transform: translate(-50%, 140%);
+  transition: transform .5s cubic-bezier(.2, .8, .2, 1);
+}
+
+.solo-bar.is-shown {
+  transform: translate(-50%, 0);
+}
+
+.solo-bar img {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #fff;
+}
+
+.solo-bar-name {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.solo-bar-name strong {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.solo-bar-name span {
+  color: var(--solo-accent);
+  font-weight: 700;
+}
+
+/* "Taking you to checkout" overlay */
+.solo-going {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  background: rgba(var(--solo-bg-rgb), .86);
+  backdrop-filter: blur(8px);
+  font-size: 1.2rem;
+  font-weight: 600;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .3s, visibility .3s;
+}
+
+.solo-going.is-shown {
+  opacity: 1;
+  visibility: visible;
+}
+
+.solo-spinner {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  border: 4px solid rgba(var(--solo-text-rgb), .15);
+  border-top-color: var(--solo-primary);
+  border-right-color: var(--solo-accent);
+  animation: solo-spin-icon .8s linear infinite;
+}
+
+/* Lightbox */
+.solo-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: grid;
+  place-items: center;
+  background: rgba(0, 0, 0, .86);
+  cursor: zoom-out;
+  animation: solo-fade .25s;
+}
+
+.solo-lightbox img {
+  max-width: 92vw;
+  max-height: 88vh;
+  border-radius: 16px;
+  background: #fff;
+  animation: solo-zoom .35s cubic-bezier(.2, .8, .2, 1);
+}
+
+@keyframes solo-fade {
+  from { opacity: 0; }
+}
+
+@keyframes solo-zoom {
+  from { transform: scale(.85) rotateX(12deg); opacity: 0; }
+}
+
+/* ---------- The details as a flipping book ---------- */
+.solo-flip-hint {
+  text-align: center;
+  color: var(--solo-muted);
+  margin: -1.5rem 0 .5rem;
+}
+
+.solo-flip {
+  /* page width: as big as the screen allows, with room for the header and the page buttons */
+  --pw: clamp(220px, min(30vw, calc((100svh - var(--solo-header-h, 72px) - 11rem) / 1.4)), 420px);
+  --ph: calc(var(--pw) * 1.4);
+}
+
+/* Without the script, or with reduced motion: the pages in a row to swipe through */
+.solo-flip-pages {
+  display: flex;
+  gap: 1.25rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding: 1.5rem max(1rem, calc(50% - var(--pw) / 2)) 2rem;
+}
+
+.solo-flip-pages > .solo-page {
+  flex: 0 0 var(--pw);
+  scroll-snap-align: center;
+  border-radius: 4px 10px 10px 4px;
+  box-shadow: 0 24px 48px -24px rgba(0, 0, 0, .6);
+}
+
+.solo-flip-pages > .solo-page-blank {
+  display: none;
+}
+
+.solo-page {
+  position: relative;
+  width: var(--pw);
+  height: var(--ph);
+  overflow: hidden;
+  padding: calc(var(--pw) * .1) calc(var(--pw) * .1) calc(var(--pw) * .14);
+  background: #fbf8f1;
+  color: #2b2620;
+  font-family: Georgia, "Times New Roman", serif;
+  /* the type grows with the page, so a page always holds the same amount of text */
+  font-size: calc(var(--pw) * .042);
+  line-height: 1.55;
+  text-align: left;
+}
+
+.solo-flip .solo-page-text p {
+  margin: 0;
+  text-indent: 1.4em;
+  text-align: justify;
+  hyphens: auto;
+}
+
+.solo-flip .solo-page-text :is(h4 + p, p.solo-cont) {
+  text-indent: 0;
+}
+
+.solo-flip .solo-page-text p.solo-cut {
+  text-align-last: justify;
+}
+
+.solo-flip .solo-page-text h4 {
+  font-family: var(--solo-font);
+  font-size: 1.2em;
+  font-weight: 700;
+  line-height: 1.25;
+  color: #1d1915;
+  margin: 0 0 .7em;
+}
+
+.solo-flip .solo-page-text p + h4 {
+  margin-top: 1em;
+}
+
+.solo-page-no {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--pw) * .055);
+  text-align: center;
+  font-size: .8em;
+  color: #9a8f80;
+}
+
+.solo-page-cover {
+  padding: 0;
+  background: var(--solo-primary);
+}
+
+.solo-page-cover img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.solo-page-title,
+.solo-page-end {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: .6em;
+  text-align: center;
+}
+
+.solo-page-eyebrow {
+  font-family: var(--solo-font);
+  font-size: .75em;
+  font-weight: 700;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: var(--solo-primary);
+}
+
+.solo-page-rule {
+  width: 3em;
+  height: 2px;
+  background: var(--solo-grad);
+}
+
+.solo-flip .solo-page-title small {
+  font-style: italic;
+  color: #7a6f62;
+}
+
+.solo-flip .solo-page :is(h3, .solo-price-now) {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.6em;
+  line-height: 1.2;
+  color: #1d1915;
+  -webkit-text-fill-color: currentColor;
+  background: none;
+  margin: 0;
+}
+
+.solo-flip .solo-page-end p {
+  color: #5d544a;
+  margin: 0 0 .4em;
+}
+
+.solo-flip .solo-page-end .solo-btn {
+  margin-top: .6em;
+  font-size: max(14px, .9em);
+}
+
+/* With the script: the book stays pinned and turns a page as you scroll */
+.solo-flip.is-ready .solo-flip-pages {
+  display: none;
+}
+
+.solo-flip-track {
+  position: relative;
+  height: calc(100svh - var(--solo-header-h, 72px) + var(--flips, 1) * 65vh);
+}
+
+.solo-flip-sticky {
+  position: sticky;
+  top: var(--solo-header-h, 72px);
+  height: calc(100svh - var(--solo-header-h, 72px));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.25rem;
+  /* room for the sticky buy bar */
+  padding-bottom: 4.5rem;
+}
+
+.solo-flipbook {
+  position: relative;
+  width: calc(var(--pw) * 2);
+  height: var(--ph);
+  /* a closed book sits in the middle; it slides over as it opens */
+  transform: translateX(var(--shift, 0px));
+}
+
+.solo-flipbook::after {
+  content: "";
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  bottom: -28px;
+  height: 40px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(0, 0, 0, .45), transparent);
+  filter: blur(6px);
+  z-index: -1;
+}
+
+.solo-leaf {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: var(--pw);
+  height: var(--ph);
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  transform: perspective(2600px) rotateY(var(--a, 0deg));
+  will-change: transform;
+}
+
+.solo-leaf-face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.solo-leaf-face > .solo-page {
+  width: 100%;
+  height: 100%;
+}
+
+.solo-leaf-front {
+  border-radius: 0 8px 8px 0;
+  box-shadow: 8px 18px 36px -18px rgba(0, 0, 0, .3);
+}
+
+.solo-leaf-back {
+  transform: rotateY(180deg);
+  border-radius: 8px 0 0 8px;
+  box-shadow: -8px 18px 36px -18px rgba(0, 0, 0, .3);
+}
+
+/* the fold along the spine, and the light moving across a page while it turns */
+.solo-leaf-face::before,
+.solo-leaf-face::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.solo-leaf-front::before {
+  background: linear-gradient(90deg, rgba(0, 0, 0, .2), transparent 10%);
+}
+
+.solo-leaf-back::before {
+  background: linear-gradient(270deg, rgba(0, 0, 0, .2), transparent 10%);
+}
+
+.solo-leaf-face::after {
+  background: linear-gradient(90deg, rgba(0, 0, 0, .28), rgba(255, 255, 255, .14) 55%, transparent);
+  opacity: var(--shade, 0);
+}
+
+.solo-flip-nav {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  color: var(--solo-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.solo-flip-nav button {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--solo-border);
+  background: var(--solo-surface);
+  color: var(--solo-text);
+}
+
+.solo-flip-nav button:hover:not(:disabled) {
+  border-color: var(--solo-primary);
+}
+
+.solo-flip-nav button:disabled {
+  opacity: .35;
+}
+
+/* Phones: one page at a time */
+.solo-flipbook.is-single {
+  width: var(--pw);
+  transform: none;
+}
+
+.solo-flipbook.is-single .solo-leaf {
+  left: 0;
+}
+
+.solo-flipbook.is-single .solo-leaf-back {
+  display: none;
+}
+
+@media (max-width: 767.98px) {
+  .solo-flip {
+    --pw: clamp(200px, min(84vw, calc((100svh - var(--solo-header-h, 64px) - 10rem) / 1.4)), 400px);
+  }
+}
+
+/* ---------- Small screens ---------- */
+@media (max-width: 991.98px) {
+  .solo-hero {
+    min-height: 0;
+    text-align: center;
+  }
+
+  .solo-sub,
+  .solo-option {
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .solo-price,
+  .solo-buy-row,
+  .solo-trust,
+  .solo-chips {
+    justify-content: center;
+  }
+
+  .solo-hero {
+    padding-top: 1rem;
+  }
+
+  .solo-stage {
+    height: 420px;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .solo-buy-row .solo-btn {
+    flex: 1;
+  }
+
+  .solo-stage {
+    height: 330px;
+  }
+
+  .solo-book {
+    --w: 160px;
+  }
+
+  .solo-tilt {
+    width: 210px;
+  }
+
+  .solo-spin {
+    --w: 130px;
+  }
+
+  .solo-title {
+    margin-top: .75rem;
+  }
+
+  .solo-bar-name span {
+    display: none;
+  }
+}
+
+/* ---------- OpenCart 3 grid for the landing page ---------- */
+.solo-landing {
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.solo-landing blockquote {
+  border: 0;
+  padding: 0;
+  font-size: 1.02rem;
+}
+
+.solo-landing .container {
+  width: 100%;
+  max-width: 1200px;
+}
+
+.solo-hero-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3rem;
+  align-items: center;
+}
+
+.solo-split {
+  display: grid;
+  gap: 3rem;
+  align-items: start;
+}
+
+.solo-split-2 {
+  grid-template-columns: 1fr 1fr;
+}
+
+.solo-h2.solo-left {
+  text-align: left;
+}
+
+.solo-landing .invalid-feedback {
+  display: none;
+  margin-top: .35rem;
+  color: #f87171;
+}
+
+.solo-landing .invalid-feedback.d-block {
+  display: block;
+}
+
+.solo-landing .form-control.is-invalid {
+  border-color: #f87171;
+}
+
+.solo-landing p {
+  margin: 0 0 1rem;
+}
+
+@media (max-width: 991.98px) {
+  .solo-hero-grid,
+  .solo-split-2 {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  .solo-split-2 {
+    gap: 3rem;
+  }
+
+  .solo-stage-col {
+    order: -1;
+  }
+}
+
+@media (max-width: 767.98px) {
+  body.solo.solo-minimal header .row {
+    flex-wrap: nowrap;
+  }
+
+  body.solo.solo-minimal header .col-sm-3 {
+    min-width: 0;
+  }
+
+  body.solo.solo-minimal #logo h1 a {
+    font-size: 20px;
+  }
+
+  body.solo.solo-minimal #cart > .btn {
+    padding: 7px 14px;
+    font-size: 13px;
+  }
+
+  body.solo #cart {
+    margin: 0;
+  }
+}
+
+/* People who ask for less motion get a still page. */
+@media (prefers-reduced-motion: reduce) {
+  .solo-landing *,
+  .solo-landing *::before,
+  .solo-landing *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+
+  [data-solo-reveal] {
+    opacity: 1;
+    transform: none;
+  }
+
+  .solo-particles,
+  .solo-floor {
+    display: none;
+  }
+}

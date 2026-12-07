@@ -1,0 +1,276 @@
+{{ header }}
+<div id="solo" class="solo-landing solo-effect-{{ effect }}">
+  <div class="solo-bg" aria-hidden="true">
+    <span class="solo-blob solo-blob-1"></span><span class="solo-blob solo-blob-2"></span><span class="solo-blob solo-blob-3"></span>
+    <div class="solo-floor"></div>
+    {% if particles %}<div class="solo-particles">{% for i in 1..18 %}<i style="--p:{{ i }}"></i>{% endfor %}</div>{% endif %}
+  </div>
+
+  <section class="solo-hero">
+    <div class="container">
+      <div class="solo-hero-grid">
+        <div class="solo-copy">
+          {% if eyebrow %}<span class="solo-eyebrow solo-in" style="--d:0"><span class="solo-dot"></span>{{ eyebrow|e }}</span>{% endif %}
+          <h1 class="solo-title solo-in" style="--d:1">{{ headline }}</h1>
+          {% if subheadline %}<p class="solo-sub solo-in" style="--d:2">{{ subheadline }}</p>{% endif %}
+          {% if review_total %}
+            <a href="#solo-reviews" class="solo-rating solo-in" style="--d:3" aria-label="{{ rating }} / 5">
+              <span class="solo-stars">{% for i in 1..5 %}<i class="fa {{ i <= rating ? 'fa-star' : 'fa-star-o' }}"></i>{% endfor %}</span>
+              <span>{{ text_review_total }}</span>
+            </a>
+          {% endif %}
+          {% if price %}
+            <div class="solo-price solo-in" style="--d:3">
+              {% if special %}
+                <span class="solo-price-now">{{ special }}</span><span class="solo-price-old">{{ price }}</span><span class="solo-save">{{ saving }}</span>
+              {% else %}
+                <span class="solo-price-now">{{ price }}</span>
+              {% endif %}
+            </div>
+          {% endif %}
+          <form id="solo-form" action="{{ add }}" method="post" class="solo-in" style="--d:4">
+            <input type="hidden" name="product_id" value="{{ product_id }}"/>
+            {% if not needs_product_page %}
+              {% for option in options %}
+                <div class="solo-option{% if option.required %} required{% endif %}" id="input-option-{{ option.product_option_id }}">
+                  <label class="solo-option-label" for="solo-option-{{ option.product_option_id }}">{{ option.name }}</label>
+                  {% if option.type == 'select' %}
+                    <select name="option[{{ option.product_option_id }}]" id="solo-option-{{ option.product_option_id }}" class="form-control">
+                      <option value="">{{ solo_text_select }}</option>
+                      {% for value in option.values %}<option value="{{ value.product_option_value_id }}">{{ value.name }}{% if value.price %} ({{ value.price }}){% endif %}</option>{% endfor %}
+                    </select>
+                  {% elseif option.type == 'radio' or option.type == 'checkbox' %}
+                    <div class="solo-chips">
+                      {% for value in option.values %}
+                        <input type="{{ option.type }}" name="option[{{ option.product_option_id }}]{% if option.type == 'checkbox' %}[]{% endif %}" value="{{ value.product_option_value_id }}" id="solo-ov-{{ value.product_option_value_id }}" class="solo-chip-input"/>
+                        <label for="solo-ov-{{ value.product_option_value_id }}" class="solo-chip">{{ value.name }}{% if value.price %} <small>{{ value.price }}</small>{% endif %}</label>
+                      {% endfor %}
+                    </div>
+                  {% elseif option.type == 'textarea' %}
+                    <textarea name="option[{{ option.product_option_id }}]" rows="3" id="solo-option-{{ option.product_option_id }}" class="form-control">{{ option.value|e }}</textarea>
+                  {% else %}
+                    <input type="{{ {'text': 'text', 'date': 'date', 'time': 'time', 'datetime': 'datetime-local'}[option.type] }}" name="option[{{ option.product_option_id }}]" value="{{ option.value|e }}" id="solo-option-{{ option.product_option_id }}" class="form-control"/>
+                  {% endif %}
+                  <div id="error-option-{{ option.product_option_id }}" class="invalid-feedback"></div>
+                </div>
+              {% endfor %}
+            {% endif %}
+            <div class="solo-buy-row">
+              {% if needs_product_page %}
+                <a href="{{ href }}" class="solo-btn"><span>{{ solo_text_choose }}</span><i class="fa fa-arrow-right"></i></a>
+              {% elseif in_stock %}
+                <div class="solo-qty" aria-label="{{ solo_text_qty }}">
+                  <button type="button" data-solo-step="-1" aria-label="-">&minus;</button>
+                  <input type="number" name="quantity" value="{{ minimum }}" min="{{ minimum }}" inputmode="numeric" aria-label="{{ solo_text_qty }}"/>
+                  <button type="button" data-solo-step="1" aria-label="+">+</button>
+                </div>
+                <button type="submit" class="solo-btn" data-solo-buy><span>{{ button_buy|e }}</span><i class="fa fa-arrow-right"></i></button>
+              {% else %}
+                <button type="button" class="solo-btn" disabled><span>{{ solo_text_out_of_stock }}</span></button>
+              {% endif %}
+            </div>
+            <div id="error-quantity" class="invalid-feedback"></div>
+            <div class="solo-form-alert" role="alert"></div>
+          </form>
+          <ul class="solo-trust solo-in" style="--d:5">
+            {% if guarantee %}<li><i class="fa fa-undo"></i> {{ guarantee|e }}</li>{% endif %}
+            <li><i class="fa fa-lock"></i> {{ solo_text_secure }}</li>
+          </ul>
+        </div>
+
+        <div class="solo-stage-col">
+          <div class="solo-stage" data-solo-stage>
+            {% if effect == 'book' %}
+              <div class="solo-book-wrap">
+                <div class="solo-book" data-solo-3d>
+                  <div class="solo-book-page"></div>
+                  <div class="solo-book-front"><img src="{{ cover }}" alt="{{ name }}" width="300" height="450"/><span class="solo-glare"></span></div>
+                  <div class="solo-book-pages"></div>
+                  <div class="solo-book-back"></div>
+                  <div class="solo-book-spine"><span>{{ name }}</span></div>
+                  <div class="solo-book-top"></div>
+                  <div class="solo-book-bottom"></div>
+                </div>
+              </div>
+            {% elseif effect == 'tilt' %}
+              <div class="solo-tilt" data-solo-3d>
+                <div class="solo-orbit solo-orbit-1"><i></i></div>
+                <div class="solo-orbit solo-orbit-2"><i></i></div>
+                <div class="solo-card"><img src="{{ image }}" alt="{{ name }}" width="800" height="800"/><span class="solo-glare"></span></div>
+                {% if special %}<div class="solo-sticker">{{ saving }}</div>{% endif %}
+              </div>
+            {% else %}
+              <div class="solo-spin" style="--n:{{ spin|length }}" data-solo-spin>
+                <div class="solo-spin-ring">
+                  {% for image in spin %}<figure style="--i:{{ loop.index0 }}"><img src="{{ image.thumb }}" alt="{{ name }}" width="500" height="500" draggable="false"/></figure>{% endfor %}
+                </div>
+                <p class="solo-drag"><i class="fa fa-hand-pointer-o"></i> {{ solo_text_drag }}</p>
+              </div>
+            {% endif %}
+            <div class="solo-shadow"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {% if show_marquee and features %}
+    <div class="solo-marquee" aria-hidden="true">
+      <div class="solo-marquee-track">
+        {% for n in 1..4 %}{% for feature in features %}<span><i class="fa {{ feature.icon }}"></i> {{ feature.title|e }}</span>{% endfor %}{% endfor %}
+      </div>
+    </div>
+  {% endif %}
+
+  {% if features %}
+    <section class="solo-section">
+      <div class="container">
+        <h2 class="solo-h2" data-solo-reveal>{{ solo_text_why }}</h2>
+        <div class="solo-features">
+          {% for feature in features %}
+            <div class="solo-feature" data-solo-reveal data-solo-tiltcard style="--d:{{ loop.index0 }}">
+              <span class="solo-feature-icon"><i class="fa {{ feature.icon }}"></i></span>
+              <h3>{{ feature.title|e }}</h3>
+              <p>{{ feature.text|e }}</p>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+  {% endif %}
+
+  {% if pages %}
+    <section class="solo-section solo-flip-section" id="solo-sample">
+      <div class="container">
+        <h2 class="solo-h2" data-solo-reveal>{{ solo_text_details }}</h2>
+        <p class="solo-flip-hint" data-solo-reveal><i class="fa fa-book"></i> {{ solo_text_flip_hint }}</p>
+      </div>
+      <div class="solo-flip" data-solo-flip data-prev="{{ solo_text_prev_page|e }}" data-next="{{ solo_text_next_page|e }}">
+        <div class="solo-flip-pages">
+          {% for page in pages %}
+            {% if page.type == 'cover' %}
+              <article class="solo-page solo-page-cover"><img src="{{ cover }}" alt="{{ name }}" width="600" height="900" loading="lazy"/></article>
+            {% elseif page.type == 'title' %}
+              <article class="solo-page solo-page-title">
+                <span class="solo-page-eyebrow">{{ solo_text_sample }}</span>
+                <span class="solo-page-rule"></span>
+                <small>{{ solo_text_flip_title }}</small>
+                <h3>{{ name }}</h3>
+                <span class="solo-page-rule"></span>
+              </article>
+            {% elseif page.type == 'text' %}
+              <article class="solo-page solo-page-text"><div class="solo-page-body">{{ page.html }}</div><span class="solo-page-no">{{ page.number }}</span></article>
+            {% elseif page.type == 'blank' %}
+              <article class="solo-page solo-page-blank" aria-hidden="true"></article>
+            {% else %}
+              <article class="solo-page solo-page-end">
+                <h3>{{ solo_text_flip_end }}</h3>
+                <p>{{ solo_text_flip_end_sub }}</p>
+                {% if price %}<span class="solo-price-now">{{ special ?: price }}</span>{% endif %}
+                {% if needs_product_page %}
+                  <a href="{{ href }}" class="solo-btn"><span>{{ solo_text_choose }}</span><i class="fa fa-arrow-right"></i></a>
+                {% elseif in_stock %}
+                  <button type="submit" form="solo-form" class="solo-btn" data-solo-buy><span>{{ button_buy|e }}</span><i class="fa fa-arrow-right"></i></button>
+                {% endif %}
+              </article>
+            {% endif %}
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+  {% endif %}
+
+  {% if description or show_gallery %}
+    <section class="solo-section">
+      <div class="container">
+        <div class="solo-split{% if description and show_gallery %} solo-split-2{% endif %}">
+          {% if description %}
+            <div data-solo-reveal>
+              <h2 class="solo-h2 solo-left">{{ solo_text_details }}</h2>
+              <div class="solo-glass solo-description">{{ description }}</div>
+            </div>
+          {% endif %}
+          {% if show_gallery %}
+            <div data-solo-reveal>
+              <h2 class="solo-h2 solo-left">{{ solo_text_gallery }}</h2>
+              <div class="solo-gallery">
+                {% for image in images %}<a href="{{ image.popup }}" data-solo-lightbox data-solo-tiltcard style="--d:{{ loop.index0 }}"><img src="{{ image.thumb }}" alt="{{ name }}" loading="lazy" width="500" height="500"/></a>{% endfor %}
+              </div>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </section>
+  {% endif %}
+
+  {% if attribute_groups %}
+    <section class="solo-section">
+      <div class="container">
+        <h2 class="solo-h2" data-solo-reveal>{{ solo_text_specs }}</h2>
+        <div class="solo-glass solo-specs" data-solo-reveal>
+          {% for group in attribute_groups %}
+            <h3>{{ group.name }}</h3>
+            <dl>{% for attribute in group.attribute %}<dt>{{ attribute.name }}</dt><dd>{{ attribute.text }}</dd>{% endfor %}</dl>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+  {% endif %}
+
+  {% if reviews %}
+    <section class="solo-section" id="solo-reviews">
+      <div class="container">
+        <h2 class="solo-h2" data-solo-reveal>{{ solo_text_reviews_head }}</h2>
+        <div class="solo-reviews">
+          {% for review in reviews %}
+            <figure class="solo-review" data-solo-reveal style="--d:{{ loop.index0 }}">
+              <span class="solo-stars">{% for i in 1..5 %}<i class="fa {{ i <= review.rating ? 'fa-star' : 'fa-star-o' }}"></i>{% endfor %}</span>
+              <blockquote>{{ review.text }}</blockquote>
+              <figcaption><span class="solo-avatar">{{ review.author|slice(0, 1)|upper }}</span> {{ review.author }} <small>{{ review.date }}</small></figcaption>
+            </figure>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+  {% endif %}
+
+  <section class="solo-section solo-cta-section">
+    <div class="container">
+      <div class="solo-cta" data-solo-reveal>
+        <h2>{{ solo_text_cta }}</h2>
+        <p>{{ solo_text_cta_sub }}</p>
+        {% if offer_end %}
+          <div class="solo-countdown" data-solo-countdown="{{ offer_end }}">
+            <span class="solo-countdown-label">{{ solo_text_ends }}</span>
+            <div><b data-unit="d">0</b><small>{{ solo_text_days }}</small></div>
+            <div><b data-unit="h">00</b><small>{{ solo_text_hours }}</small></div>
+            <div><b data-unit="m">00</b><small>{{ solo_text_minutes }}</small></div>
+            <div><b data-unit="s">00</b><small>{{ solo_text_seconds }}</small></div>
+          </div>
+        {% endif %}
+        <div class="solo-cta-buy">
+          {% if price %}<span class="solo-price-now">{{ special ?: price }}</span>{% endif %}
+          {% if needs_product_page %}
+            <a href="{{ href }}" class="solo-btn"><span>{{ solo_text_choose }}</span><i class="fa fa-arrow-right"></i></a>
+          {% elseif in_stock %}
+            <button type="submit" form="solo-form" class="solo-btn" data-solo-buy><span>{{ button_buy|e }}</span><i class="fa fa-arrow-right"></i></button>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {% if sticky_bar and in_stock %}
+    <div class="solo-bar" data-solo-bar>
+      <img src="{{ thumb }}" alt="" width="48" height="48"/>
+      <div class="solo-bar-name"><strong>{{ name }}</strong>{% if price %}<span>{{ special ?: price }}</span>{% endif %}</div>
+      {% if needs_product_page %}
+        <a href="{{ href }}" class="solo-btn solo-btn-sm"><span>{{ solo_text_choose }}</span></a>
+      {% else %}
+        <button type="submit" form="solo-form" class="solo-btn solo-btn-sm" data-solo-buy><span>{{ button_buy|e }}</span><i class="fa fa-arrow-right"></i></button>
+      {% endif %}
+    </div>
+  {% endif %}
+  <div class="solo-going" data-solo-going><span class="solo-spinner"></span>{{ solo_text_going }}</div>
+</div>
+{{ footer }}
