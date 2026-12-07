@@ -1,0 +1,91 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="pull-right">
+        <button type="submit" form="form-module" data-toggle="tooltip" title="{{ button_save }}" class="btn btn-primary"><i class="fa fa-save"></i></button>
+        <a href="{{ cancel }}" data-toggle="tooltip" title="{{ button_cancel }}" class="btn btn-default"><i class="fa fa-reply"></i></a>
+      </div>
+      <h1>{{ heading_title }}</h1>
+      <ul class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li>{% if breadcrumb.href %}<a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a>{% else %}{{ breadcrumb.text }}{% endif %}</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+  <div class="container-fluid">
+    {% if error_warning %}
+      <div class="alert alert-danger alert-dismissible"><i class="fa fa-exclamation-circle"></i> {{ error_warning }}
+        <button type="button" class="close" data-dismiss="alert">&times;</button>
+      </div>
+    {% endif %}
+    <div class="alert alert-info"><i class="fa fa-info-circle"></i> {{ text_info }}</div>
+    <p>
+      <a href="{{ link_labels }}" class="btn btn-default"><i class="fa fa-print"></i> {{ menu_labels }}</a>
+      <a href="{{ link_scan }}" class="btn btn-default"><i class="fa fa-barcode"></i> {{ menu_scan }}</a>
+    </p>
+    <div class="panel panel-default">
+      <div class="panel-heading">
+        <h3 class="panel-title"><i class="fa fa-pencil"></i> {{ text_edit }}</h3>
+      </div>
+      <div class="panel-body">
+        <form action="{{ action }}" method="post" enctype="multipart/form-data" id="form-module" class="form-horizontal">
+          <div class="form-group">
+            <label class="col-sm-3 control-label" for="input-status">{{ entry_status }}</label>
+            <div class="col-sm-9">
+              <select name="module_barcode_status" id="input-status" class="form-control" style="max-width: 320px;">
+                <option value="1"{% if module_barcode_status %} selected="selected"{% endif %}>{{ text_enabled }}</option>
+                <option value="0"{% if not module_barcode_status %} selected="selected"{% endif %}>{{ text_disabled }}</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="col-sm-3 control-label" for="input-source">{{ entry_source }}</label>
+            <div class="col-sm-9">
+              <select name="module_barcode_source" id="input-source" class="form-control" style="max-width: 320px;">
+                {% for source in ['EAN', 'UPC', 'SKU', 'MODEL'] %}
+                  <option value="{{ source }}"{% if source == module_barcode_source %} selected="selected"{% endif %}>{{ attribute(_context, 'text_source_' ~ source) }}</option>
+                {% endfor %}
+              </select>
+              <div class="help-block">{{ help_source }}</div>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="col-sm-3 control-label" for="input-preset">{{ entry_preset }}</label>
+            <div class="col-sm-9">
+              <select name="module_barcode_preset" id="input-preset" class="form-control" style="max-width: 420px;">
+                {% for preset in presets %}
+                  <option value="{{ preset }}"{% if preset == module_barcode_preset %} selected="selected"{% endif %}>{{ attribute(_context, 'text_preset_' ~ preset) }}</option>
+                {% endfor %}
+              </select>
+              <div class="help-block">{{ help_preset }}</div>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="col-sm-3 control-label" for="input-price">{{ entry_price }}</label>
+            <div class="col-sm-9">
+              <select name="module_barcode_price" id="input-price" class="form-control" style="max-width: 320px;">
+                {% for mode in ['auto', 'inc', 'ex', 'none'] %}
+                  <option value="{{ mode }}"{% if mode == module_barcode_price %} selected="selected"{% endif %}>{{ attribute(_context, 'text_price_' ~ mode) }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+          {% for key in ['name', 'text'] %}
+            <div class="form-group">
+              <label class="col-sm-3 control-label" for="input-{{ key }}">{{ attribute(_context, 'entry_' ~ key) }}</label>
+              <div class="col-sm-9">
+                <select name="module_barcode_{{ key }}" id="input-{{ key }}" class="form-control" style="max-width: 320px;">
+                  <option value="1"{% if attribute(_context, 'module_barcode_' ~ key) %} selected="selected"{% endif %}>{{ text_yes }}</option>
+                  <option value="0"{% if not attribute(_context, 'module_barcode_' ~ key) %} selected="selected"{% endif %}>{{ text_no }}</option>
+                </select>
+              </div>
+            </div>
+          {% endfor %}
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{{ footer }}

@@ -1,0 +1,98 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="float-end">
+        <button type="submit" form="form-module" data-bs-toggle="tooltip" title="{{ button_save }}" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i></button>
+        <a href="{{ back }}" data-bs-toggle="tooltip" title="{{ button_back }}" class="btn btn-light"><i class="fa-solid fa-reply"></i></a>
+      </div>
+      <h1>{{ heading_title }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    <div class="alert alert-info"><i class="fa-solid fa-circle-info"></i> {{ text_info }}</div>
+    <div class="card">
+      <div class="card-header"><i class="fa-solid fa-pencil"></i> {{ text_edit }}</div>
+      <div class="card-body">
+        <form id="form-module" action="{{ save }}" method="post" data-oc-toggle="ajax">
+          <div class="row mb-3">
+            <label for="input-status" class="col-sm-3 col-form-label">{{ entry_status }}</label>
+            <div class="col-sm-9">
+              <div class="form-check form-switch form-switch-lg">
+                <input type="hidden" name="module_quickorder_status" value="0"/>
+                <input type="checkbox" name="module_quickorder_status" value="1" id="input-status" class="form-check-input"{% if module_quickorder_status %} checked{% endif %}/>
+              </div>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label class="col-sm-3 col-form-label">{{ text_page }}</label>
+            <div class="col-sm-9">
+              <input type="text" value="{{ page_url }}" class="form-control" readonly onclick="this.select();"/>
+              <div class="form-text">{{ text_page_help }}</div>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label class="col-sm-3 col-form-label">{{ entry_fields }}</label>
+            <div class="col-sm-9">
+              <div id="input-fields" class="pt-2">
+                {% for field in fields %}
+                  <div class="form-check form-check-inline">
+                    <input type="checkbox" name="module_quickorder_fields[]" value="{{ field }}" id="input-field-{{ field }}" class="form-check-input"{% if field in module_quickorder_fields %} checked{% endif %}/>
+                    <label for="input-field-{{ field }}" class="form-check-label">{{ attribute(_context, 'text_field_' ~ field) }}</label>
+                  </div>
+                {% endfor %}
+              </div>
+              <div id="error-fields" class="invalid-feedback"></div>
+              <div class="form-text">{{ help_fields }}</div>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label for="input-login" class="col-sm-3 col-form-label">{{ entry_login }}</label>
+            <div class="col-sm-9">
+              <div class="form-check form-switch form-switch-lg">
+                <input type="hidden" name="module_quickorder_login" value="0"/>
+                <input type="checkbox" name="module_quickorder_login" value="1" id="input-login" class="form-check-input"{% if module_quickorder_login %} checked{% endif %}/>
+              </div>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label class="col-sm-3 col-form-label">{{ entry_groups }}</label>
+            <div class="col-sm-9">
+              <div class="pt-2">
+                {% for customer_group in customer_groups %}
+                  <div class="form-check form-check-inline">
+                    <input type="checkbox" name="module_quickorder_groups[]" value="{{ customer_group.customer_group_id }}" id="input-group-{{ customer_group.customer_group_id }}" class="form-check-input"{% if customer_group.customer_group_id in module_quickorder_groups %} checked{% endif %}/>
+                    <label for="input-group-{{ customer_group.customer_group_id }}" class="form-check-label">{{ customer_group.name|e }}</label>
+                  </div>
+                {% endfor %}
+              </div>
+              <div class="form-text">{{ help_groups }}</div>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label for="input-rows" class="col-sm-3 col-form-label">{{ entry_rows }}</label>
+            <div class="col-sm-9">
+              <input type="number" name="module_quickorder_rows" value="{{ module_quickorder_rows }}" min="1" max="50" id="input-rows" class="form-control" style="max-width: 140px;"/>
+              <div id="error-rows" class="invalid-feedback"></div>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label for="input-account" class="col-sm-3 col-form-label">{{ entry_account }}</label>
+            <div class="col-sm-9">
+              <div class="form-check form-switch form-switch-lg">
+                <input type="hidden" name="module_quickorder_account" value="0"/>
+                <input type="checkbox" name="module_quickorder_account" value="1" id="input-account" class="form-check-input"{% if module_quickorder_account %} checked{% endif %}/>
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{{ footer }}

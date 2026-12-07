@@ -1,0 +1,250 @@
+{{ header }}
+<div id="extension-quickorder" class="container">
+  <ul class="breadcrumb">
+    {% for breadcrumb in breadcrumbs %}
+      <li><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+    {% endfor %}
+  </ul>
+  <div class="row">{{ column_left }}
+    {% if column_left and column_right %}
+      {% set class = 'col-sm-6' %}
+    {% elseif column_left or column_right %}
+      {% set class = 'col-sm-9' %}
+    {% else %}
+      {% set class = 'col-sm-12' %}
+    {% endif %}
+    <div id="content" class="{{ class }}">{{ content_top }}
+      <h1>{{ heading_title }}</h1>
+      {% if denied %}
+        <div class="alert alert-warning">{{ denied }}</div>
+      {% else %}
+        <p>{{ text_intro }}</p>
+        <div id="quickorder-alert"></div>
+        <form id="form-quickorder">
+          <div class="table-responsive">
+            <table id="quickorder-table" class="table table-bordered">
+              <thead>
+                <tr>
+                  <td style="width: 28%;"><strong>{{ column_code }}</strong></td>
+                  <td><strong>{{ column_product }}</strong></td>
+                  <td style="width: 130px;"><strong>{{ column_quantity }}</strong></td>
+                  <td style="width: 56px;"></td>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <div class="clearfix" style="margin-bottom: 20px;">
+            <button type="button" id="quickorder-row" class="btn btn-default"><i class="fa fa-plus"></i> {{ text_add_row }}</button>
+            <button type="button" class="btn btn-default" data-toggle="collapse" data-target="#quickorder-paste"><i class="fa fa-paste"></i> {{ text_paste }}</button>
+            <button type="submit" id="quickorder-submit" class="btn btn-primary pull-right" data-loading-text="{{ text_add_all }}..."><i class="fa fa-cart-plus"></i> {{ text_add_all }}</button>
+          </div>
+        </form>
+        <div id="quickorder-paste" class="collapse" style="margin-bottom: 20px;">
+          <div class="well">
+            <label for="quickorder-text" class="control-label">{{ text_paste_help }}</label>
+            <textarea id="quickorder-text" rows="6" class="form-control" style="margin-bottom: 10px;" placeholder="CAN-5D-MK1, 2&#10;product 11	1"></textarea>
+            <button type="button" id="quickorder-fill" class="btn btn-default">{{ text_fill }}</button>
+          </div>
+        </div>
+      {% endif %}
+      {{ content_bottom }}</div>
+    {{ column_right }}</div>
+</div>
+{% if not denied %}
+<script type="text/javascript"><!--
+var quickorder_row = 0;
+
+function quickorderRow(code, quantity) {
+    var id = quickorder_row++;
+
+    var html = '<tr id="quickorder-row-' + id + '" data-row="' + id + '">';
+    html += '<td><input type="text" name="rows[' + id + '][code]" value="" class="form-control quickorder-code" autocomplete="off"/></td>';
+    html += '<td class="quickorder-product small"></td>';
+    html += '<td><input type="number" name="rows[' + id + '][quantity]" value="' + (quantity || 1) + '" min="1" class="form-control quickorder-quantity"/></td>';
+    html += '<td class="text-right"><button type="button" class="btn btn-danger btn-sm quickorder-remove"><i class="fa fa-times"></i></button></td>';
+    html += '</tr>';
+
+    $('#quickorder-table tbody').append(html);
+
+    if (code) {
+        $('#quickorder-row-' + id + ' .quickorder-code').val(code).trigger('change');
+    }
+
+    return id;
+}
+
+function quickorderProduct(cell, product, message, css) {
+    var html = '';
+
+    if (product) {
+        html += '<div class="media" style="margin: 0;"><div class="media-left"><img src="' + product.thumb + '" alt="" width="48" height="48" class="img-thumbnail" style="padding: 0; width: 50px; max-width: none;"/></div>';
+        html += '<div class="media-body"><a href="' + product.href + '" target="_blank"><strong>' + product.name + '</strong></a><br/>' + product.price + ' &middot; <span class="text-muted">' + product.stock + '</span>';
+        html += product.minimum > 1 ? ' &middot; min ' + product.minimum : '';
+        html += '</div></div>';
+    }
+
+    if (message) {
+        html += '<div class="' + css + '" style="margin-top: 4px;">' + message + '</div>';
+    }
+
+    $(cell).html(html);
+}
+
+$('#quickorder-table').on('change', '.quickorder-code', function() {
+    var input = this;
+    var cell = $(this).closest('tr').find('.quickorder-product');
+    var code = $.trim(this.value);
+
+    $(this).closest('tr').removeClass('success danger');
+
+    if (!code) {
+        cell.html('');
+
+        return;
+    }
+
+    $.getJSON('{{ lookup|escape('js') }}'.replace(/&amp;/g, '&') + '&code=' + encodeURIComponent(code), function(json) {
+        // The box may have changed while we waited.
+        if ($.trim(input.value) != code) {
+            return;
+        }
+
+        if (json.error) {
+            quickorderProduct(cell, null, json.error, 'text-danger');
+        } else {
+            quickorderProduct(cell, json.product, json.product.options || '', 'text-warning');
+
+            if (json.product.minimum > parseInt($(input).closest('tr').find('.quickorder-quantity').val() || 0)) {
+                $(input).closest('tr').find('.quickorder-quantity').val(json.product.minimum);
+            }
+        }
+    });
+});
+
+// Enter moves on: code -> quantity -> next row's code (a new row at the end).
+$('#quickorder-table').on('keydown', 'input', function(e) {
+    if (e.key != 'Enter') {
+        return;
+    }
+
+    e.preventDefault();
+
+    var row = $(this).closest('tr');
+
+    if ($(this).hasClass('quickorder-code')) {
+        $(this).trigger('change');
+        row.find('.quickorder-quantity').trigger('focus').trigger('select');
+    } else {
+        var next = row.next('tr');
+
+        if (!next.length) {
+            next = $('#quickorder-row-' + quickorderRow());
+        }
+
+        next.find('.quickorder-code').trigger('focus');
+    }
+});
+
+$('#quickorder-table').on('click', '.quickorder-remove', function() {
+    $(this).closest('tr').remove();
+});
+
+$('#quickorder-row').on('click', function() {
+    $('#quickorder-row-' + quickorderRow() + ' .quickorder-code').trigger('focus');
+});
+
+// One product per line: "CODE QTY", "CODE,QTY", "CODE;QTY" or two spreadsheet columns. No number means 1.
+$('#quickorder-fill').on('click', function() {
+    var lines = $('#quickorder-text').val().split(/\r?\n/);
+
+    // Reuse empty rows first.
+    var empty = $('#quickorder-table tbody tr').filter(function() {
+        return !$.trim($(this).find('.quickorder-code').val());
+    }).get();
+
+    $.each(lines, function(i, line) {
+        line = $.trim(line);
+
+        if (!line) {
+            return;
+        }
+
+        var match = line.match(/^(.+?)[\s,;]+(\d+)$/);
+        var code = $.trim(match ? match[1] : line).replace(/[,;]$/, '');
+        var quantity = match ? parseInt(match[2]) : 1;
+
+        if (empty.length) {
+            var row = $(empty.shift());
+
+            row.find('.quickorder-quantity').val(quantity);
+            row.find('.quickorder-code').val(code).trigger('change');
+        } else {
+            quickorderRow(code, quantity);
+        }
+    });
+
+    $('#quickorder-text').val('');
+    $('#quickorder-paste').collapse('hide');
+});
+
+$('#form-quickorder').on('submit', function(e) {
+    e.preventDefault();
+
+    var button = $('#quickorder-submit');
+
+    $.ajax({
+        url: '{{ add|escape('js') }}'.replace(/&amp;/g, '&'),
+        type: 'post',
+        data: $(this).serialize(),
+        dataType: 'json',
+        beforeSend: function() {
+            button.button('loading');
+        },
+        complete: function() {
+            button.button('reset');
+        },
+        success: function(json) {
+            $('#quickorder-alert').html('');
+
+            if (json.error) {
+                $('#quickorder-alert').html('<div class="alert alert-danger"><i class="fa fa-exclamation-circle"></i> ' + json.error + '</div>');
+            }
+
+            $.each(json.rows || [], function(i, result) {
+                var row = $('#quickorder-row-' + result.key);
+                var cell = row.find('.quickorder-product');
+
+                if (result.success) {
+                    row.removeClass('danger').addClass('success');
+                    quickorderProduct(cell, result.product, '<i class="fa fa-check"></i> <strong>' + result.success + '</strong>', 'text-success');
+
+                    // Lock the row and leave it out of the form, so pressing the button again doesn't add it twice.
+                    row.find('input').prop('readonly', true).removeAttr('name');
+                } else {
+                    row.removeClass('success').addClass('danger');
+                    quickorderProduct(cell, result.product, result.error, 'text-danger');
+                }
+            });
+
+            if (json.success) {
+                $('#quickorder-alert').html('<div class="alert alert-success"><i class="fa fa-check-circle"></i> ' + json.success + ' &nbsp; <a href="{{ cart }}" class="alert-link">{{ text_view_cart }}</a> &nbsp; <a href="{{ checkout }}" class="alert-link">{{ text_checkout }}</a></div>');
+
+                // Refresh the header cart: the button total and the dropdown.
+                $('#cart').load('index.php?route=common/cart/info #cart > *');
+            }
+
+            $('html, body').animate({scrollTop: $('#content').offset().top - 20}, 'fast');
+        },
+        error: function(xhr, ajaxOptions, thrownError) {
+            console.log(thrownError + "\r\n" + xhr.statusText + "\r\n" + xhr.responseText);
+        }
+    });
+});
+
+for (var i = 0; i < {{ rows }}; i++) {
+    quickorderRow();
+}
+//--></script>
+{% endif %}
+{{ footer }}

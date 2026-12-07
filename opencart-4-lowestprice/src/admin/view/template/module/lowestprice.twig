@@ -1,0 +1,109 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="float-end">
+        <button type="submit" form="form-module" data-bs-toggle="tooltip" title="{{ button_save }}" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i></button>
+        <a href="{{ back }}" data-bs-toggle="tooltip" title="{{ button_back }}" class="btn btn-light"><i class="fa-solid fa-reply"></i></a>
+      </div>
+      <h1>{{ heading_title }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    <div class="alert alert-info"><i class="fa-solid fa-circle-info"></i> {{ text_info }}</div>
+    <div class="card mb-3">
+      <div class="card-header"><i class="fa-solid fa-pencil"></i> {{ text_edit }}</div>
+      <div class="card-body">
+        <form id="form-module" action="{{ save }}" method="post" data-oc-toggle="ajax">
+          <div class="row mb-3">
+            <label for="input-status" class="col-sm-3 col-form-label">{{ entry_status }}</label>
+            <div class="col-sm-9">
+              <div class="form-check form-switch form-switch-lg">
+                <input type="hidden" name="module_lowestprice_status" value="0"/>
+                <input type="checkbox" name="module_lowestprice_status" value="1" id="input-status" class="form-check-input"{% if module_lowestprice_status %} checked{% endif %}/>
+              </div>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label for="input-days" class="col-sm-3 col-form-label">{{ entry_days }}</label>
+            <div class="col-sm-9">
+              <input type="number" name="module_lowestprice_days" value="{{ module_lowestprice_days }}" min="1" max="365" id="input-days" class="form-control" style="max-width: 140px;"/>
+              <div id="error-days" class="invalid-feedback"></div>
+              <div class="form-text">{{ help_days }}</div>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label for="input-list" class="col-sm-3 col-form-label">{{ entry_list }}</label>
+            <div class="col-sm-9">
+              <div class="form-check form-switch form-switch-lg">
+                <input type="hidden" name="module_lowestprice_list" value="0"/>
+                <input type="checkbox" name="module_lowestprice_list" value="1" id="input-list" class="form-check-input"{% if module_lowestprice_list %} checked{% endif %}/>
+              </div>
+              <div class="form-text">{{ help_list }}</div>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label for="input-short" class="col-sm-3 col-form-label">{{ entry_short }}</label>
+            <div class="col-sm-9">
+              <select name="module_lowestprice_short" id="input-short" class="form-select" style="max-width: 460px;">
+                <option value="regular"{% if module_lowestprice_short == 'regular' %} selected{% endif %}>{{ text_regular }}</option>
+                <option value="hide"{% if module_lowestprice_short == 'hide' %} selected{% endif %}>{{ text_hide }}</option>
+              </select>
+              <div class="form-text">{{ help_short }}</div>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label class="col-sm-3 col-form-label">{{ entry_text }}</label>
+            <div class="col-sm-9">
+              {% for language in languages %}
+                <div class="input-group mb-2">
+                  <div class="input-group-text"><img src="{{ language.image }}" title="{{ language.name|e }}"/></div>
+                  <input type="text" name="module_lowestprice_text[{{ language.language_id }}]" value="{{ module_lowestprice_text[language.language_id]|default('')|e }}" placeholder="{{ text_placeholder }}" class="form-control"/>
+                </div>
+              {% endfor %}
+              <div class="form-text">{{ help_text }}</div>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><i class="fa-solid fa-tags"></i> {{ text_report }}</div>
+      <div class="card-body">
+        <p class="text-muted mb-2">{{ text_report_help }} {{ text_history }}</p>
+        <div class="table-responsive">
+          <table class="table table-bordered table-hover mb-0">
+            <thead>
+              <tr>
+                <th>{{ column_product }}</th>
+                <th class="text-end">{{ column_price }}</th>
+                <th class="text-end">{{ column_special }}</th>
+                <th>{{ column_start }}</th>
+                <th>{{ column_shown }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for special in specials %}
+                <tr>
+                  <td><a href="{{ special.edit }}">{{ special.name|e }}</a></td>
+                  <td class="text-end">{{ special.price }}</td>
+                  <td class="text-end text-danger">{{ special.special }}</td>
+                  <td>{{ special.start }}</td>
+                  <td><strong>{{ special.shown }}</strong></td>
+                </tr>
+              {% else %}
+                <tr><td colspan="5" class="text-center text-muted">{{ text_no_specials }}</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{{ footer }}

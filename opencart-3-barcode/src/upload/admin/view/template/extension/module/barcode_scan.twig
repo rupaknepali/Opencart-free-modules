@@ -1,0 +1,228 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="pull-right">
+        <a href="{{ link_labels }}" data-toggle="tooltip" title="{{ menu_labels }}" class="btn btn-default"><i class="fa fa-print"></i></a>
+        <a href="{{ link_settings }}" data-toggle="tooltip" title="{{ heading_title }}" class="btn btn-default"><i class="fa fa-cog"></i></a>
+      </div>
+      <h1>{{ heading_scan }}</h1>
+      <ul class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li>{% if breadcrumb.href %}<a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a>{% else %}{{ breadcrumb.text }}{% endif %}</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+  <div class="container-fluid">
+    <div class="row">
+      <div class="col-lg-7">
+        <div class="panel panel-default">
+          <div class="panel-body">
+            <label for="input-scan" class="control-label" style="font-size: 15px;">{{ entry_scan }}</label>
+            <div class="input-group input-group-lg" style="margin-bottom: 8px;">
+              <span class="input-group-addon"><i class="fa fa-barcode"></i></span>
+              <input type="text" id="input-scan" class="form-control" autocomplete="off" autofocus/>
+              <span class="input-group-btn"><button type="button" id="button-camera" class="btn btn-default hidden"><i class="fa fa-camera"></i> <span>{{ button_camera }}</span></button></span>
+            </div>
+            <p class="help-block">{{ text_scan_help }}</p>
+            {% if can_modify %}
+              <div class="btn-group" data-toggle="buttons">
+                <label class="btn btn-default active"><input type="radio" name="mode" value="find" id="mode-find" autocomplete="off" checked/> {{ text_mode_find }}</label>
+                <label class="btn btn-default"><input type="radio" name="mode" value="add" id="mode-add" autocomplete="off"/> <span class="text-success">{{ text_mode_add }}</span></label>
+                <label class="btn btn-default"><input type="radio" name="mode" value="remove" id="mode-remove" autocomplete="off"/> <span class="text-danger">{{ text_mode_remove }}</span></label>
+              </div>
+            {% endif %}
+            <div id="camera-box" class="hidden" style="margin-top: 15px;">
+              <video id="camera" playsinline muted style="width: 100%; max-width: 480px; border-radius: 6px; background: #000;"></video>
+              <p class="help-block">{{ text_camera_help }}</p>
+            </div>
+          </div>
+        </div>
+        <div id="scan-alert"></div>
+        <div id="scan-result"></div>
+      </div>
+      <div class="col-lg-5">
+        <div class="panel panel-default">
+          <div class="panel-heading"><h3 class="panel-title"><i class="fa fa-list"></i> {{ text_log }}</h3></div>
+          <table class="table table-condensed" style="margin-bottom: 0;">
+            <thead><tr><th>{{ column_time }}</th><th>{{ column_scan }}</th><th>{{ column_result }}</th></tr></thead>
+            <tbody id="scan-log"><tr class="empty"><td colspan="3" class="text-muted">{{ text_none_yet }}</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script type="text/javascript"><!--
+var scan_lookup = '{{ lookup|escape('js') }}'.replace(/&amp;/g, '&');
+var scan_stock = '{{ stock|escape('js') }}'.replace(/&amp;/g, '&');
+var can_modify = {{ can_modify ? 'true' : 'false' }};
+
+function esc(text) {
+    return $('<div/>').text(text == null ? '' : String(text)).html();
+}
+
+function scanLog(code, result, css) {
+    $('#scan-log .empty').remove();
+    $('#scan-log').prepend('<tr><td class="text-muted">' + new Date().toLocaleTimeString() + '</td><td><code>' + esc(code) + '</code></td><td class="' + css + '">' + result + '</td></tr>');
+    $('#scan-log tr').slice(50).remove();
+}
+
+function card(p) {
+    var codes = [];
+
+    $.each(p.codes, function(key, value) {
+        codes.push('<span class="label label-default" style="margin-right: 4px; font-size: 11px;">' + esc(key) + ': ' + value + '</span>');
+    });
+
+    var html = '<div class="panel panel-default" id="scan-card-' + p.product_id + '"><div class="panel-body"><div class="media">';
+    html += '<div class="media-left"><img src="' + p.thumb + '" alt="" width="80" height="80" class="img-thumbnail" style="width: 92px; max-width: none;"/></div>';
+    html += '<div class="media-body"><a href="' + p.edit + '" target="_blank" class="btn btn-default pull-right" data-toggle="tooltip" title="{{ button_edit|escape('js') }}"><i class="fa fa-pencil"></i></a>';
+    html += '<h4 class="media-heading">' + p.name + (p.status ? '' : ' <span class="label label-default">{{ text_disabled|escape('js') }}</span>') + '</h4>';
+    html += '<p>' + codes.join('') + '</p>';
+    html += '<p>' + p.price + ' &middot; {{ column_quantity|escape('js') }}: <strong class="scan-qty" style="font-size: 20px;">' + p.quantity + '</strong></p>';
+
+    if (!p.subtract) {
+        html += '<p class="text-warning">{{ text_not_tracked|escape('js') }}</p>';
+    }
+
+    if (can_modify) {
+        html += '<div class="input-group" style="max-width: 360px;"><span class="input-group-btn"><button type="button" class="btn btn-danger scan-delta" data-id="' + p.product_id + '" data-delta="-1">&minus;1</button><button type="button" class="btn btn-success scan-delta" data-id="' + p.product_id + '" data-delta="1">+1</button></span><input type="number" class="form-control scan-set-value" value="' + p.quantity + '"/><span class="input-group-btn"><button type="button" class="btn btn-primary scan-set" data-id="' + p.product_id + '">{{ text_set|escape('js') }}</button></span></div>';
+    }
+
+    html += '</div></div></div></div>';
+
+    return html;
+}
+
+function stock(product_id, data, code) {
+    data.product_id = product_id;
+
+    return $.post(scan_stock, data, null, 'json').done(function(json) {
+        if (json.error) {
+            $('#scan-alert').html('<div class="alert alert-danger">' + esc(json.error) + '</div>');
+        } else {
+            $('#scan-card-' + product_id).replaceWith(card(json.product));
+
+            if (code) {
+                scanLog(code, json.product.name + ': <strong>' + json.product.quantity + '</strong>', 'text-success');
+            }
+        }
+    });
+}
+
+function handle(code) {
+    code = $.trim(code);
+
+    if (!code) {
+        return;
+    }
+
+    var mode = $('input[name=mode]:checked').val() || 'find';
+
+    $('#scan-alert').html('');
+
+    $.getJSON(scan_lookup + '&code=' + encodeURIComponent(code), function(json) {
+        if (json.error) {
+            $('#scan-alert').html('<div class="alert alert-warning">' + json.error + '</div>');
+            $('#scan-result').html('');
+            scanLog(code, json.error, 'text-danger');
+
+            return;
+        }
+
+        $('#scan-result').html($.map(json.products, card).join(''));
+
+        // Receive or pick changes the stock only when the code matches exactly one product.
+        if (mode != 'find' && json.products.length == 1) {
+            stock(json.products[0].product_id, {delta: mode == 'add' ? 1 : -1}, code);
+        } else {
+            scanLog(code, json.products.map(function(p) { return p.name + ': ' + p.quantity; }).join(', '), '');
+        }
+    });
+}
+
+$('#input-scan').on('keydown', function(e) {
+    if (e.key == 'Enter') {
+        e.preventDefault();
+
+        handle(this.value);
+
+        this.value = '';
+    }
+});
+
+$('#scan-result').on('click', '.scan-delta', function() {
+    stock($(this).data('id'), {delta: $(this).data('delta')});
+});
+
+$('#scan-result').on('click', '.scan-set', function() {
+    stock($(this).data('id'), {quantity: $(this).closest('.input-group').find('.scan-set-value').val()});
+});
+
+// Keep the cursor in the scan box, so the next scan always lands there.
+$(document).on('click', function(e) {
+    if (!$(e.target).closest('input, button, a, label, select, textarea').length) {
+        $('#input-scan').trigger('focus');
+    }
+});
+
+// Camera scanning, only in browsers with the Barcode Detection API (Chrome and Edge on Android, macOS and ChromeOS).
+if ('BarcodeDetector' in window && navigator.mediaDevices) {
+    var camera_stream = null, camera_last = '', camera_time = 0;
+
+    $('#button-camera').removeClass('hidden').on('click', async function() {
+        var video = document.getElementById('camera');
+
+        if (camera_stream) {
+            camera_stream.getTracks().forEach(function(t) { t.stop(); });
+            camera_stream = null;
+            $('#camera-box').addClass('hidden');
+            $(this).find('span').text('{{ button_camera|escape('js') }}');
+
+            return;
+        }
+
+        try {
+            camera_stream = await navigator.mediaDevices.getUserMedia({video: {facingMode: 'environment'}});
+        } catch (e) {
+            $('#scan-alert').html('<div class="alert alert-danger">{{ error_camera|escape('js') }}</div>');
+
+            return;
+        }
+
+        video.srcObject = camera_stream;
+        await video.play();
+
+        $('#camera-box').removeClass('hidden');
+        $(this).find('span').text('{{ button_stop|escape('js') }}');
+
+        var detector = new BarcodeDetector({formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128', 'code_39', 'qr_code']});
+
+        (async function loop() {
+            if (!camera_stream) {
+                return;
+            }
+
+            try {
+                var codes = await detector.detect(video);
+
+                // The camera reads the same code several times a second. Handle a code once, and again only after
+                // it has been out of view for 1.5 seconds, so holding a box in front of the camera counts as one scan.
+                if (codes.length) {
+                    if (codes[0].rawValue != camera_last || Date.now() - camera_time > 1500) {
+                        handle(codes[0].rawValue);
+                    }
+
+                    camera_last = codes[0].rawValue;
+                    camera_time = Date.now();
+                }
+            } catch (e) {}
+
+            setTimeout(loop, 250);
+        })();
+    });
+}
+//--></script>
+{{ footer }}

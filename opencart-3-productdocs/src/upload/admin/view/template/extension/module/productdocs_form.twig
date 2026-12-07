@@ -1,0 +1,108 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="pull-right">
+        <button type="submit" form="form-document" data-toggle="tooltip" title="{{ button_save }}" class="btn btn-primary"><i class="fa fa-save"></i></button>
+        <a href="{{ cancel }}" data-toggle="tooltip" title="{{ button_cancel }}" class="btn btn-default"><i class="fa fa-reply"></i></a>
+      </div>
+      <h1>{{ heading_title }}</h1>
+      <ul class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+  <div class="container-fluid">
+    {% if error_warning %}
+      <div class="alert alert-danger alert-dismissible"><i class="fa fa-exclamation-circle"></i> {{ error_warning }}
+        <button type="button" class="close" data-dismiss="alert">&times;</button>
+      </div>
+    {% endif %}
+    <div class="panel panel-default">
+      <div class="panel-heading">
+        <h3 class="panel-title"><i class="fa fa-upload"></i> {{ heading_document }}</h3>
+      </div>
+      <div class="panel-body">
+        <form action="{{ action }}" method="post" enctype="multipart/form-data" id="form-document" class="form-horizontal">
+          <div class="form-group required">
+            <label class="col-sm-2 control-label">{{ entry_name }}</label>
+            <div class="col-sm-10">
+              {% for language in languages %}
+                <div class="input-group">
+                  <span class="input-group-addon"><img src="language/{{ language.code }}/{{ language.code }}.png" title="{{ language.name }}"/></span>
+                  <input type="text" name="name[{{ language.language_id }}]" value="{{ names[language.language_id]|e }}" placeholder="{{ entry_name }}" id="input-name-{{ language.language_id }}" class="form-control"/>
+                </div>
+                {% if error_name[language.language_id] %}<div class="text-danger">{{ error_name[language.language_id] }}</div>{% endif %}
+              {% endfor %}
+            </div>
+          </div>
+          <div class="form-group required{% if error_file %} has-error{% endif %}">
+            <label class="col-sm-2 control-label" for="input-file">{{ entry_file }}</label>
+            <div class="col-sm-10">
+              <input type="file" name="file" accept="{{ accept }}" id="input-file" class="form-control"/>
+              {% if error_file %}<div class="text-danger">{{ error_file }}</div>{% endif %}
+              {% if current %}<div class="help-block">{{ current|e }}</div>{% endif %}
+              <div class="help-block">{{ text_max }}</div>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="col-sm-2 control-label" for="input-product">{{ entry_product }}</label>
+            <div class="col-sm-10">
+              <input type="text" name="product_name" value="" placeholder="{{ entry_product }}" id="input-product" class="form-control" autocomplete="off"/>
+              <div id="document-product" class="well well-sm" style="height: 180px; overflow: auto;">
+                {% for product in products %}
+                  <div id="document-product{{ product.product_id }}"><i class="fa fa-minus-circle"></i> {{ product.name }}
+                    <input type="hidden" name="product[]" value="{{ product.product_id }}"/>
+                  </div>
+                {% endfor %}
+              </div>
+              <div class="help-block">{{ help_product }}</div>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="col-sm-2 control-label" for="input-sort-order">{{ entry_sort_order }}</label>
+            <div class="col-sm-10">
+              <input type="number" name="sort_order" value="{{ sort_order }}" id="input-sort-order" class="form-control" style="max-width: 120px;"/>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="col-sm-2 control-label" for="input-status">{{ entry_status }}</label>
+            <div class="col-sm-10">
+              <select name="status" id="input-status" class="form-control" style="max-width: 320px;">
+                <option value="1"{% if status %} selected="selected"{% endif %}>{{ text_enabled }}</option>
+                <option value="0"{% if not status %} selected="selected"{% endif %}>{{ text_disabled }}</option>
+              </select>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+<script type="text/javascript"><!--
+$('#input-product').autocomplete({
+    'source': function(request, response) {
+        $.ajax({
+            url: 'index.php?route=catalog/product/autocomplete&user_token={{ user_token }}&filter_name=' + encodeURIComponent(request),
+            dataType: 'json',
+            success: function(json) {
+                response($.map(json, function(item) {
+                    return {label: item['name'], value: item['product_id']};
+                }));
+            }
+        });
+    },
+    'select': function(item) {
+        $('#input-product').val('');
+        $('#document-product' + item['value']).remove();
+        $('#document-product').append('<div id="document-product' + item['value'] + '"><i class="fa fa-minus-circle"></i> ' + item['label'] + '<input type="hidden" name="product[]" value="' + item['value'] + '"/></div>');
+    }
+});
+
+$('#document-product').on('click', '.fa-minus-circle', function() {
+    $(this).parent().remove();
+});
+//--></script>
+{{ footer }}

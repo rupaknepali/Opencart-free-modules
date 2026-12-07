@@ -1,0 +1,120 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="float-end">
+        <a href="{{ link_scan }}" data-bs-toggle="tooltip" title="{{ menu_scan }}" class="btn btn-light"><i class="fa-solid fa-barcode"></i></a>
+        <a href="{{ link_settings }}" data-bs-toggle="tooltip" title="{{ heading_title }}" class="btn btn-light"><i class="fa-solid fa-gear"></i></a>
+      </div>
+      <h1>{{ heading_labels }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item">{% if breadcrumb.href %}<a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a>{% else %}{{ breadcrumb.text }}{% endif %}</li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    <div class="card">
+      <div class="card-header"><i class="fa-solid fa-print"></i> {{ heading_labels }}</div>
+      <div class="card-body">
+        <form id="form-labels" action="index.php" method="get" target="_blank">
+          <input type="hidden" name="route" value="extension/barcode/module/barcode.sheet"/>
+          <input type="hidden" name="user_token" value="{{ user_token }}"/>
+          <table id="labels-table" class="table table-bordered align-middle">
+            <thead>
+              <tr>
+                <th>{{ entry_product }}</th>
+                <th style="width: 160px;">{{ entry_quantity }}</th>
+                <th style="width: 60px;"></th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+            <tfoot>
+              <tr>
+                <td colspan="3"><button type="button" id="button-add" class="btn btn-outline-primary btn-sm"><i class="fa-solid fa-plus-circle"></i> {{ button_add }}</button></td>
+              </tr>
+            </tfoot>
+          </table>
+          <div class="row mb-3">
+            <label for="input-preset" class="col-sm-2 col-form-label">{{ entry_preset }}</label>
+            <div class="col-sm-10">
+              <select name="preset" id="input-preset" class="form-select" style="max-width: 420px;">
+                {% for preset in presets %}
+                  <option value="{{ preset }}"{% if preset == module_barcode_preset %} selected{% endif %}>{{ attribute(_context, 'text_preset_' ~ preset) }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label for="input-start" class="col-sm-2 col-form-label">{{ entry_start }}</label>
+            <div class="col-sm-10">
+              <input type="number" name="start" value="1" min="1" max="65" id="input-start" class="form-control" style="max-width: 120px;"/>
+              <div class="form-text">{{ help_start }}</div>
+            </div>
+          </div>
+          <button type="submit" id="button-print" class="btn btn-primary"><i class="fa-solid fa-print"></i> {{ button_preview }}</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+<script type="text/javascript"><!--
+var label_row = 0;
+
+function addLabel(product_id, name, quantity) {
+    var id = label_row++;
+
+    var html = '<tr id="label-row-' + id + '">';
+    html += '  <td><input type="text" value="" id="label-name-' + id + '" data-oc-target="autocomplete-label-' + id + '" placeholder="{{ entry_product|escape('js') }}" class="form-control" autocomplete="off"/><ul id="autocomplete-label-' + id + '" class="dropdown-menu"></ul></td>';
+    html += '  <td><input type="number" min="0" max="500" value="' + quantity + '" class="form-control label-qty"/></td>';
+    html += '  <td class="text-end"><button type="button" class="btn btn-danger btn-sm label-remove"><i class="fa-solid fa-circle-minus"></i></button></td>';
+    html += '</tr>';
+
+    $('#labels-table tbody').append(html);
+    $('#label-name-' + id).val(name).attr('data-product-id', product_id);
+
+    $('#label-name-' + id).autocomplete({
+        source: function(request, response) {
+            $.ajax({
+                url: 'index.php?route=catalog/product.autocomplete&user_token={{ user_token }}&filter_name=' + encodeURIComponent(request),
+                dataType: 'json',
+                success: function(json) {
+                    response($.map(json, function(item) {
+                        return {label: item['name'], value: item['product_id']};
+                    }));
+                }
+            });
+        },
+        select: function(item) {
+            $('#label-name-' + id).val(item['label']).attr('data-product-id', item['value']);
+        }
+    });
+
+    return id;
+}
+
+$('#button-add').on('click', function() {
+    $('#label-name-' + addLabel(0, '', 1)).trigger('focus');
+});
+
+$('#labels-table').on('click', '.label-remove', function() {
+    $(this).closest('tr').remove();
+});
+
+// The quantity box is named after the product, so the sheet gets item[product_id][]=quantity (the same product twice adds up).
+$('#form-labels').on('submit', function() {
+    $('#labels-table tbody tr').each(function() {
+        var product_id = $(this).find('input[data-product-id]').attr('data-product-id');
+
+        $(this).find('.label-qty').attr('name', product_id && product_id != '0' ? 'item[' + product_id + '][]' : '');
+    });
+});
+
+{% for item in items %}
+addLabel({{ item.product_id }}, '{{ item.name|escape('js') }}', {{ item.quantity }});
+{% else %}
+addLabel(0, '', 1);
+{% endfor %}
+//--></script>
+{{ footer }}

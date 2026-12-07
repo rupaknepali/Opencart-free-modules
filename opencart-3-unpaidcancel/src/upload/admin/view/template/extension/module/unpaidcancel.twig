@@ -1,0 +1,202 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="pull-right">
+        <button type="submit" form="form-module" data-toggle="tooltip" title="{{ button_save }}" class="btn btn-primary"><i class="fa fa-save"></i></button>
+        <a href="{{ cancel }}" data-toggle="tooltip" title="{{ button_cancel }}" class="btn btn-default"><i class="fa fa-reply"></i></a>
+      </div>
+      <h1>{{ heading_title }}</h1>
+      <ul class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+  <div class="container-fluid">
+    {% if error_warning %}
+      <div class="alert alert-danger alert-dismissible"><i class="fa fa-exclamation-circle"></i> {{ error_warning }}
+        <button type="button" class="close" data-dismiss="alert">&times;</button>
+      </div>
+    {% endif %}
+    {% if success %}
+      <div class="alert alert-success alert-dismissible"><i class="fa fa-check-circle"></i> {{ success }}
+        <button type="button" class="close" data-dismiss="alert">&times;</button>
+      </div>
+    {% endif %}
+    <div class="alert alert-info"><i class="fa fa-info-circle"></i> {{ text_info }}</div>
+    <div class="row">
+      <div class="col-lg-7">
+        <div class="panel panel-default">
+          <div class="panel-heading"><h3 class="panel-title"><i class="fa fa-pencil"></i> {{ text_edit }}</h3></div>
+          <div class="panel-body">
+            <form action="{{ action }}" method="post" enctype="multipart/form-data" id="form-module" class="form-horizontal">
+              <div class="form-group">
+                <label class="col-sm-4 control-label" for="input-status">{{ entry_status }}</label>
+                <div class="col-sm-8">
+                  <select name="module_unpaidcancel_status" id="input-status" class="form-control">
+                    <option value="1"{% if module_unpaidcancel_status %} selected="selected"{% endif %}>{{ text_enabled }}</option>
+                    <option value="0"{% if not module_unpaidcancel_status %} selected="selected"{% endif %}>{{ text_disabled }}</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-group{% if error_methods %} has-error{% endif %}">
+                <label class="col-sm-4 control-label">{{ entry_methods }}</label>
+                <div class="col-sm-8">
+                  {% for method in payment_methods %}
+                    <div class="checkbox"><label><input type="checkbox" name="module_unpaidcancel_methods[]" value="{{ method.code }}"{% if method.code in module_unpaidcancel_methods %} checked="checked"{% endif %}/> {{ method.name }}</label></div>
+                  {% endfor %}
+                  {% if error_methods %}<div class="text-danger">{{ error_methods }}</div>{% endif %}
+                  <div class="help-block">{{ help_methods }}</div>
+                </div>
+              </div>
+              <div class="form-group{% if error_statuses %} has-error{% endif %}">
+                <label class="col-sm-4 control-label">{{ entry_statuses }}</label>
+                <div class="col-sm-8">
+                  <div class="well well-sm" style="height: 240px; overflow: auto; margin-bottom: 5px;">
+                    {% for order_status in order_statuses %}
+                      <div class="checkbox"><label><input type="checkbox" name="module_unpaidcancel_statuses[]" value="{{ order_status.order_status_id }}"{% if order_status.order_status_id in module_unpaidcancel_statuses %} checked="checked"{% endif %}/> {{ order_status.name }}</label></div>
+                    {% endfor %}
+                  </div>
+                  {% if error_statuses %}<div class="text-danger">{{ error_statuses }}</div>{% endif %}
+                  <div class="help-block">{{ help_statuses }}</div>
+                </div>
+              </div>
+              <div class="form-group{% if error_remind %} has-error{% endif %}">
+                <label class="col-sm-4 control-label" for="input-remind">{{ entry_remind }}</label>
+                <div class="col-sm-8">
+                  <input type="number" name="module_unpaidcancel_remind" value="{{ module_unpaidcancel_remind|e }}" min="0" max="364" id="input-remind" class="form-control" style="max-width: 140px;"/>
+                  {% if error_remind %}<div class="text-danger">{{ error_remind }}</div>{% endif %}
+                  <div class="help-block">{{ help_remind }}</div>
+                </div>
+              </div>
+              <div class="form-group{% if error_cancel %} has-error{% endif %}">
+                <label class="col-sm-4 control-label" for="input-cancel">{{ entry_cancel }}</label>
+                <div class="col-sm-8">
+                  <input type="number" name="module_unpaidcancel_cancel" value="{{ module_unpaidcancel_cancel|e }}" min="1" max="365" id="input-cancel" class="form-control" style="max-width: 140px;"/>
+                  {% if error_cancel %}<div class="text-danger">{{ error_cancel }}</div>{% endif %}
+                </div>
+              </div>
+              <div class="form-group{% if error_cancel_status %} has-error{% endif %}">
+                <label class="col-sm-4 control-label" for="input-cancel-status">{{ entry_cancel_status }}</label>
+                <div class="col-sm-8">
+                  <select name="module_unpaidcancel_cancel_status" id="input-cancel-status" class="form-control">
+                    {% for order_status in order_statuses %}
+                      <option value="{{ order_status.order_status_id }}"{% if order_status.order_status_id == module_unpaidcancel_cancel_status %} selected="selected"{% endif %}>{{ order_status.name }}</option>
+                    {% endfor %}
+                  </select>
+                  {% if error_cancel_status %}<div class="text-danger">{{ error_cancel_status }}</div>{% endif %}
+                </div>
+              </div>
+              {% for key in ['notify', 'auto'] %}
+                <div class="form-group">
+                  <label class="col-sm-4 control-label" for="input-{{ key }}">{{ attribute(_context, 'entry_' ~ key) }}</label>
+                  <div class="col-sm-8">
+                    <select name="module_unpaidcancel_{{ key }}" id="input-{{ key }}" class="form-control">
+                      <option value="1"{% if attribute(_context, 'module_unpaidcancel_' ~ key) %} selected="selected"{% endif %}>{{ text_yes }}</option>
+                      <option value="0"{% if not attribute(_context, 'module_unpaidcancel_' ~ key) %} selected="selected"{% endif %}>{{ text_no }}</option>
+                    </select>
+                    {% if key == 'auto' %}<div class="help-block">{{ help_auto }}</div>{% endif %}
+                  </div>
+                </div>
+              {% endfor %}
+              <div class="form-group">
+                <label class="col-sm-4 control-label" for="input-remind-text">{{ entry_remind_text }}</label>
+                <div class="col-sm-8">
+                  <textarea name="module_unpaidcancel_remind_text" rows="3" id="input-remind-text" placeholder="{{ placeholder_remind|e }}" class="form-control">{{ module_unpaidcancel_remind_text }}</textarea>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="col-sm-4 control-label" for="input-cancel-text">{{ entry_cancel_text }}</label>
+                <div class="col-sm-8">
+                  <textarea name="module_unpaidcancel_cancel_text" rows="3" id="input-cancel-text" placeholder="{{ placeholder_cancel|e }}" class="form-control">{{ module_unpaidcancel_cancel_text }}</textarea>
+                  <div class="help-block">{{ help_text }}</div>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-5">
+        <div class="panel panel-default">
+          <div class="panel-heading"><h3 class="panel-title"><i class="fa fa-clock-o"></i> {{ text_run }}</h3></div>
+          <div class="panel-body">
+            {% if module_unpaidcancel_key %}
+              <label class="control-label">{{ text_cron }}</label>
+              <input type="text" value="{{ cron }}" class="form-control" readonly onclick="this.select();"/>
+              <p class="help-block">{{ text_cron_help }}</p>
+            {% endif %}
+            <button type="button" id="button-run" class="btn btn-warning"{% if not module_unpaidcancel_status %} disabled="disabled"{% endif %}><i class="fa fa-play"></i> {{ text_run_now }}</button>
+            <span class="text-muted" style="margin-left: 12px;">{{ text_last }}</span>
+            <div id="run-result" style="margin-top: 15px;"></div>
+          </div>
+        </div>
+        <div class="panel panel-default">
+          <div class="panel-heading"><h3 class="panel-title"><i class="fa fa-hourglass-half"></i> {{ text_due }}</h3></div>
+          <div class="panel-body" style="padding-bottom: 0;"><p class="help-block" style="margin-top: 0;">{{ text_due_help }}</p></div>
+          <table class="table table-condensed">
+            <thead><tr><td>{{ column_order }}</td><td>{{ column_customer }}</td><td class="text-right">{{ column_total }}</td><td>{{ column_age }}</td><td>{{ column_action }}</td></tr></thead>
+            <tbody>
+              {% for order in due %}
+                <tr>
+                  <td><a href="{{ order.href }}" target="_blank">#{{ order.order_id }}</a><br/><small class="text-muted">{{ order.payment }}</small></td>
+                  <td>{{ order.customer }}</td>
+                  <td class="text-right">{{ order.total }}</td>
+                  <td>{{ order.age }}</td>
+                  <td><span class="label {% if order.action == 'cancel' %}label-danger{% else %}label-warning{% endif %}">{{ order.text }}</span></td>
+                </tr>
+              {% else %}
+                <tr><td colspan="5" class="text-muted">{{ text_no_due }}</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        <div class="panel panel-default">
+          <div class="panel-heading"><h3 class="panel-title"><i class="fa fa-list"></i> {{ text_log }}</h3></div>
+          <table class="table table-condensed">
+            <thead><tr><td>{{ column_date }}</td><td>{{ column_order }}</td><td>{{ column_customer }}</td><td>{{ column_action }}</td></tr></thead>
+            <tbody>
+              {% for log in logs %}
+                <tr><td>{{ log.date }}</td><td><a href="{{ log.href }}" target="_blank">#{{ log.order_id }}</a></td><td>{{ log.customer }}</td><td>{{ log.action }}</td></tr>
+              {% else %}
+                <tr><td colspan="4" class="text-muted">{{ text_no_log }}</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script type="text/javascript"><!--
+// Run now: call the store front job (the same URL as the cron job) and reload to show the result.
+$('#button-run').on('click', function() {
+    var button = $(this);
+
+    button.prop('disabled', true);
+
+    $.getJSON('{{ cron|escape('js') }}').done(function(json) {
+        if (json.error) {
+            $('#run-result').html('<div class="alert alert-danger">' + $('<div/>').text(json.error).html() + '</div>');
+            button.prop('disabled', false);
+
+            return;
+        }
+
+        var text = '{{ text_ran|escape('js') }}'.replace('%s', json.reminded.length).replace('%s', json.cancelled.length);
+
+        if (json.errors.length) {
+            text += '<br/>' + $.map(json.errors, function(e) { return $('<div/>').text(e).html(); }).join('<br/>');
+        }
+
+        $('#run-result').html('<div class="alert alert-success">' + text + '</div>');
+
+        setTimeout(function() { location.reload(); }, 1500);
+    }).fail(function() {
+        $('#run-result').html('<div class="alert alert-danger">{{ error_run|escape('js') }}</div>');
+        button.prop('disabled', false);
+    });
+});
+//--></script>
+{{ footer }}

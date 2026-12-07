@@ -1,0 +1,166 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="float-end">
+        <button type="submit" form="form-document" data-bs-toggle="tooltip" title="{{ button_save }}" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i></button>
+        <a href="{{ back }}" data-bs-toggle="tooltip" title="{{ button_back }}" class="btn btn-light"><i class="fa-solid fa-reply"></i></a>
+      </div>
+      <h1>{{ heading_title }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item">{% if breadcrumb.href %}<a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a>{% else %}{{ breadcrumb.text }}{% endif %}</li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    <div class="card">
+      <div class="card-header"><i class="fa-solid fa-file-arrow-up"></i> {{ heading_document }}</div>
+      <div class="card-body">
+        <form id="form-document" action="{{ save }}" method="post" enctype="multipart/form-data">
+          <input type="hidden" name="document_id" value="{{ document_id }}" id="input-document-id"/>
+          <div class="row mb-3 required">
+            <label class="col-sm-2 col-form-label">{{ entry_name }}</label>
+            <div class="col-sm-10">
+              {% for language in languages %}
+                <div class="input-group">
+                  <div class="input-group-text"><img src="{{ language.image }}" title="{{ language.name }}"/></div>
+                  <input type="text" name="name[{{ language.language_id }}]" value="{{ names[language.language_id]|e }}" placeholder="{{ entry_name }}" id="input-name-{{ language.language_id }}" class="form-control"/>
+                </div>
+                <div id="error-name-{{ language.language_id }}" class="invalid-feedback"></div>
+              {% endfor %}
+            </div>
+          </div>
+          <div class="row mb-3 required">
+            <label for="input-file" class="col-sm-2 col-form-label">{{ entry_file }}</label>
+            <div class="col-sm-10">
+              <input type="file" name="file" accept="{{ accept }}" id="input-file" class="form-control"/>
+              <div id="error-file" class="invalid-feedback"></div>
+              <div id="file-current" class="form-text">{{ current|e }}</div>
+              <div class="form-text">{{ text_max }}</div>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label for="input-product" class="col-sm-2 col-form-label">{{ entry_product }}</label>
+            <div class="col-sm-10">
+              <input type="text" value="" placeholder="{{ entry_product }}" id="input-product" data-oc-target="autocomplete-product" class="form-control" autocomplete="off"/>
+              <ul id="autocomplete-product" class="dropdown-menu"></ul>
+              <div class="form-control p-0" style="height: 180px; overflow: auto;">
+                <table id="document-product" class="table table-sm table-hover table-borderless m-0">
+                  <tbody>
+                    {% for product in products %}
+                      <tr id="document-product-{{ product.product_id }}">
+                        <td>{{ product.name }}<input type="hidden" name="product[]" value="{{ product.product_id }}"/></td>
+                        <td class="text-end"><button type="button" class="btn btn-danger btn-sm"><i class="fa-solid fa-minus-circle"></i></button></td>
+                      </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+              <div class="form-text">{{ help_product }}</div>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label for="input-sort-order" class="col-sm-2 col-form-label">{{ entry_sort_order }}</label>
+            <div class="col-sm-10">
+              <input type="number" name="sort_order" value="{{ sort_order }}" id="input-sort-order" class="form-control" style="max-width: 120px;"/>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label for="input-status" class="col-sm-2 col-form-label">{{ entry_status }}</label>
+            <div class="col-sm-10">
+              <div class="form-check form-switch form-switch-lg">
+                <input type="hidden" name="status" value="0"/>
+                <input type="checkbox" name="status" value="1" id="input-status" class="form-check-input"{% if status %} checked{% endif %}/>
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+<script type="text/javascript"><!--
+$('#input-product').autocomplete({
+    'source': function(request, response) {
+        $.ajax({
+            url: 'index.php?route=catalog/product.autocomplete&user_token={{ user_token }}&filter_name=' + encodeURIComponent(request),
+            dataType: 'json',
+            success: function(json) {
+                response($.map(json, function(item) {
+                    return {label: item['name'], value: item['product_id']};
+                }));
+            }
+        });
+    },
+    'select': function(item) {
+        $('#input-product').val('');
+        $('#document-product-' + item['value']).remove();
+
+        var html = '<tr id="document-product-' + item['value'] + '">';
+        html += '  <td>' + item['label'] + '<input type="hidden" name="product[]" value="' + item['value'] + '"/></td>';
+        html += '  <td class="text-end"><button type="button" class="btn btn-danger btn-sm"><i class="fa-solid fa-minus-circle"></i></button></td>';
+        html += '</tr>';
+
+        $('#document-product tbody').append(html);
+    }
+});
+
+$('#document-product').on('click', '.btn', function() {
+    $(this).closest('tr').remove();
+});
+
+// The core ajax form helper does not send files, so this form posts itself as FormData.
+$('#form-document').on('submit', function(e) {
+    e.preventDefault();
+
+    var form = this;
+    var button = $('button[form=form-document]');
+
+    $.ajax({
+        url: form.action,
+        type: 'post',
+        data: new FormData(form),
+        dataType: 'json',
+        cache: false,
+        contentType: false,
+        processData: false,
+        beforeSend: function() {
+            button.button('loading');
+        },
+        complete: function() {
+            button.button('reset');
+        },
+        success: function(json) {
+            $('.alert-dismissible').remove();
+            $(form).find('.is-invalid').removeClass('is-invalid');
+            $(form).find('.invalid-feedback').removeClass('d-block');
+
+            if (json.error) {
+                if (json.error.warning) {
+                    $('#alert').prepend('<div class="alert alert-danger alert-dismissible"><i class="fa-solid fa-circle-exclamation"></i> ' + json.error.warning + ' <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
+                }
+
+                for (var key in json.error) {
+                    $('#input-' + key).addClass('is-invalid');
+                    $('#error-' + key).html(json.error[key]).addClass('d-block');
+                }
+            }
+
+            if (json.success) {
+                $('#alert').prepend('<div class="alert alert-success alert-dismissible"><i class="fa-solid fa-circle-check"></i> ' + json.success + ' <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
+
+                // Later saves edit this document instead of adding another one.
+                $('#input-document-id').val(json.document_id);
+                $('#file-current').text(json.current);
+                $('#input-file').val('');
+            }
+        },
+        error: function(xhr, status, error) {
+            console.log(error + ' ' + xhr.responseText);
+        }
+    });
+});
+//--></script>
+{{ footer }}

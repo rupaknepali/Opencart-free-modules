@@ -1,0 +1,36 @@
+<div class="table-responsive">
+  <table class="table table-bordered table-hover align-middle">
+    <thead>
+      <tr>
+        <th>{{ column_name }}</th>
+        <th>{{ column_file }}</th>
+        <th class="text-end">{{ column_size }}</th>
+        <th class="text-end">{{ column_products }}</th>
+        <th class="text-end">{{ column_downloads }}</th>
+        <th class="text-center">{{ column_status }}</th>
+        <th class="text-end">{{ column_sort_order }}</th>
+        <th class="text-end">{{ column_action }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for document in documents %}
+        <tr>
+          <td>{{ document.name|e }}</td>
+          <td><code>{{ document.mask|e }}</code></td>
+          <td class="text-end">{{ document.size }}</td>
+          <td class="text-end">{{ document.products }}</td>
+          <td class="text-end">{{ document.downloads }}</td>
+          <td class="text-center">{% if document.status %}<span class="badge bg-success">{{ text_enabled }}</span>{% else %}<span class="badge bg-secondary">{{ text_disabled }}</span>{% endif %}</td>
+          <td class="text-end">{{ document.sort_order }}</td>
+          <td class="text-end text-nowrap">
+            <a href="{{ document.edit }}" data-bs-toggle="tooltip" title="{{ button_edit }}" class="btn btn-primary btn-sm"><i class="fa-solid fa-pencil"></i></a>
+            <button type="button" data-url="{{ delete }}" data-id="{{ document.document_id }}" data-bs-toggle="tooltip" title="{{ button_delete }}" class="btn btn-danger btn-sm productdocs-delete"><i class="fa-regular fa-trash-can"></i></button>
+          </td>
+        </tr>
+      {% else %}
+        <tr><td colspan="8" class="text-center text-muted">{{ text_no_results }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{{ pagination }}
