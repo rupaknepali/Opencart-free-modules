@@ -1,0 +1,50 @@
+<div class="table-responsive">
+  <table class="table table-bordered table-hover">
+    <tdead>
+      <tr>
+        <td>{{ column_customer }}</td>
+        <td>{{ column_plan }}</td>
+        <td>{{ column_start }}</td>
+        <td>{{ column_end }}</td>
+        <td>{{ column_status }}</td>
+        <td>{{ column_contact }}</td>
+        <td>{{ column_order }}</td>
+        <td class="text-right">{{ column_action }}</td>
+      </tr>
+    </thead>
+    <tbody>
+      {% for member in members %}
+        <tr>
+          <td><a href="{{ member.href }}" target="_blank">{{ member.name|e }}</a><br/><small class="text-muted">{{ member.email|e }}</small></td>
+          <td>{{ member.plan|e }}</td>
+          <td>{{ member.date_start }}</td>
+          <td>{{ member.date_end }}{% if member.active %}<br/><small class="text-muted">{{ text_days_left|format(member.days_left) }}</small>{% endif %}</td>
+          <td>{% if member.active %}<span class="label label-success">{{ member.status }}</span>{% else %}<span class="label label-default">{{ member.status }}</span>{% endif %}</td>
+          <td>{{ member.channel|e }}</td>
+          <td>{% if member.order_href %}<a href="{{ member.order_href }}" target="_blank">#{{ member.order_id }}</a>{% endif %}</td>
+          <td class="text-right" style="white-space: nowrap;">
+            {% if member.active %}<button type="button" data-customer="{{ member.customer_id }}" class="btn btn-warning btn-xs button-end"><i class="fa fa-stop-circle"></i> {{ button_end }}</button>{% endif %}
+            <button type="button" data-customer="{{ member.customer_id }}" data-toggle="tooltip" title="{{ button_delete }}" class="btn btn-danger btn-xs button-delete"><i class="fa fa-trash-o"></i></button>
+          </td>
+        </tr>
+      {% else %}
+        <tr><td colspan="8" class="text-center">{{ text_no_members }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<div class="row">
+  <div class="col-sm-6 text-left">{{ pagination }}</div>
+  <div class="col-sm-6 text-right">{{ results }}</div>
+</div>
+<h4>{{ text_recent }}</h4>
+<div class="table-responsive">
+  <table class="table table-condensed table-striped">
+    <tdead><tr><td>{{ column_date }}</td><td>{{ column_customer }}</td><td>{{ column_event }}</td><td>{{ column_note }}</td><td>{{ column_order }}</td></tr></thead>
+    <tbody>
+      {% for item in history %}
+        <tr><td style="white-space: nowrap;">{{ item.date_added }}</td><td>{{ item.name|e }}</td><td>{{ item.event }}</td><td>{{ item.note|e }}</td><td>{% if item.order_id %}#{{ item.order_id }}{% endif %}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>

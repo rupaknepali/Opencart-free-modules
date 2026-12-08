@@ -1,0 +1,497 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="float-end">
+        <button type="submit" form="form-module" data-bs-toggle="tooltip" title="{{ button_save }}" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i></button>
+        <a href="{{ back }}" data-bs-toggle="tooltip" title="{{ button_back }}" class="btn btn-light"><i class="fa-solid fa-reply"></i></a>
+      </div>
+      <h1>{{ heading_title }}</h1>
+      <ol class="breadcrumb">{% for breadcrumb in breadcrumbs %}<li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>{% endfor %}</ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    <div class="alert alert-info"><i class="fa-solid fa-crown"></i> {{ text_info }}<br/><strong>{{ text_page_url }}</strong> <a href="{{ page_url }}" target="_blank">{{ page_url }}</a></div>
+    <div class="card">
+      <div class="card-header"><i class="fa-solid fa-pencil"></i> {{ text_edit }}</div>
+      <div class="card-body">
+        <ul class="nav nav-tabs">
+          <li class="nav-item"><a href="#tab-general" data-bs-toggle="tab" class="nav-link active">{{ text_tab_general }}</a></li>
+          <li class="nav-item"><a href="#tab-plans" data-bs-toggle="tab" class="nav-link">{{ text_tab_plans }}</a></li>
+          <li class="nav-item"><a href="#tab-discounts" data-bs-toggle="tab" class="nav-link">{{ text_tab_discounts }}</a></li>
+          <li class="nav-item"><a href="#tab-checkout" data-bs-toggle="tab" class="nav-link">{{ text_tab_checkout }}</a></li>
+          <li class="nav-item"><a href="#tab-coupons" data-bs-toggle="tab" class="nav-link">{{ text_tab_coupons }}</a></li>
+          <li class="nav-item"><a href="#tab-notify" data-bs-toggle="tab" class="nav-link">{{ text_tab_notify }}</a></li>
+          <li class="nav-item"><a href="#tab-messaging" data-bs-toggle="tab" class="nav-link">{{ text_tab_messaging }}</a></li>
+          <li class="nav-item"><a href="#tab-members" data-bs-toggle="tab" class="nav-link">{{ text_tab_members }}</a></li>
+        </ul>
+        <form id="form-module" action="{{ save }}" method="post" data-oc-toggle="ajax">
+          <div class="tab-content">
+
+            <div id="tab-general" class="tab-pane active">
+              <div class="row mb-3">
+                <label for="input-status" class="col-sm-2 col-form-label">{{ entry_status }}</label>
+                <div class="col-sm-10"><div class="form-check form-switch form-switch-lg"><input type="hidden" name="module_primemember_status" value="0"/><input type="checkbox" name="module_primemember_status" value="1" id="input-status" class="form-check-input"{% if module_primemember_status %} checked{% endif %}/></div></div>
+              </div>
+              <div class="row mb-3">
+                <label for="input-customer-group" class="col-sm-2 col-form-label">{{ entry_customer_group }}</label>
+                <div class="col-sm-10">
+                  <select name="module_primemember_customer_group_id" id="input-customer-group" class="form-select" style="max-width: 24rem;">
+                    <option value="0">{{ text_none }}</option>
+                    {% for customer_group in customer_groups %}<option value="{{ customer_group.customer_group_id }}"{% if customer_group.customer_group_id == module_primemember_customer_group_id %} selected{% endif %}>{{ customer_group.name }}</option>{% endfor %}
+                  </select>
+                  <div class="form-text">{{ help_customer_group }}</div>
+                </div>
+              </div>
+              <div class="row mb-3">
+                <label class="col-sm-2 col-form-label">{{ entry_activate_status }}</label>
+                <div class="col-sm-10">
+                  <div class="form-control p-0" style="height: 150px; overflow: auto; max-width: 24rem;">
+                    <table class="table table-sm m-0">
+                      {% for order_status in order_statuses %}<tr><td><div class="form-check"><input type="checkbox" name="module_primemember_activate_status[]" value="{{ order_status.order_status_id }}" id="input-activate-{{ order_status.order_status_id }}" class="form-check-input"{% if order_status.order_status_id in module_primemember_activate_status %} checked{% endif %}/> <label for="input-activate-{{ order_status.order_status_id }}" class="form-check-label">{{ order_status.name }}</label></div></td></tr>{% endfor %}
+                    </table>
+                  </div>
+                  <div class="form-text">{{ help_activate_status }}</div>
+                </div>
+              </div>
+              <div class="row mb-3">
+                <label class="col-sm-2 col-form-label">{{ entry_revoke_status }}</label>
+                <div class="col-sm-10">
+                  <div class="form-control p-0" style="height: 150px; overflow: auto; max-width: 24rem;">
+                    <table class="table table-sm m-0">
+                      {% for order_status in order_statuses %}<tr><td><div class="form-check"><input type="checkbox" name="module_primemember_revoke_status[]" value="{{ order_status.order_status_id }}" id="input-revoke-{{ order_status.order_status_id }}" class="form-check-input"{% if order_status.order_status_id in module_primemember_revoke_status %} checked{% endif %}/> <label for="input-revoke-{{ order_status.order_status_id }}" class="form-check-label">{{ order_status.name }}</label></div></td></tr>{% endfor %}
+                    </table>
+                  </div>
+                  <div class="form-text">{{ help_revoke_status }}</div>
+                </div>
+              </div>
+              <div class="row mb-3">
+                <label for="input-reminder-days" class="col-sm-2 col-form-label">{{ entry_reminder_days }}</label>
+                <div class="col-sm-10"><input type="number" name="module_primemember_reminder_days" value="{{ module_primemember_reminder_days }}" min="1" max="60" id="input-reminder-days" class="form-control" style="max-width: 8rem;"/></div>
+              </div>
+              <div class="row mb-3">
+                <label for="input-benefits" class="col-sm-2 col-form-label">{{ entry_benefits }}</label>
+                <div class="col-sm-10"><textarea name="module_primemember_benefits" rows="5" id="input-benefits" class="form-control">{{ module_primemember_benefits }}</textarea><div class="form-text">{{ help_benefits }}</div></div>
+              </div>
+              <div class="row mb-3">
+                <label for="input-product-badge" class="col-sm-2 col-form-label">{{ entry_product_badge }}</label>
+                <div class="col-sm-10"><div class="form-check form-switch form-switch-lg"><input type="hidden" name="module_primemember_product_badge" value="0"/><input type="checkbox" name="module_primemember_product_badge" value="1" id="input-product-badge" class="form-check-input"{% if module_primemember_product_badge %} checked{% endif %}/></div></div>
+              </div>
+              <div class="row mb-3">
+                <label for="input-cart-teaser" class="col-sm-2 col-form-label">{{ entry_cart_teaser }}</label>
+                <div class="col-sm-10"><div class="form-check form-switch form-switch-lg"><input type="hidden" name="module_primemember_cart_teaser" value="0"/><input type="checkbox" name="module_primemember_cart_teaser" value="1" id="input-cart-teaser" class="form-check-input"{% if module_primemember_cart_teaser %} checked{% endif %}/></div></div>
+              </div>
+            </div>
+
+            <div id="tab-plans" class="tab-pane">
+              <p class="text-muted">{{ text_plans_info }}</p>
+              <div class="table-responsive">
+                <table id="plans" class="table table-bordered table-hover">
+                  <thead><tr><th>{{ column_name }}</th><th style="width: 15rem;">{{ column_duration }}</th><th style="width: 9rem;">{{ column_price }} ({{ currency }})</th><th style="width: 6rem;">{{ entry_status }}</th><th style="width: 6rem;">{{ column_sort_order }}</th><th>{{ column_product }}</th><th style="width: 1px;"></th></tr></thead>
+                  <tbody>
+                    {% set plan_row = 0 %}
+                    {% for plan in plans %}
+                      <tr id="plan-row-{{ plan_row }}">
+                        <td><input type="hidden" name="plan[{{ plan_row }}][plan_id]" value="{{ plan.plan_id }}"/><input type="text" name="plan[{{ plan_row }}][name]" value="{{ plan.name|e }}" id="input-plan-{{ plan_row }}-name" class="form-control"/><div id="error-plan-{{ plan_row }}-name" class="invalid-feedback"></div></td>
+                        <td><div class="input-group"><input type="number" name="plan[{{ plan_row }}][duration]" value="{{ plan.duration }}" min="1" id="input-plan-{{ plan_row }}-duration" class="form-control"/><select name="plan[{{ plan_row }}][unit]" class="form-select">{% for unit in ['day', 'month', 'year'] %}<option value="{{ unit }}"{% if plan.unit == unit %} selected{% endif %}>{{ attribute(_context, 'text_' ~ unit) }}</option>{% endfor %}</select></div><div id="error-plan-{{ plan_row }}-duration" class="invalid-feedback"></div></td>
+                        <td><input type="text" name="plan[{{ plan_row }}][price]" value="{{ plan.price|round(2) }}" id="input-plan-{{ plan_row }}-price" class="form-control"/><div id="error-plan-{{ plan_row }}-price" class="invalid-feedback"></div></td>
+                        <td><div class="form-check form-switch"><input type="checkbox" name="plan[{{ plan_row }}][status]" value="1" class="form-check-input"{% if plan.status %} checked{% endif %}/></div></td>
+                        <td><input type="number" name="plan[{{ plan_row }}][sort_order]" value="{{ plan.sort_order }}" class="form-control"/></td>
+                        <td>{% if plan.product_href %}<a href="{{ plan.product_href }}" target="_blank">#{{ plan.product_id }}</a>{% endif %}</td>
+                        <td><button type="button" onclick="$('#plan-row-{{ plan_row }}').remove();" class="btn btn-danger"><i class="fa-solid fa-minus-circle"></i></button></td>
+                      </tr>
+                      {% set plan_row = plan_row + 1 %}
+                    {% endfor %}
+                  </tbody>
+                  <tfoot><tr><td colspan="6"></td><td><button type="button" onclick="addPlan();" data-bs-toggle="tooltip" title="{{ button_add_plan }}" class="btn btn-primary"><i class="fa-solid fa-plus-circle"></i></button></td></tr></tfoot>
+                </table>
+              </div>
+            </div>
+
+            <div id="tab-discounts" class="tab-pane">
+              <p class="text-muted">{{ text_rules_info }}</p>
+              <div class="table-responsive">
+                <table id="rules" class="table table-bordered">
+                  <thead><tr><th style="width: 12rem;">{{ column_applies }}</th><th>{{ column_items }}</th><th style="width: 20rem;">{{ column_discount }}</th><th style="width: 1px;"></th></tr></thead>
+                  <tbody>
+                    {% set rule_row = 0 %}
+                    {% for rule in rules %}
+                      <tr id="rule-row-{{ rule_row }}" data-row="{{ rule_row }}">
+                        <td><select name="rule[{{ rule_row }}][type]" class="form-select rule-type"><option value="all"{% if rule.type == 'all' %} selected{% endif %}>{{ text_all_products }}</option><option value="category"{% if rule.type == 'category' %} selected{% endif %}>{{ text_category }}</option><option value="product"{% if rule.type == 'product' %} selected{% endif %}>{{ text_product }}</option></select></td>
+                        <td>
+                          <div class="rule-category"{% if rule.type != 'category' %} style="display: none;"{% endif %}><select name="rule[{{ rule_row }}][cat][]" multiple size="6" class="form-select">{% for category in categories %}<option value="{{ category.category_id }}"{% if rule.type == 'category' and category.category_id in rule.ids %} selected{% endif %}>{{ category.name }}</option>{% endfor %}</select><div class="form-text rule-selected"></div></div>
+                          <div class="rule-product"{% if rule.type != 'product' %} style="display: none;"{% endif %}>
+                            <input type="text" value="" placeholder="{{ text_product }}" id="input-rule-product-{{ rule_row }}" data-oc-target="autocomplete-rule-product-{{ rule_row }}" class="form-control rule-autocomplete" autocomplete="off"/>
+                            <ul id="autocomplete-rule-product-{{ rule_row }}" class="dropdown-menu"></ul>
+                            <div class="form-control p-0 mt-1" style="min-height: 2.5rem;"><table class="table table-sm m-0"><tbody class="rule-products">{% for product in rule.products %}<tr><td>{{ product.name }}<input type="hidden" name="rule[{{ rule_row }}][prod][]" value="{{ product.product_id }}"/></td><td class="text-end"><button type="button" class="btn btn-danger btn-sm rule-remove"><i class="fa-solid fa-minus-circle"></i></button></td></tr>{% endfor %}</tbody></table></div>
+                          </div>
+                          <div id="error-rule-{{ rule_row }}" class="invalid-feedback"></div>
+                        </td>
+                        <td><div class="input-group"><input type="text" name="rule[{{ rule_row }}][value]" value="{{ rule.value }}" class="form-control"/><select name="rule[{{ rule_row }}][discount_type]" class="form-select"><option value="P"{% if rule.discount_type == 'P' %} selected{% endif %}>{{ text_percent }}</option><option value="F"{% if rule.discount_type == 'F' %} selected{% endif %}>{{ text_fixed }}</option></select></div></td>
+                        <td><button type="button" onclick="$('#rule-row-{{ rule_row }}').remove();" class="btn btn-danger"><i class="fa-solid fa-minus-circle"></i></button></td>
+                      </tr>
+                      {% set rule_row = rule_row + 1 %}
+                    {% endfor %}
+                  </tbody>
+                  <tfoot><tr><td colspan="3"></td><td><button type="button" onclick="addRule();" data-bs-toggle="tooltip" title="{{ button_add_rule }}" class="btn btn-primary"><i class="fa-solid fa-plus-circle"></i></button></td></tr></tfoot>
+                </table>
+              </div>
+              <p>{% if total_installed %}<a href="{{ total_url }}">{{ text_total_link }}</a>{% else %}{{ text_total_link }}: {{ text_not_installed }}{% endif %}</p>
+            </div>
+
+            <div id="tab-checkout" class="tab-pane">
+              <p class="text-muted">{{ text_shipping_info }}</p>
+              <p>{% if shipping_installed %}<a href="{{ shipping_url }}" class="btn btn-outline-primary"><i class="fa-solid fa-truck-fast"></i> {{ text_shipping_link }}</a>{% else %}{{ text_shipping_link }}: {{ text_not_installed }}{% endif %}</p>
+              <hr/>
+              <div class="row mb-3">
+                <label for="input-payment-mode" class="col-sm-2 col-form-label">{{ entry_payment_mode }}</label>
+                <div class="col-sm-10">
+                  <select name="module_primemember_payment_mode" id="input-payment-mode" class="form-select" style="max-width: 36rem;">
+                    <option value="">{{ text_payment_off }}</option>
+                    <option value="only"{% if module_primemember_payment_mode == 'only' %} selected{% endif %}>{{ text_payment_only }}</option>
+                    <option value="additional"{% if module_primemember_payment_mode == 'additional' %} selected{% endif %}>{{ text_payment_additional }}</option>
+                  </select>
+                </div>
+              </div>
+              <div class="row mb-3">
+                <label class="col-sm-2 col-form-label">{{ entry_payment_codes }}</label>
+                <div class="col-sm-10">
+                  {% for payment in payments %}<div class="form-check"><input type="checkbox" name="module_primemember_payment_codes[]" value="{{ payment.code }}" id="input-payment-{{ payment.code }}" class="form-check-input"{% if payment.code in module_primemember_payment_codes %} checked{% endif %}/> <label for="input-payment-{{ payment.code }}" class="form-check-label">{{ payment.name }}{% if not payment.status %} <span class="text-muted">({{ text_disabled }})</span>{% endif %}</label></div>{% endfor %}
+                </div>
+              </div>
+            </div>
+
+            <div id="tab-coupons" class="tab-pane">
+              <p class="text-muted">{{ text_coupon_info }} <a href="{{ coupon_add }}" target="_blank">{{ text_coupon_add }}</a></p>
+              <div class="row mb-3">
+                <label class="col-sm-2 col-form-label">{{ entry_coupons }}</label>
+                <div class="col-sm-10">
+                  {% for coupon in coupon_list %}<div class="form-check"><input type="checkbox" name="module_primemember_coupons[]" value="{{ coupon.coupon_id }}" id="input-coupon-{{ coupon.coupon_id }}" class="form-check-input"{% if coupon.coupon_id in module_primemember_coupons %} checked{% endif %}/> <label for="input-coupon-{{ coupon.coupon_id }}" class="form-check-label">{{ coupon.name|e }} <code>{{ coupon.code|e }}</code>{% if not coupon.status %} <span class="text-muted">({{ text_disabled }})</span>{% endif %}</label></div>{% endfor %}
+                </div>
+              </div>
+              <div class="row mb-3">
+                <label for="input-bonus-points" class="col-sm-2 col-form-label">{{ entry_bonus_points }}</label>
+                <div class="col-sm-10"><input type="number" name="module_primemember_bonus_points" value="{{ module_primemember_bonus_points }}" min="0" id="input-bonus-points" class="form-control" style="max-width: 10rem;"/></div>
+              </div>
+              <div class="row mb-3">
+                <label for="input-renew-points" class="col-sm-2 col-form-label">{{ entry_renew_points }}</label>
+                <div class="col-sm-10"><input type="number" name="module_primemember_renew_points" value="{{ module_primemember_renew_points }}" min="0" id="input-renew-points" class="form-control" style="max-width: 10rem;"/></div>
+              </div>
+            </div>
+
+            <div id="tab-notify" class="tab-pane">
+              {% if mail_off %}<div class="alert alert-warning">{{ text_mail_off }}</div>{% endif %}
+              <p class="text-muted">{{ text_placeholders }}</p>
+              {% for event in events %}
+                <fieldset class="mb-4">
+                  <legend>{{ attribute(_context, 'text_event_' ~ event) }}</legend>
+                  <div class="row mb-3">
+                    <label for="input-tpl-{{ event }}-status" class="col-sm-2 col-form-label">{{ entry_send }}</label>
+                    <div class="col-sm-10"><div class="form-check form-switch form-switch-lg"><input type="hidden" name="module_primemember_tpl_{{ event }}_status" value="0"/><input type="checkbox" name="module_primemember_tpl_{{ event }}_status" value="1" id="input-tpl-{{ event }}-status" class="form-check-input"{% if attribute(_context, 'module_primemember_tpl_' ~ event ~ '_status') %} checked{% endif %}/></div></div>
+                  </div>
+                  <div class="row mb-3">
+                    <label for="input-tpl-{{ event }}-subject" class="col-sm-2 col-form-label">{{ entry_subject }}</label>
+                    <div class="col-sm-10"><input type="text" name="module_primemember_tpl_{{ event }}_subject" value="{{ attribute(_context, 'module_primemember_tpl_' ~ event ~ '_subject') }}" id="input-tpl-{{ event }}-subject" class="form-control"/></div>
+                  </div>
+                  <div class="row mb-3">
+                    <label for="input-tpl-{{ event }}-message" class="col-sm-2 col-form-label">{{ entry_message }}</label>
+                    <div class="col-sm-10"><textarea name="module_primemember_tpl_{{ event }}_message" rows="6" id="input-tpl-{{ event }}-message" class="form-control">{{ attribute(_context, 'module_primemember_tpl_' ~ event ~ '_message') }}</textarea></div>
+                  </div>
+                </fieldset>
+              {% endfor %}
+            </div>
+
+            <div id="tab-messaging" class="tab-pane">
+              <p class="text-muted">{{ text_messaging_info }}</p>
+              <div class="row mb-3">
+                <label class="col-sm-2 col-form-label">{{ entry_channels }}</label>
+                <div class="col-sm-10">
+                  {% for channel in ['whatsapp', 'viber'] %}<div class="form-check form-check-inline"><input type="checkbox" name="module_primemember_channels[]" value="{{ channel }}" id="input-channel-{{ channel }}" class="form-check-input"{% if channel in module_primemember_channels %} checked{% endif %}/> <label for="input-channel-{{ channel }}" class="form-check-label">{{ attribute(_context, 'text_' ~ channel) }}</label></div>{% endfor %}
+                </div>
+              </div>
+              <div class="row mb-3">
+                <label for="input-country-code" class="col-sm-2 col-form-label">{{ entry_country_code }}</label>
+                <div class="col-sm-10"><div class="input-group" style="max-width: 10rem;"><span class="input-group-text">+</span><input type="text" name="module_primemember_country_code" value="{{ module_primemember_country_code }}" id="input-country-code" class="form-control"/></div><div class="form-text">{{ help_country_code }}</div></div>
+              </div>
+              <div class="row mb-3">
+                <label for="input-whatsapp-provider" class="col-sm-2 col-form-label">{{ entry_whatsapp_provider }}</label>
+                <div class="col-sm-10"><select name="module_primemember_whatsapp_provider" id="input-whatsapp-provider" class="form-select" style="max-width: 24rem;">{% for provider in ['meta', 'twilio', 'vonage', 'webhook'] %}<option value="{{ provider }}"{% if module_primemember_whatsapp_provider == provider %} selected{% endif %}>{{ attribute(_context, 'text_provider_' ~ provider) }}</option>{% endfor %}</select></div>
+              </div>
+              <div class="row mb-3">
+                <label for="input-viber-provider" class="col-sm-2 col-form-label">{{ entry_viber_provider }}</label>
+                <div class="col-sm-10"><select name="module_primemember_viber_provider" id="input-viber-provider" class="form-select" style="max-width: 24rem;">{% for provider in ['vonage', 'webhook'] %}<option value="{{ provider }}"{% if module_primemember_viber_provider == provider %} selected{% endif %}>{{ attribute(_context, 'text_provider_' ~ provider) }}</option>{% endfor %}</select></div>
+              </div>
+              <fieldset class="mt-4">
+                <legend>{{ text_meta }}</legend>
+                <div class="row mb-3"><label for="input-meta-phone-id" class="col-sm-2 col-form-label">{{ entry_meta_phone_id }}</label><div class="col-sm-10"><input type="text" name="module_primemember_meta_phone_id" value="{{ module_primemember_meta_phone_id }}" id="input-meta-phone-id" class="form-control" autocomplete="off"/></div></div>
+                <div class="row mb-3"><label for="input-meta-token" class="col-sm-2 col-form-label">{{ entry_meta_token }}</label><div class="col-sm-10"><input type="password" name="module_primemember_meta_token" value="{{ module_primemember_meta_token }}" id="input-meta-token" class="form-control" autocomplete="new-password"/></div></div>
+                <div class="row mb-3"><label for="input-meta-template" class="col-sm-2 col-form-label">{{ entry_meta_template }}</label><div class="col-sm-10"><input type="text" name="module_primemember_meta_template" value="{{ module_primemember_meta_template }}" id="input-meta-template" class="form-control"/><div class="form-text">{{ help_meta_template }}</div></div></div>
+                <div class="row mb-3"><label for="input-meta-language" class="col-sm-2 col-form-label">{{ entry_meta_language }}</label><div class="col-sm-10"><input type="text" name="module_primemember_meta_language" value="{{ module_primemember_meta_language }}" id="input-meta-language" class="form-control" style="max-width: 10rem;"/></div></div>
+              </fieldset>
+              <fieldset class="mt-4">
+                <legend>{{ text_twilio }}</legend>
+                <div class="row mb-3"><label for="input-twilio-sid" class="col-sm-2 col-form-label">{{ entry_twilio_sid }}</label><div class="col-sm-10"><input type="text" name="module_primemember_twilio_sid" value="{{ module_primemember_twilio_sid }}" id="input-twilio-sid" class="form-control" autocomplete="off"/></div></div>
+                <div class="row mb-3"><label for="input-twilio-token" class="col-sm-2 col-form-label">{{ entry_twilio_token }}</label><div class="col-sm-10"><input type="password" name="module_primemember_twilio_token" value="{{ module_primemember_twilio_token }}" id="input-twilio-token" class="form-control" autocomplete="new-password"/></div></div>
+                <div class="row mb-3"><label for="input-twilio-from" class="col-sm-2 col-form-label">{{ entry_twilio_from }}</label><div class="col-sm-10"><input type="text" name="module_primemember_twilio_from" value="{{ module_primemember_twilio_from }}" placeholder="+14155238886" id="input-twilio-from" class="form-control" style="max-width: 16rem;"/></div></div>
+              </fieldset>
+              <fieldset class="mt-4">
+                <legend>{{ text_vonage }}</legend>
+                <div class="row mb-3"><label for="input-vonage-key" class="col-sm-2 col-form-label">{{ entry_vonage_key }}</label><div class="col-sm-10"><input type="text" name="module_primemember_vonage_key" value="{{ module_primemember_vonage_key }}" id="input-vonage-key" class="form-control" autocomplete="off"/></div></div>
+                <div class="row mb-3"><label for="input-vonage-secret" class="col-sm-2 col-form-label">{{ entry_vonage_secret }}</label><div class="col-sm-10"><input type="password" name="module_primemember_vonage_secret" value="{{ module_primemember_vonage_secret }}" id="input-vonage-secret" class="form-control" autocomplete="new-password"/></div></div>
+                <div class="row mb-3"><label for="input-vonage-whatsapp-from" class="col-sm-2 col-form-label">{{ entry_vonage_whatsapp_from }}</label><div class="col-sm-10"><input type="text" name="module_primemember_vonage_whatsapp_from" value="{{ module_primemember_vonage_whatsapp_from }}" id="input-vonage-whatsapp-from" class="form-control" style="max-width: 16rem;"/></div></div>
+                <div class="row mb-3"><label for="input-vonage-viber-from" class="col-sm-2 col-form-label">{{ entry_vonage_viber_from }}</label><div class="col-sm-10"><input type="text" name="module_primemember_vonage_viber_from" value="{{ module_primemember_vonage_viber_from }}" id="input-vonage-viber-from" class="form-control" style="max-width: 16rem;"/><div class="form-text">{{ help_vonage_viber }}</div></div></div>
+              </fieldset>
+              <fieldset class="mt-4">
+                <legend>{{ text_webhook }}</legend>
+                <div class="row mb-3"><label for="input-webhook-url" class="col-sm-2 col-form-label">{{ entry_webhook_url }}</label><div class="col-sm-10"><input type="text" name="module_primemember_webhook_url" value="{{ module_primemember_webhook_url }}" placeholder="https://" id="input-webhook-url" class="form-control"/><div id="error-webhook-url" class="invalid-feedback"></div><div class="form-text">{{ text_webhook_help }}</div></div></div>
+                <div class="row mb-3"><label for="input-webhook-secret" class="col-sm-2 col-form-label">{{ entry_webhook_secret }}</label><div class="col-sm-10"><input type="password" name="module_primemember_webhook_secret" value="{{ module_primemember_webhook_secret }}" id="input-webhook-secret" class="form-control" autocomplete="new-password"/></div></div>
+              </fieldset>
+              <fieldset class="mt-4">
+                <legend>{{ text_order_message }}</legend>
+                <div class="row mb-3">
+                  <label for="input-order-message" class="col-sm-2 col-form-label">{{ entry_status }}</label>
+                  <div class="col-sm-10"><div class="form-check form-switch form-switch-lg"><input type="hidden" name="module_primemember_order_message" value="0"/><input type="checkbox" name="module_primemember_order_message" value="1" id="input-order-message" class="form-check-input"{% if module_primemember_order_message %} checked{% endif %}/></div><div class="form-text">{{ text_order_help }}</div></div>
+                </div>
+                <div class="row mb-3">
+                  <label for="input-order-template" class="col-sm-2 col-form-label">{{ entry_order_template }}</label>
+                  <div class="col-sm-10"><textarea name="module_primemember_order_template" rows="3" id="input-order-template" class="form-control">{{ module_primemember_order_template }}</textarea></div>
+                </div>
+              </fieldset>
+              <fieldset class="mt-4">
+                <legend>{{ text_test }}</legend>
+                <div class="input-group" style="max-width: 36rem;">
+                  <select id="test-channel" class="form-select" style="max-width: 9rem;"><option value="whatsapp">{{ text_whatsapp }}</option><option value="viber">{{ text_viber }}</option></select>
+                  <input type="text" id="test-phone" placeholder="{{ entry_phone }}" class="form-control"/>
+                  <button type="button" id="button-test" class="btn btn-outline-primary"><i class="fa-solid fa-paper-plane"></i> {{ button_send_test }}</button>
+                </div>
+                <div class="form-text">{{ button_save }} first: the test uses the saved settings.</div>
+              </fieldset>
+            </div>
+
+            <div id="tab-members" class="tab-pane">
+              <p class="text-muted">{{ text_members_info }}</p>
+              <fieldset class="mb-4">
+                <legend>{{ text_add_member }}</legend>
+                <div class="row g-2 align-items-end">
+                  <div class="col-md-4">
+                    <label for="input-member-customer" class="form-label">{{ entry_customer }}</label>
+                    <input type="text" value="" placeholder="{{ entry_customer }}" id="input-member-customer" data-oc-target="autocomplete-member-customer" class="form-control" autocomplete="off"/>
+                    <ul id="autocomplete-member-customer" class="dropdown-menu"></ul>
+                    <input type="hidden" id="input-member-customer-id" value=""/>
+                  </div>
+                  <div class="col-md-3">
+                    <label for="input-member-plan" class="form-label">{{ entry_plan }}</label>
+                    <select id="input-member-plan" class="form-select">{% for plan in plans %}<option value="{{ plan.plan_id }}">{{ plan.name|e }}</option>{% endfor %}</select>
+                  </div>
+                  <div class="col-md-2">
+                    <label for="input-member-days" class="form-label">{{ text_or_days }}</label>
+                    <input type="number" id="input-member-days" min="0" value="" class="form-control"/>
+                  </div>
+                  <div class="col-md-3"><button type="button" id="button-add-member" class="btn btn-primary"><i class="fa-solid fa-crown"></i> {{ button_add }}</button></div>
+                </div>
+                <div class="form-check mt-2"><input type="checkbox" id="input-member-notify" value="1" class="form-check-input" checked/> <label for="input-member-notify" class="form-check-label">{{ text_notify_member }}</label></div>
+              </fieldset>
+              <div class="row g-2 mb-3">
+                <div class="col-auto"><select id="filter-status" class="form-select"><option value="">{{ text_all_statuses }}</option><option value="active">{{ text_status_active }}</option><option value="expired">{{ text_status_expired }}</option><option value="cancelled">{{ text_status_cancelled }}</option></select></div>
+                <div class="col-auto"><input type="text" id="filter-name" placeholder="{{ text_search }}" class="form-control"/></div>
+                <div class="col-auto"><button type="button" id="button-filter" class="btn btn-light"><i class="fa-solid fa-filter"></i> {{ button_filter }}</button></div>
+                <div class="col text-end"><button type="button" id="button-run" class="btn btn-outline-secondary"><i class="fa-solid fa-rotate"></i> {{ text_run_now }}</button></div>
+              </div>
+              <div id="members"></div>
+            </div>
+
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+<script type="text/javascript"><!--
+var plan_row = {{ plan_row }};
+var rule_row = {{ rule_row }};
+
+function addPlan() {
+    html = '<tr id="plan-row-' + plan_row + '">';
+    html += '<td><input type="hidden" name="plan[' + plan_row + '][plan_id]" value="0"/><input type="text" name="plan[' + plan_row + '][name]" value="" id="input-plan-' + plan_row + '-name" class="form-control"/><div id="error-plan-' + plan_row + '-name" class="invalid-feedback"></div></td>';
+    html += '<td><div class="input-group"><input type="number" name="plan[' + plan_row + '][duration]" value="1" min="1" id="input-plan-' + plan_row + '-duration" class="form-control"/><select name="plan[' + plan_row + '][unit]" class="form-select"><option value="day">{{ text_day }}</option><option value="month" selected>{{ text_month }}</option><option value="year">{{ text_year }}</option></select></div><div id="error-plan-' + plan_row + '-duration" class="invalid-feedback"></div></td>';
+    html += '<td><input type="text" name="plan[' + plan_row + '][price]" value="" id="input-plan-' + plan_row + '-price" class="form-control"/><div id="error-plan-' + plan_row + '-price" class="invalid-feedback"></div></td>';
+    html += '<td><div class="form-check form-switch"><input type="checkbox" name="plan[' + plan_row + '][status]" value="1" class="form-check-input" checked/></div></td>';
+    html += '<td><input type="number" name="plan[' + plan_row + '][sort_order]" value="0" class="form-control"/></td>';
+    html += '<td></td>';
+    html += '<td><button type="button" onclick="$(\'#plan-row-' + plan_row + '\').remove();" class="btn btn-danger"><i class="fa-solid fa-minus-circle"></i></button></td>';
+    html += '</tr>';
+
+    $('#plans tbody').append(html);
+
+    plan_row++;
+}
+
+var category_options = '{% for category in categories %}<option value="{{ category.category_id }}">{{ category.name|e('js') }}</option>{% endfor %}';
+
+function addRule() {
+    html = '<tr id="rule-row-' + rule_row + '" data-row="' + rule_row + '">';
+    html += '<td><select name="rule[' + rule_row + '][type]" class="form-select rule-type"><option value="all">{{ text_all_products }}</option><option value="category">{{ text_category }}</option><option value="product">{{ text_product }}</option></select></td>';
+    html += '<td><div class="rule-category" style="display: none;"><select name="rule[' + rule_row + '][cat][]" multiple size="6" class="form-select">' + category_options + '</select><div class="form-text rule-selected"></div></div>';
+    html += '<div class="rule-product" style="display: none;"><input type="text" value="" placeholder="{{ text_product }}" id="input-rule-product-' + rule_row + '" data-oc-target="autocomplete-rule-product-' + rule_row + '" class="form-control rule-autocomplete" autocomplete="off"/><ul id="autocomplete-rule-product-' + rule_row + '" class="dropdown-menu"></ul>';
+    html += '<div class="form-control p-0 mt-1" style="min-height: 2.5rem;"><table class="table table-sm m-0"><tbody class="rule-products"></tbody></table></div></div>';
+    html += '<div id="error-rule-' + rule_row + '" class="invalid-feedback"></div></td>';
+    html += '<td><div class="input-group"><input type="text" name="rule[' + rule_row + '][value]" value="10" class="form-control"/><select name="rule[' + rule_row + '][discount_type]" class="form-select"><option value="P">{{ text_percent }}</option><option value="F">{{ text_fixed }}</option></select></div></td>';
+    html += '<td><button type="button" onclick="$(\'#rule-row-' + rule_row + '\').remove();" class="btn btn-danger"><i class="fa-solid fa-minus-circle"></i></button></td>';
+    html += '</tr>';
+
+    $('#rules > tbody').append(html);
+
+    ruleAutocomplete($('#input-rule-product-' + rule_row));
+    ruleSelected($('#rule-row-' + rule_row + ' .rule-category select'));
+
+    rule_row++;
+}
+
+function ruleAutocomplete(element) {
+    $(element).autocomplete({
+        'source': function(request, response) {
+            $.ajax({
+                url: '{{ product_autocomplete }}&filter_name=' + encodeURIComponent(request),
+                dataType: 'json',
+                success: function(json) {
+                    response($.map(json, function(item) {
+                        return {label: item['name'], value: item['product_id']};
+                    }));
+                }
+            });
+        },
+        'select': function(item) {
+            var row = $(element).closest('tr[data-row]');
+
+            $(element).val('');
+
+            row.find('.rule-products input[value="' + item['value'] + '"]').closest('tr').remove();
+            row.find('.rule-products').append('<tr><td>' + item['label'] + '<input type="hidden" name="rule[' + row.data('row') + '][prod][]" value="' + item['value'] + '"/></td><td class="text-end"><button type="button" class="btn btn-danger btn-sm rule-remove"><i class="fa-solid fa-minus-circle"></i></button></td></tr>');
+        }
+    });
+}
+
+$('.rule-autocomplete').each(function() {
+    ruleAutocomplete(this);
+});
+
+$('#rules').on('change', '.rule-type', function() {
+    var row = $(this).closest('tr');
+
+    row.find('.rule-category').toggle(this.value == 'category');
+    row.find('.rule-product').toggle(this.value == 'product');
+});
+
+// Multi-selects don't show what is chosen until you scroll, so list the chosen categories below.
+function ruleSelected(select) {
+    var names = $(select).find('option:selected').map(function() { return $(this).text(); }).get();
+
+    $(select).closest('.rule-category').find('.rule-selected').text(names.length ? '{{ text_selected|e('js') }} ' + names.join(', ') : '{{ text_multi_help|e('js') }}');
+}
+
+$('#rules .rule-category select').each(function() {
+    ruleSelected(this);
+});
+
+$('#rules').on('change', '.rule-category select', function() {
+    ruleSelected(this);
+});
+
+$('#rules').on('click', '.rule-remove', function() {
+    $(this).closest('tr').remove();
+});
+
+// Members
+function loadMembers(url) {
+    $('#members').load(url || '{{ members_url }}&filter_status=' + encodeURIComponent($('#filter-status').val()) + '&filter_name=' + encodeURIComponent($('#filter-name').val()));
+}
+
+loadMembers();
+
+$('#button-filter').on('click', function() {
+    loadMembers();
+});
+
+$('#members').on('click', '.pagination a', function(e) {
+    e.preventDefault();
+
+    loadMembers($(this).attr('href'));
+});
+
+function memberAction(url, data, button) {
+    $.ajax({
+        url: url,
+        type: data ? 'post' : 'get',
+        data: data,
+        dataType: 'json',
+        beforeSend: function() {
+            $(button).prop('disabled', true);
+        },
+        complete: function() {
+            $(button).prop('disabled', false);
+        },
+        success: function(json) {
+            if (json['error']) {
+                $('#alert').prepend('<div class="alert alert-danger alert-dismissible"><i class="fa-solid fa-circle-exclamation"></i> ' + json['error'] + ' <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
+            }
+
+            if (json['success']) {
+                $('#alert').prepend('<div class="alert alert-success alert-dismissible"><i class="fa-solid fa-circle-check"></i> ' + json['success'] + ' <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
+
+                loadMembers();
+            }
+        },
+        error: function(xhr, ajaxOptions, thrownError) {
+            console.log(thrownError + "\r\n" + xhr.statusText + "\r\n" + xhr.responseText);
+        }
+    });
+}
+
+$('#input-member-customer').autocomplete({
+    'source': function(request, response) {
+        $.ajax({
+            url: '{{ customer_autocomplete }}&filter_name=' + encodeURIComponent(request),
+            dataType: 'json',
+            success: function(json) {
+                response($.map(json, function(item) {
+                    return {label: item['name'] + ' (' + item['email'] + ')', value: item['customer_id']};
+                }));
+            }
+        });
+    },
+    'select': function(item) {
+        $('#input-member-customer').val(item['label']);
+        $('#input-member-customer-id').val(item['value']);
+    }
+});
+
+$('#button-add-member').on('click', function() {
+    memberAction('{{ add_member }}', {
+        customer_id: $('#input-member-customer-id').val(),
+        plan_id: $('#input-member-plan').val(),
+        days: $('#input-member-days').val(),
+        notify: $('#input-member-notify').prop('checked') ? 1 : 0
+    }, this);
+});
+
+$('#members').on('click', '.button-end', function() {
+    if (confirm('{{ text_confirm_end|e('js') }}')) {
+        memberAction('{{ end_member }}&notify=1&customer_id=' + $(this).data('customer'), null, this);
+    }
+});
+
+$('#members').on('click', '.button-delete', function() {
+    if (confirm('{{ text_confirm|e('js') }}')) {
+        memberAction('{{ delete_member }}&customer_id=' + $(this).data('customer'), null, this);
+    }
+});
+
+$('#button-run').on('click', function() {
+    memberAction('{{ run_now }}', null, this);
+});
+
+$('#button-test').on('click', function() {
+    memberAction('{{ test_message }}', {channel: $('#test-channel').val(), phone: $('#test-phone').val()}, this);
+});
+//--></script>
+{{ footer }}

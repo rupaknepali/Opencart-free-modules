@@ -1,0 +1,58 @@
+{{ header }}
+<div id="extension-primemember" class="container">
+  <ul class="breadcrumb">
+    {% for breadcrumb in breadcrumbs %}
+      <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+    {% endfor %}
+  </ul>
+  <div class="row">{{ column_left }}
+    <div id="content" class="col">{{ content_top }}
+      <h1><i class="fa-solid fa-crown text-warning"></i> {{ heading_title }}</h1>
+      <div class="alert {% if active %}alert-success{% elseif expired %}alert-warning{% else %}alert-light border{% endif %} primemember-status">{{ status_text }}</div>
+
+      {% if benefits %}
+        <h2 class="h4 mt-4">{{ text_benefits }}</h2>
+        <ul class="list-unstyled primemember-benefits">
+          {% for benefit in benefits %}<li class="mb-1"><i class="fa-solid fa-circle-check text-success"></i> {{ benefit|e }}</li>{% endfor %}
+        </ul>
+      {% endif %}
+
+      {% if plans %}
+        <h2 class="h4 mt-4">{{ text_plans }}</h2>
+        {% if not logged %}<p class="text-muted">{{ text_guest_note|format(login, register) }}</p>{% endif %}
+        <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-3 mb-4">
+          {% for plan in plans %}
+            <div class="col">
+              <div class="card h-100 text-center primemember-plan">
+                <div class="card-body">
+                  <h3 class="h5 card-title">{{ plan.name|e }}</h3>
+                  <p class="display-6 my-3">{{ plan.price }}</p>
+                  <p class="text-muted">{{ plan.duration }}</p>
+                </div>
+                <div class="card-footer bg-transparent border-0 pb-3"><a href="{{ plan.join }}" class="btn btn-warning w-100">{{ button }}</a></div>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      {% if coupons %}
+        <h2 class="h4 mt-4">{{ text_coupons }}</h2>
+        <div class="table-responsive">
+          <table class="table table-bordered">
+            <tbody>
+              {% for coupon in coupons %}
+                <tr><td>{{ coupon.name|e }}</td><td><code class="fs-6">{{ coupon.code|e }}</code></td><td>{{ coupon.discount }}</td><td>{% if coupon.date_end %}{{ text_coupon_until|format(coupon.date_end) }}{% endif %}</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% endif %}
+
+      {{ contact_form }}
+      {{ content_bottom }}
+    </div>
+    {{ column_right }}
+  </div>
+</div>
+{{ footer }}

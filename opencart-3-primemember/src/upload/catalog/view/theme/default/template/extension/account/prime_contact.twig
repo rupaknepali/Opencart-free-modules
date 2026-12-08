@@ -1,0 +1,70 @@
+{% if form %}
+<form id="form-primemember-contact" action="{{ action }}" method="post" class="form-horizontal">
+  <fieldset>
+    <legend>{{ text_contact }}</legend>
+    <p class="text-muted">{{ text_contact_help }}</p>
+    <div id="primemember-contact-alert"></div>
+{% endif %}
+{% if channels %}
+    <div class="form-group">
+      <label class="col-sm-2 control-label" for="input-primemember-channel">{{ entry_channel }}</label>
+      <div class="col-sm-10">
+        <select name="primemember_channel" id="input-primemember-channel" class="form-control">
+          <option value="">{{ text_channel_none }}</option>
+          {% for channel in channels %}<option value="{{ channel }}"{% if contact.channel == channel %} selected="selected"{% endif %}>{{ attribute(_context, 'text_channel_' ~ channel) }}</option>{% endfor %}
+        </select>
+      </div>
+    </div>
+    <div class="form-group" id="primemember-phone-row"{% if not contact.channel %} style="display: none;"{% endif %}>
+      <label class="col-sm-2 control-label" for="input-primemember-phone">{{ entry_phone }}</label>
+      <div class="col-sm-10">
+        <input type="tel" name="primemember_phone" value="{{ contact.phone|e }}" placeholder="+44 7700 900123" id="input-primemember-phone" class="form-control"/>
+        <div id="error-primemember-phone"></div>
+        <p class="help-block">{{ text_phone_help }}</p>
+      </div>
+    </div>
+{% endif %}
+{% if href %}
+    <div class="form-group"><div class="col-sm-10 col-sm-offset-2"><i class="fa fa-star text-warning"></i> <a href="{{ href }}" target="_blank">{{ text_prime_link }}</a></div></div>
+{% endif %}
+{% if form %}
+    <div class="buttons clearfix"><div class="pull-right"><button type="submit" class="btn btn-primary">{{ button_save }}</button></div></div>
+  </fieldset>
+</form>
+<script type="text/javascript"><!--
+$('#form-primemember-contact').on('submit', function(e) {
+    e.preventDefault();
+
+    $.ajax({
+        url: $(this).attr('action'),
+        type: 'post',
+        data: $(this).serialize(),
+        dataType: 'json',
+        success: function(json) {
+            $('#error-primemember-phone, #primemember-contact-alert').html('');
+
+            if (json['error']) {
+                if (json['error']['warning']) {
+                    $('#primemember-contact-alert').html('<div class="alert alert-danger"><i class="fa fa-exclamation-circle"></i> ' + json['error']['warning'] + '</div>');
+                }
+
+                if (json['error']['primemember-phone']) {
+                    $('#error-primemember-phone').html('<div class="text-danger">' + json['error']['primemember-phone'] + '</div>');
+                }
+            }
+
+            if (json['success']) {
+                $('#primemember-contact-alert').html('<div class="alert alert-success"><i class="fa fa-check-circle"></i> ' + json['success'] + '</div>');
+            }
+        }
+    });
+});
+//--></script>
+{% endif %}
+{% if channels %}
+<script type="text/javascript"><!--
+$('#input-primemember-channel').on('change', function() {
+    $('#primemember-phone-row').toggle(this.value != '');
+});
+//--></script>
+{% endif %}

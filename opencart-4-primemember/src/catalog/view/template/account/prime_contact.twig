@@ -1,0 +1,40 @@
+{% if form %}
+<form id="form-primemember-contact" action="{{ action }}" method="post" data-oc-toggle="ajax">
+  <fieldset>
+    <legend>{{ text_contact }}</legend>
+    <p class="text-muted">{{ text_contact_help }}</p>
+{% endif %}
+{% if channels %}
+    <div class="row mb-3">
+      <label for="input-primemember-channel" class="col-sm-2 col-form-label">{{ entry_channel }}</label>
+      <div class="col-sm-10">
+        <select name="primemember_channel" id="input-primemember-channel" class="form-select">
+          <option value="">{{ text_channel_none }}</option>
+          {% for channel in channels %}<option value="{{ channel }}"{% if contact.channel == channel %} selected{% endif %}>{{ attribute(_context, 'text_channel_' ~ channel) }}</option>{% endfor %}
+        </select>
+      </div>
+    </div>
+    <div class="row mb-3" id="primemember-phone-row"{% if not contact.channel %} style="display: none;"{% endif %}>
+      <label for="input-primemember-phone" class="col-sm-2 col-form-label">{{ entry_phone }}</label>
+      <div class="col-sm-10">
+        <input type="tel" name="primemember_phone" value="{{ contact.phone|e }}" placeholder="+44 7700 900123" id="input-primemember-phone" class="form-control"/>
+        <div id="error-primemember-phone" class="invalid-feedback"></div>
+        <div class="form-text">{{ text_phone_help }}</div>
+      </div>
+    </div>
+{% endif %}
+{% if href %}
+    <div class="row mb-3"><div class="col-sm-10 offset-sm-2"><i class="fa-solid fa-crown text-warning"></i> <a href="{{ href }}" target="_blank">{{ text_prime_link }}</a></div></div>
+{% endif %}
+{% if form %}
+    <div class="text-end"><button type="submit" class="btn btn-primary">{{ button_save }}</button></div>
+  </fieldset>
+</form>
+{% endif %}
+{% if channels %}
+<script type="text/javascript"><!--
+$('#input-primemember-channel').on('change', function() {
+    $('#primemember-phone-row').toggle(this.value != '');
+});
+//--></script>
+{% endif %}
