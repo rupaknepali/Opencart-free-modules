@@ -1,0 +1,22 @@
+<div class="row mb-3" id="productship-cost">
+  <label for="input-productship-cost" class="col-sm-2 col-form-label">{{ entry_cost }}</label>
+  <div class="col-sm-10">
+    <div class="row g-2">
+      <div class="col-sm-6">
+        <div class="input-group">
+          <span class="input-group-text">{{ currency }}</span>
+          <input type="text" name="productship_cost" value="{{ cost }}" placeholder="{{ entry_cost }}" id="input-productship-cost" class="form-control" inputmode="decimal"/>
+        </div>
+        <div id="error-productship-cost" class="invalid-feedback"></div>
+      </div>
+      <div class="col-sm-6">
+        <div class="input-group">
+          <span class="input-group-text">{{ entry_additional }}</span>
+          <input type="text" name="productship_additional" value="{{ additional }}" placeholder="{{ entry_additional }}" id="input-productship-additional" class="form-control" inputmode="decimal"/>
+        </div>
+        <div id="error-productship-additional" class="invalid-feedback"></div>
+      </div>
+    </div>
+    <div class="form-text">{{ help }}</div>
+  </div>
+</div>
