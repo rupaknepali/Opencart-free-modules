@@ -1,0 +1,97 @@
+<div id="logincode" class="mt-3 pt-3 border-top">
+  <h3 class="h5">{{ text_title }}</h3>
+  <div id="logincode-step-email">
+    <p class="small text-muted mb-2">{{ text_email_help }}</p>
+    <label for="logincode-email" class="visually-hidden">{{ entry_email }}</label>
+    <div class="input-group">
+      <input type="email" id="logincode-email" class="form-control" placeholder="{{ entry_email }}" autocomplete="email"/>
+      <button type="button" id="logincode-send" class="btn btn-outline-primary">{{ button_send }}</button>
+    </div>
+  </div>
+  <div id="logincode-step-code" class="d-none">
+    <p id="logincode-sent" class="small mb-2"></p>
+    <label for="logincode-code" class="form-label small">{{ text_code_help }}</label>
+    <div class="input-group">
+      <input type="text" id="logincode-code" class="form-control" inputmode="numeric" autocomplete="one-time-code" maxlength="{{ length }}" placeholder="{{ entry_code }}"/>
+      <button type="button" id="logincode-verify" class="btn btn-primary">{{ button_login }}</button>
+    </div>
+    <a href="#" id="logincode-again" class="small d-inline-block mt-2">{{ text_again }}</a>
+  </div>
+  <div id="logincode-error" class="text-danger small mt-2" role="alert"></div>
+</div>
+<script type="text/javascript"><!--
+(function () {
+    var token = '{{ token|e('js') }}';
+    var redirect = '{{ redirect|e('js') }}';
+    var box = document.getElementById('logincode');
+    var error = document.getElementById('logincode-error');
+
+    function post(url, data, button, done) {
+        var body = new FormData();
+
+        body.append('token', token);
+
+        for (var key in data) {
+            body.append(key, data[key]);
+        }
+
+        button.disabled = true;
+        error.textContent = '';
+
+        fetch(url, {method: 'POST', body: body, credentials: 'same-origin'}).then(function (response) {
+            return response.json();
+        }).then(function (json) {
+            button.disabled = false;
+
+            if (json.error) {
+                error.textContent = json.error;
+            } else {
+                done(json);
+            }
+        }).catch(function () {
+            button.disabled = false;
+        });
+    }
+
+    function sendCode() {
+        post('{{ send }}', {email: document.getElementById('logincode-email').value}, document.getElementById('logincode-send'), function (json) {
+            document.getElementById('logincode-sent').innerHTML = json.success;
+            document.getElementById('logincode-step-email').classList.add('d-none');
+            document.getElementById('logincode-step-code').classList.remove('d-none');
+            document.getElementById('logincode-code').focus();
+        });
+    }
+
+    function verifyCode() {
+        post('{{ verify }}', {code: document.getElementById('logincode-code').value, redirect: redirect}, document.getElementById('logincode-verify'), function (json) {
+            if (json.redirect) {
+                location = json.redirect;
+            }
+        });
+    }
+
+    document.getElementById('logincode-send').addEventListener('click', sendCode);
+    document.getElementById('logincode-verify').addEventListener('click', verifyCode);
+
+    box.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+
+            if (e.target.id === 'logincode-email') {
+                sendCode();
+            } else if (e.target.id === 'logincode-code') {
+                verifyCode();
+            }
+        }
+    });
+
+    document.getElementById('logincode-again').addEventListener('click', function (e) {
+        e.preventDefault();
+
+        error.textContent = '';
+        document.getElementById('logincode-code').value = '';
+        document.getElementById('logincode-step-code').classList.add('d-none');
+        document.getElementById('logincode-step-email').classList.remove('d-none');
+    });
+})();
+//--></script>

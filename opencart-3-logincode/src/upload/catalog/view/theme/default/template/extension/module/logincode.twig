@@ -1,0 +1,94 @@
+<div id="logincode" style="margin-top: 20px; padding-top: 15px; border-top: 1px solid #ddd;">
+  <h3 style="font-size: 16px; margin-top: 0;"><strong>{{ text_title }}</strong></h3>
+  <div id="logincode-step-email">
+    <p class="help-block">{{ text_email_help }}</p>
+    <label for="logincode-email" class="sr-only">{{ entry_email }}</label>
+    <div class="input-group">
+      <input type="email" id="logincode-email" class="form-control" placeholder="{{ entry_email }}" autocomplete="email"/>
+      <span class="input-group-btn"><button type="button" id="logincode-send" class="btn btn-default">{{ button_send }}</button></span>
+    </div>
+  </div>
+  <div id="logincode-step-code" class="hidden">
+    <p id="logincode-sent"></p>
+    <label for="logincode-code" class="control-label">{{ text_code_help }}</label>
+    <div class="input-group">
+      <input type="text" id="logincode-code" class="form-control" inputmode="numeric" autocomplete="one-time-code" maxlength="{{ length }}" placeholder="{{ entry_code }}"/>
+      <span class="input-group-btn"><button type="button" id="logincode-verify" class="btn btn-primary">{{ button_login }}</button></span>
+    </div>
+    <a href="#" id="logincode-again" style="display: inline-block; margin-top: 8px;">{{ text_again }}</a>
+  </div>
+  <div id="logincode-error" class="text-danger" role="alert" style="margin-top: 8px;"></div>
+</div>
+<script type="text/javascript"><!--
+$(function () {
+    var token = '{{ token|e('js') }}';
+    var redirect = '{{ redirect|e('js') }}';
+
+    function post(url, data, button, done) {
+        data.token = token;
+
+        $('#logincode-error').text('');
+
+        $.ajax({
+            url: url,
+            type: 'post',
+            data: data,
+            dataType: 'json',
+            beforeSend: function () {
+                button.prop('disabled', true);
+            },
+            complete: function () {
+                button.prop('disabled', false);
+            },
+            success: function (json) {
+                if (json['error']) {
+                    $('#logincode-error').text(json['error']);
+                } else {
+                    done(json);
+                }
+            }
+        });
+    }
+
+    function sendCode() {
+        post('{{ send }}', {email: $('#logincode-email').val()}, $('#logincode-send'), function (json) {
+            $('#logincode-sent').html(json['success']);
+            $('#logincode-step-email').addClass('hidden');
+            $('#logincode-step-code').removeClass('hidden');
+            $('#logincode-code').focus();
+        });
+    }
+
+    function verifyCode() {
+        post('{{ verify }}', {code: $('#logincode-code').val(), redirect: redirect}, $('#logincode-verify'), function (json) {
+            if (json['redirect']) {
+                location = json['redirect'];
+            }
+        });
+    }
+
+    $('#logincode-send').on('click', sendCode);
+    $('#logincode-verify').on('click', verifyCode);
+
+    $('#logincode-email, #logincode-code').on('keydown', function (e) {
+        if (e.keyCode == 13) {
+            e.preventDefault();
+
+            if (this.id == 'logincode-email') {
+                sendCode();
+            } else {
+                verifyCode();
+            }
+        }
+    });
+
+    $('#logincode-again').on('click', function (e) {
+        e.preventDefault();
+
+        $('#logincode-error').text('');
+        $('#logincode-code').val('');
+        $('#logincode-step-code').addClass('hidden');
+        $('#logincode-step-email').removeClass('hidden');
+    });
+});
+//--></script>
