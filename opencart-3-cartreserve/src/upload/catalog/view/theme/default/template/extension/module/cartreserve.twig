@@ -1,0 +1,43 @@
+<div id="cartreserve" class="alert alert-info">
+  {% if active %}
+    <p style="margin-bottom: 4px;"><i class="fa fa-hourglass-half"></i> <strong>{{ text_title }}</strong></p>
+    <ul style="margin-bottom: 8px;">
+      {% for hold in active %}
+        <li>{{ hold.text }} <span class="text-muted">{{ text_left }}</span> <strong class="cartreserve-timer" data-seconds="{{ hold.seconds }}"></strong></li>
+      {% endfor %}
+    </ul>
+    <p class="small" style="margin-bottom: 0;">{{ text_why }}</p>
+  {% endif %}
+  {% for text in ended %}
+    <p style="margin: {% if active or not loop.first %}8px{% else %}0{% endif %} 0 0;"><i class="fa fa-info-circle"></i> {{ text }}</p>
+  {% endfor %}
+</div>
+<script type="text/javascript"><!--
+(function () {
+    // Seconds come from the server clock, so a wrong clock on the shopper's device does not matter.
+    var start = Date.now();
+    var timers = document.querySelectorAll('#cartreserve .cartreserve-timer');
+
+    function tick() {
+        var passed = Math.floor((Date.now() - start) / 1000);
+
+        timers.forEach(function (timer) {
+            var left = parseInt(timer.getAttribute('data-seconds'), 10) - passed;
+
+            if (left <= 0) {
+                timer.textContent = '{{ text_over|e('js') }}';
+            } else {
+                timer.textContent = Math.floor(left / 60) + ':' + ('0' + (left % 60)).slice(-2);
+            }
+        });
+    }
+
+    if (window.cartreserveTimer) {
+        clearInterval(window.cartreserveTimer);
+    }
+
+    tick();
+
+    window.cartreserveTimer = setInterval(tick, 1000);
+})();
+//--></script>
