@@ -1,0 +1,376 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="pull-right">
+        <button type="button" id="button-run" class="btn btn-default"><i class="fa fa-play"></i> {{ button_run }}</button>
+        <button type="submit" form="form-module" data-toggle="tooltip" title="{{ button_save }}" class="btn btn-primary"><i class="fa fa-save"></i></button>
+        <a href="{{ cancel }}" data-toggle="tooltip" title="{{ button_cancel }}" class="btn btn-default"><i class="fa fa-reply"></i></a>
+      </div>
+      <h1>{{ heading_title }}</h1>
+      <ul class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+  <div class="container-fluid">
+    <div id="birthday-alert">
+      {% if error_warning %}
+        <div class="alert alert-danger alert-dismissible"><i class="fa fa-exclamation-circle"></i> {{ error_warning }}<button type="button" class="close" data-dismiss="alert">&times;</button></div>
+      {% endif %}
+      {% if success %}
+        <div class="alert alert-success alert-dismissible"><i class="fa fa-check-circle"></i> {{ success }}<button type="button" class="close" data-dismiss="alert">&times;</button></div>
+      {% endif %}
+    </div>
+    <div class="alert alert-info"><i class="fa fa-birthday-cake"></i> {{ text_info }}</div>
+    <div class="row">
+      <div class="col-lg-6">
+        <div class="panel panel-default">
+          <div class="panel-heading">
+            <h3 class="panel-title"><i class="fa fa-pencil"></i> {{ text_edit }}</h3>
+          </div>
+          <div class="panel-body">
+            <form action="{{ action }}" method="post" enctype="multipart/form-data" id="form-module" class="form-horizontal">
+              <input type="hidden" name="module_birthdaycoupon_key" value="{{ module_birthdaycoupon_key|e }}"/>
+              <div class="form-group">
+                <label class="col-sm-4 control-label" for="input-status">{{ entry_status }}</label>
+                <div class="col-sm-8">
+                  <select name="module_birthdaycoupon_status" id="input-status" class="form-control">
+                    <option value="1"{% if module_birthdaycoupon_status %} selected="selected"{% endif %}>{{ text_enabled }}</option>
+                    <option value="0"{% if not module_birthdaycoupon_status %} selected="selected"{% endif %}>{{ text_disabled }}</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="col-sm-4 control-label" for="input-field">{{ entry_field }}</label>
+                <div class="col-sm-8">
+                  {% if fields %}
+                    <select name="module_birthdaycoupon_field" id="input-field" class="form-control">
+                      <option value="0"></option>
+                      {% for field in fields %}
+                        <option value="{{ field.custom_field_id }}"{% if field.custom_field_id == module_birthdaycoupon_field %} selected="selected"{% endif %}>{{ field.name|e }}{% if not field.status %} ({{ text_disabled_field }}){% endif %}</option>
+                      {% endfor %}
+                    </select>
+                    <div class="help-block">{{ help_field }}</div>
+                  {% else %}
+                    <input type="hidden" name="module_birthdaycoupon_field" value="0"/>
+                    <div class="alert alert-warning" style="margin-bottom: 0;">{{ text_no_field|format(custom_field_link) }}</div>
+                  {% endif %}
+                  {% if error_field %}<div class="text-danger">{{ error_field }}</div>{% endif %}
+                </div>
+              </div>
+              <fieldset>
+                <legend>{{ text_coupon }}</legend>
+                <div class="form-group">
+                  <label class="col-sm-4 control-label" for="input-type">{{ entry_type }}</label>
+                  <div class="col-sm-8">
+                    <select name="module_birthdaycoupon_type" id="input-type" class="form-control">
+                      <option value="P"{% if module_birthdaycoupon_type != 'F' %} selected="selected"{% endif %}>{{ text_percent }}</option>
+                      <option value="F"{% if module_birthdaycoupon_type == 'F' %} selected="selected"{% endif %}>{{ text_amount }}</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="col-sm-4 control-label" for="input-discount">{{ entry_discount }}</label>
+                  <div class="col-sm-8">
+                    <input type="number" step="0.01" min="0" name="module_birthdaycoupon_discount" value="{{ module_birthdaycoupon_discount|e }}" id="input-discount" class="form-control" style="max-width: 160px;"/>
+                    {% if error_discount %}<div class="text-danger">{{ error_discount }}</div>{% endif %}
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="col-sm-4 control-label" for="input-total">{{ entry_total }}</label>
+                  <div class="col-sm-8">
+                    <input type="number" step="0.01" min="0" name="module_birthdaycoupon_total" value="{{ module_birthdaycoupon_total|e }}" id="input-total" class="form-control" style="max-width: 160px;"/>
+                    <div class="help-block">{{ help_total }}</div>
+                    {% if error_total %}<div class="text-danger">{{ error_total }}</div>{% endif %}
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="col-sm-4 control-label">{{ entry_shipping }}</label>
+                  <div class="col-sm-8">
+                    <div class="checkbox"><label><input type="checkbox" name="module_birthdaycoupon_shipping" value="1"{% if module_birthdaycoupon_shipping %} checked="checked"{% endif %}/></label></div>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="col-sm-4 control-label" for="input-days">{{ entry_days }}</label>
+                  <div class="col-sm-8">
+                    <input type="number" min="1" max="365" name="module_birthdaycoupon_days" value="{{ module_birthdaycoupon_days|e }}" id="input-days" class="form-control" style="max-width: 160px;"/>
+                    <div class="help-block">{{ help_days }}</div>
+                    {% if error_days %}<div class="text-danger">{{ error_days }}</div>{% endif %}
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="col-sm-4 control-label" for="input-prefix">{{ entry_prefix }}</label>
+                  <div class="col-sm-8">
+                    <input type="text" name="module_birthdaycoupon_prefix" value="{{ module_birthdaycoupon_prefix|e }}" id="input-prefix" class="form-control" maxlength="12" style="max-width: 160px;"/>
+                    <div class="help-block">{{ help_prefix }}</div>
+                    {% if error_prefix %}<div class="text-danger">{{ error_prefix }}</div>{% endif %}
+                  </div>
+                </div>
+              </fieldset>
+              <fieldset>
+                <legend>{{ text_who }}</legend>
+                <div class="form-group">
+                  <label class="col-sm-4 control-label">{{ entry_newsletter }}</label>
+                  <div class="col-sm-8">
+                    <div class="checkbox"><label><input type="checkbox" name="module_birthdaycoupon_newsletter" value="1"{% if module_birthdaycoupon_newsletter %} checked="checked"{% endif %}/></label></div>
+                    <div class="help-block">{{ help_newsletter }}</div>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="col-sm-4 control-label">{{ entry_customer_group }}</label>
+                  <div class="col-sm-8">
+                    {% for customer_group in customer_groups %}
+                      <div class="checkbox"><label><input type="checkbox" name="module_birthdaycoupon_customer_group[]" value="{{ customer_group.customer_group_id }}"{% if customer_group.customer_group_id in module_birthdaycoupon_customer_group %} checked="checked"{% endif %}/> {{ customer_group.name|e }}</label></div>
+                    {% endfor %}
+                    <div class="help-block">{{ text_all_groups }}</div>
+                  </div>
+                </div>
+              </fieldset>
+              <fieldset>
+                <legend>{{ text_sending }}</legend>
+                <div class="form-group">
+                  <label class="col-sm-4 control-label" for="input-before">{{ entry_before }}</label>
+                  <div class="col-sm-8">
+                    <input type="number" min="0" max="60" name="module_birthdaycoupon_before" value="{{ module_birthdaycoupon_before|e }}" id="input-before" class="form-control" style="max-width: 160px;"/>
+                    <div class="help-block">{{ help_before }}</div>
+                    {% if error_before %}<div class="text-danger">{{ error_before }}</div>{% endif %}
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="col-sm-4 control-label">{{ entry_auto }}</label>
+                  <div class="col-sm-8">
+                    <div class="checkbox"><label><input type="checkbox" name="module_birthdaycoupon_auto" value="1"{% if module_birthdaycoupon_auto %} checked="checked"{% endif %}/></label></div>
+                    <div class="help-block">{{ help_auto }}</div>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="col-sm-4 control-label">{{ text_cron }}</label>
+                  <div class="col-sm-8">
+                    <input type="text" readonly="readonly" value="{{ cron|e }}" class="form-control input-sm" onclick="this.select();"/>
+                    <div class="help-block">{{ text_cron_help|format(cron|e) }}<br/>{{ text_last_run|format(last_run) }}</div>
+                  </div>
+                </div>
+              </fieldset>
+              <fieldset>
+                <legend>{{ text_email }}</legend>
+                <p class="help-block">{{ text_placeholders }}</p>
+                <ul class="nav nav-tabs">
+                  {% for language in languages %}
+                    <li{% if loop.first %} class="active"{% endif %}><a href="#language-{{ language.language_id }}" data-toggle="tab"><img src="language/{{ language.code }}/{{ language.code }}.png" title="{{ language.name|e }}"/> {{ language.name|e }}</a></li>
+                  {% endfor %}
+                </ul>
+                <div class="tab-content">
+                  {% for language in languages %}
+                    {% set text = module_birthdaycoupon_mail[language.language_id] %}
+                    <div class="tab-pane{% if loop.first %} active{% endif %}" id="language-{{ language.language_id }}">
+                      <div class="form-group">
+                        <label class="col-sm-4 control-label" for="input-subject-{{ language.language_id }}">{{ entry_subject }}</label>
+                        <div class="col-sm-8">
+                          <input type="text" name="module_birthdaycoupon_mail[{{ language.language_id }}][subject]" value="{{ text.subject|e }}" id="input-subject-{{ language.language_id }}" class="form-control"/>
+                          {% if error_subject[language.language_id] %}<div class="text-danger">{{ error_subject[language.language_id] }}</div>{% endif %}
+                        </div>
+                      </div>
+                      <div class="form-group">
+                        <label class="col-sm-4 control-label" for="input-message-{{ language.language_id }}">{{ entry_message }}</label>
+                        <div class="col-sm-8">
+                          <textarea name="module_birthdaycoupon_mail[{{ language.language_id }}][message]" rows="10" id="input-message-{{ language.language_id }}" class="form-control">{{ text.message|e }}</textarea>
+                          {% if error_message[language.language_id] %}<div class="text-danger">{{ error_message[language.language_id] }}</div>{% endif %}
+                        </div>
+                      </div>
+                      <div class="form-group">
+                        <label class="col-sm-4 control-label" for="input-button-{{ language.language_id }}">{{ entry_button }}</label>
+                        <div class="col-sm-8">
+                          <input type="text" name="module_birthdaycoupon_mail[{{ language.language_id }}][button]" value="{{ text.button|e }}" id="input-button-{{ language.language_id }}" class="form-control"/>
+                          <div class="help-block">{{ help_button }}</div>
+                        </div>
+                      </div>
+                    </div>
+                  {% endfor %}
+                </div>
+              </fieldset>
+            </form>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="panel panel-default">
+          <div class="panel-heading">
+            <h3 class="panel-title"><i class="fa fa-envelope"></i> {{ text_test }}</h3>
+          </div>
+          <div class="panel-body">
+            <div class="row">
+              <div class="col-sm-{% if languages|length > 1 %}6{% else %}8{% endif %}"><input type="email" name="test_email" value="" placeholder="{{ entry_test_email }}" id="input-test-email" class="form-control" form="form-module"/></div>
+              {% if languages|length > 1 %}
+                <div class="col-sm-3">
+                  <select name="test_language_id" class="form-control" form="form-module">
+                    {% for language in languages %}
+                      <option value="{{ language.language_id }}">{{ language.name|e }}</option>
+                    {% endfor %}
+                  </select>
+                </div>
+              {% endif %}
+              <div class="col-sm-{% if languages|length > 1 %}3{% else %}4{% endif %}"><button type="button" id="button-test" class="btn btn-primary btn-block"><i class="fa fa-paper-plane"></i> {{ button_test }}</button></div>
+            </div>
+            <p class="help-block">{{ text_test_help }}</p>
+          </div>
+        </div>
+        <div class="panel panel-default">
+          <div class="panel-heading">
+            <h3 class="panel-title"><i class="fa fa-birthday-cake"></i> {{ text_upcoming }}</h3>
+          </div>
+          <div class="panel-body">
+            <p class="text-muted small">{{ text_totals|format(totals.saved, totals.eligible) }}</p>
+            <div class="table-responsive">
+              <table class="table table-condensed table-hover" style="margin-bottom: 0;">
+                <thead>
+                  <tr>
+                    <th>{{ column_customer }}</th>
+                    <th>{{ column_birthday }}</th>
+                    <th>{{ column_when }}</th>
+                    <th>{{ column_status }}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for customer in upcoming %}
+                    <tr>
+                      <td><a href="{{ customer.href }}">{{ customer.name|e }}</a><br/><span class="small text-muted">{{ customer.email|e }}</span></td>
+                      <td>{{ customer.birthday }}</td>
+                      <td>{{ customer.in }}</td>
+                      <td>{% if customer.sent %}<span class="label label-success">{{ text_sent }}</span>{% else %}<span class="label label-default">{{ text_waiting }}</span>{% endif %}</td>
+                    </tr>
+                  {% else %}
+                    <tr><td colspan="4" class="text-center text-muted">{{ text_no_upcoming }}</td></tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div class="panel panel-default">
+          <div class="panel-heading">
+            <h3 class="panel-title"><i class="fa fa-list"></i> {{ text_log }}</h3>
+          </div>
+          <div class="panel-body">
+            <div class="table-responsive">
+              <table class="table table-condensed table-hover" style="margin-bottom: 0;">
+                <thead>
+                  <tr>
+                    <th>{{ column_date }}</th>
+                    <th>{{ column_customer }}</th>
+                    <th>{{ column_code }}</th>
+                    <th>{{ column_result }}</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for log in logs %}
+                    <tr>
+                      <td class="text-nowrap">{{ log.date }}</td>
+                      <td><a href="{{ log.href }}">{{ log.name|e }}</a></td>
+                      <td>{% if log.coupon %}<a href="{{ log.coupon }}"><code>{{ log.code|e }}</code></a><br/><span class="small {% if log.used %}text-success{% else %}text-muted{% endif %}">{{ log.used ? text_used : text_unused }}</span>{% else %}-{% endif %}</td>
+                      <td>{% if log.success %}<span class="label label-success">{{ text_sent }}</span>{% else %}<span class="label label-danger">{{ text_failed }}</span><div class="small">{{ log.error|e }}</div>{% endif %}</td>
+                      <td class="text-right"><button type="button" value="{{ log.log_id }}" data-toggle="tooltip" title="{{ button_delete }}" class="btn btn-danger btn-xs button-delete"><i class="fa fa-trash-o"></i></button></td>
+                    </tr>
+                  {% else %}
+                    <tr><td colspan="5" class="text-center text-muted">{{ text_no_log }}</td></tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script type="text/javascript"><!--
+function birthdayAlert(type, html) {
+    $('#birthday-alert').prepend('<div class="alert alert-' + type + ' alert-dismissible"><i class="fa ' + (type == 'success' ? 'fa-check-circle' : 'fa-exclamation-circle') + '"></i> ' + html + '<button type="button" class="close" data-dismiss="alert">&times;</button></div>');
+}
+
+$('#button-test').on('click', function () {
+    var button = $(this);
+
+    $.ajax({
+        url: '{{ test }}',
+        type: 'post',
+        data: $('#form-module').serialize(),
+        dataType: 'json',
+        beforeSend: function () {
+            button.button('loading');
+        },
+        complete: function () {
+            button.button('reset');
+        },
+        success: function (json) {
+            if (json['error']) {
+                birthdayAlert('danger', json['error']);
+            }
+
+            if (json['success']) {
+                birthdayAlert('success', json['success']);
+            }
+        },
+        error: function (xhr, ajaxOptions, thrownError) {
+            console.log(thrownError + "\r\n" + xhr.statusText + "\r\n" + xhr.responseText);
+        }
+    });
+});
+
+$('#button-run').on('click', function () {
+    var button = $(this);
+
+    $.ajax({
+        url: '{{ run }}',
+        type: 'post',
+        dataType: 'json',
+        beforeSend: function () {
+            button.button('loading');
+        },
+        complete: function () {
+            button.button('reset');
+        },
+        success: function (json) {
+            if (json['error']) {
+                birthdayAlert('danger', json['error']);
+            }
+
+            if (json['success']) {
+                birthdayAlert('success', json['success']);
+
+                setTimeout(function () { location.reload(); }, 1500);
+            }
+        }
+    });
+});
+
+$('.button-delete').on('click', function () {
+    var button = $(this);
+
+    if (!confirm('{{ text_confirm_delete|escape('js') }}')) {
+        return;
+    }
+
+    $.ajax({
+        url: '{{ delete }}',
+        type: 'post',
+        data: {log_id: button.val()},
+        dataType: 'json',
+        success: function (json) {
+            if (json['error']) {
+                birthdayAlert('danger', json['error']);
+            }
+
+            if (json['success']) {
+                birthdayAlert('success', json['success']);
+
+                button.closest('tr').remove();
+            }
+        }
+    });
+});
+//--></script>
+{{ footer }}

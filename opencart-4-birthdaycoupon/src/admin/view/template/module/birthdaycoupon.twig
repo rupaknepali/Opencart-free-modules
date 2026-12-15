@@ -1,0 +1,384 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="float-end">
+        <button type="button" id="button-run" class="btn btn-outline-primary"><i class="fa-solid fa-play"></i> {{ button_run }}</button>
+        <button type="submit" form="form-module" data-bs-toggle="tooltip" title="{{ button_save }}" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i></button>
+        <a href="{{ back }}" data-bs-toggle="tooltip" title="{{ button_back }}" class="btn btn-light"><i class="fa-solid fa-reply"></i></a>
+      </div>
+      <h1>{{ heading_title }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    <div class="alert alert-info"><i class="fa-solid fa-cake-candles"></i> {{ text_info }}</div>
+    <div class="row">
+      <div class="col-xl-6">
+        <div class="card mb-3">
+          <div class="card-header"><i class="fa-solid fa-pencil"></i> {{ text_edit }}</div>
+          <div class="card-body">
+            <form id="form-module" action="{{ save }}" method="post" data-oc-toggle="ajax">
+              <input type="hidden" name="module_birthdaycoupon_key" value="{{ module_birthdaycoupon_key|e }}"/>
+              <div class="row mb-3">
+                <label for="input-status" class="col-sm-4 col-form-label">{{ entry_status }}</label>
+                <div class="col-sm-8">
+                  <div class="form-check form-switch form-switch-lg">
+                    <input type="hidden" name="module_birthdaycoupon_status" value="0"/>
+                    <input type="checkbox" name="module_birthdaycoupon_status" value="1" id="input-status" class="form-check-input"{% if module_birthdaycoupon_status %} checked{% endif %}/>
+                  </div>
+                </div>
+              </div>
+              <div class="row mb-3">
+                <label for="input-field" class="col-sm-4 col-form-label">{{ entry_field }}</label>
+                <div class="col-sm-8">
+                  {% if fields %}
+                    <select name="module_birthdaycoupon_field" id="input-field" class="form-select">
+                      <option value="0"></option>
+                      {% for field in fields %}
+                        <option value="{{ field.custom_field_id }}"{% if field.custom_field_id == module_birthdaycoupon_field %} selected{% endif %}>{{ field.name|e }}{% if not field.status %} ({{ text_disabled_field }}){% endif %}</option>
+                      {% endfor %}
+                    </select>
+                    <div class="form-text">{{ help_field }}</div>
+                  {% else %}
+                    <input type="hidden" name="module_birthdaycoupon_field" value="0" id="input-field"/>
+                    <div class="alert alert-warning mb-0">{{ text_no_field|format(custom_field_link) }}</div>
+                  {% endif %}
+                  <div id="error-field" class="invalid-feedback"></div>
+                </div>
+              </div>
+              <fieldset>
+                <legend>{{ text_coupon }}</legend>
+                <div class="row mb-3">
+                  <label for="input-type" class="col-sm-4 col-form-label">{{ entry_type }}</label>
+                  <div class="col-sm-8">
+                    <select name="module_birthdaycoupon_type" id="input-type" class="form-select">
+                      <option value="P"{% if module_birthdaycoupon_type != 'F' %} selected{% endif %}>{{ text_percent }}</option>
+                      <option value="F"{% if module_birthdaycoupon_type == 'F' %} selected{% endif %}>{{ text_amount }}</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="row mb-3">
+                  <label for="input-discount" class="col-sm-4 col-form-label">{{ entry_discount }}</label>
+                  <div class="col-sm-8">
+                    <input type="number" step="0.01" min="0" name="module_birthdaycoupon_discount" value="{{ module_birthdaycoupon_discount|e }}" id="input-discount" class="form-control" style="max-width: 160px;"/>
+                    <div id="error-discount" class="invalid-feedback"></div>
+                  </div>
+                </div>
+                <div class="row mb-3">
+                  <label for="input-total" class="col-sm-4 col-form-label">{{ entry_total }}</label>
+                  <div class="col-sm-8">
+                    <input type="number" step="0.01" min="0" name="module_birthdaycoupon_total" value="{{ module_birthdaycoupon_total|e }}" id="input-total" class="form-control" style="max-width: 160px;"/>
+                    <div class="form-text">{{ help_total }}</div>
+                    <div id="error-total" class="invalid-feedback"></div>
+                  </div>
+                </div>
+                <div class="row mb-3">
+                  <label for="input-shipping" class="col-sm-4 col-form-label">{{ entry_shipping }}</label>
+                  <div class="col-sm-8">
+                    <div class="form-check form-switch form-switch-lg">
+                      <input type="hidden" name="module_birthdaycoupon_shipping" value="0"/>
+                      <input type="checkbox" name="module_birthdaycoupon_shipping" value="1" id="input-shipping" class="form-check-input"{% if module_birthdaycoupon_shipping %} checked{% endif %}/>
+                    </div>
+                  </div>
+                </div>
+                <div class="row mb-3">
+                  <label for="input-days" class="col-sm-4 col-form-label">{{ entry_days }}</label>
+                  <div class="col-sm-8">
+                    <input type="number" min="1" max="365" name="module_birthdaycoupon_days" value="{{ module_birthdaycoupon_days|e }}" id="input-days" class="form-control" style="max-width: 160px;"/>
+                    <div class="form-text">{{ help_days }}</div>
+                    <div id="error-days" class="invalid-feedback"></div>
+                  </div>
+                </div>
+                <div class="row mb-3">
+                  <label for="input-prefix" class="col-sm-4 col-form-label">{{ entry_prefix }}</label>
+                  <div class="col-sm-8">
+                    <input type="text" name="module_birthdaycoupon_prefix" value="{{ module_birthdaycoupon_prefix|e }}" id="input-prefix" class="form-control" maxlength="12" style="max-width: 160px;"/>
+                    <div class="form-text">{{ help_prefix }}</div>
+                    <div id="error-prefix" class="invalid-feedback"></div>
+                  </div>
+                </div>
+              </fieldset>
+              <fieldset>
+                <legend>{{ text_who }}</legend>
+                <div class="row mb-3">
+                  <label for="input-newsletter" class="col-sm-4 col-form-label">{{ entry_newsletter }}</label>
+                  <div class="col-sm-8">
+                    <div class="form-check form-switch form-switch-lg">
+                      <input type="hidden" name="module_birthdaycoupon_newsletter" value="0"/>
+                      <input type="checkbox" name="module_birthdaycoupon_newsletter" value="1" id="input-newsletter" class="form-check-input"{% if module_birthdaycoupon_newsletter %} checked{% endif %}/>
+                    </div>
+                    <div class="form-text">{{ help_newsletter }}</div>
+                  </div>
+                </div>
+                <div class="row mb-3">
+                  <label class="col-sm-4 col-form-label">{{ entry_customer_group }}</label>
+                  <div class="col-sm-8">
+                    {% for customer_group in customer_groups %}
+                      <div class="form-check">
+                        <input type="checkbox" name="module_birthdaycoupon_customer_group[]" value="{{ customer_group.customer_group_id }}" id="input-customer-group-{{ customer_group.customer_group_id }}" class="form-check-input"{% if customer_group.customer_group_id in module_birthdaycoupon_customer_group %} checked{% endif %}/>
+                        <label for="input-customer-group-{{ customer_group.customer_group_id }}" class="form-check-label">{{ customer_group.name|e }}</label>
+                      </div>
+                    {% endfor %}
+                    <div class="form-text">{{ text_all_groups }}</div>
+                  </div>
+                </div>
+              </fieldset>
+              <fieldset>
+                <legend>{{ text_sending }}</legend>
+                <div class="row mb-3">
+                  <label for="input-before" class="col-sm-4 col-form-label">{{ entry_before }}</label>
+                  <div class="col-sm-8">
+                    <input type="number" min="0" max="60" name="module_birthdaycoupon_before" value="{{ module_birthdaycoupon_before|e }}" id="input-before" class="form-control" style="max-width: 160px;"/>
+                    <div class="form-text">{{ help_before }}</div>
+                    <div id="error-before" class="invalid-feedback"></div>
+                  </div>
+                </div>
+                <div class="row mb-3">
+                  <label for="input-auto" class="col-sm-4 col-form-label">{{ entry_auto }}</label>
+                  <div class="col-sm-8">
+                    <div class="form-check form-switch form-switch-lg">
+                      <input type="hidden" name="module_birthdaycoupon_auto" value="0"/>
+                      <input type="checkbox" name="module_birthdaycoupon_auto" value="1" id="input-auto" class="form-check-input"{% if module_birthdaycoupon_auto %} checked{% endif %}/>
+                    </div>
+                    <div class="form-text">{{ help_auto }}</div>
+                  </div>
+                </div>
+                <div class="row mb-3">
+                  <label class="col-sm-4 col-form-label">{{ text_cron }}</label>
+                  <div class="col-sm-8">
+                    <input type="text" readonly value="{{ cron|e }}" class="form-control form-control-sm" onclick="this.select();"/>
+                    <div class="form-text">{{ text_cron_help|format(cron|e) }}<br/>{{ text_last_run|format(last_run) }}</div>
+                  </div>
+                </div>
+              </fieldset>
+              <fieldset>
+                <legend>{{ text_email }}</legend>
+                <p class="form-text">{{ text_placeholders }}</p>
+                <ul class="nav nav-tabs">
+                  {% for language in languages %}
+                    <li class="nav-item"><a href="#language-{{ language.language_id }}" data-bs-toggle="tab" class="nav-link{% if loop.first %} active{% endif %}"><img src="language/{{ language.code }}/{{ language.code }}.png" title="{{ language.name|e }}"/> {{ language.name|e }}</a></li>
+                  {% endfor %}
+                </ul>
+                <div class="tab-content pt-3">
+                  {% for language in languages %}
+                    {% set text = module_birthdaycoupon_mail[language.language_id] %}
+                    <div id="language-{{ language.language_id }}" class="tab-pane{% if loop.first %} active{% endif %}">
+                      <div class="row mb-3">
+                        <label for="input-subject-{{ language.language_id }}" class="col-sm-4 col-form-label">{{ entry_subject }}</label>
+                        <div class="col-sm-8">
+                          <input type="text" name="module_birthdaycoupon_mail[{{ language.language_id }}][subject]" value="{{ text.subject|e }}" id="input-subject-{{ language.language_id }}" class="form-control"/>
+                          <div id="error-subject-{{ language.language_id }}" class="invalid-feedback"></div>
+                        </div>
+                      </div>
+                      <div class="row mb-3">
+                        <label for="input-message-{{ language.language_id }}" class="col-sm-4 col-form-label">{{ entry_message }}</label>
+                        <div class="col-sm-8">
+                          <textarea name="module_birthdaycoupon_mail[{{ language.language_id }}][message]" rows="10" id="input-message-{{ language.language_id }}" class="form-control">{{ text.message|e }}</textarea>
+                          <div id="error-message-{{ language.language_id }}" class="invalid-feedback"></div>
+                        </div>
+                      </div>
+                      <div class="row mb-3">
+                        <label for="input-button-{{ language.language_id }}" class="col-sm-4 col-form-label">{{ entry_button }}</label>
+                        <div class="col-sm-8">
+                          <input type="text" name="module_birthdaycoupon_mail[{{ language.language_id }}][button]" value="{{ text.button|e }}" id="input-button-{{ language.language_id }}" class="form-control"/>
+                          <div class="form-text">{{ help_button }}</div>
+                        </div>
+                      </div>
+                    </div>
+                  {% endfor %}
+                </div>
+              </fieldset>
+            </form>
+          </div>
+        </div>
+      </div>
+      <div class="col-xl-6">
+        <div class="card mb-3">
+          <div class="card-header"><i class="fa-solid fa-envelope"></i> {{ text_test }}</div>
+          <div class="card-body">
+            <div class="row g-2 align-items-start">
+              <div class="col-sm-6">
+                <input type="email" name="test_email" value="" placeholder="{{ entry_test_email }}" id="input-test-email" class="form-control" form="form-module"/>
+                <div id="error-test-email" class="invalid-feedback"></div>
+              </div>
+              {% if languages|length > 1 %}
+                <div class="col-sm-3">
+                  <select name="test_language_id" class="form-select" form="form-module" aria-label="{{ entry_test_language }}">
+                    {% for language in languages %}
+                      <option value="{{ language.language_id }}">{{ language.name|e }}</option>
+                    {% endfor %}
+                  </select>
+                </div>
+              {% endif %}
+              <div class="col-sm-3"><button type="button" id="button-test" class="btn btn-outline-primary w-100"><i class="fa-solid fa-paper-plane"></i> {{ button_test }}</button></div>
+            </div>
+            <div class="form-text">{{ text_test_help }}</div>
+          </div>
+        </div>
+        <div class="card mb-3">
+          <div class="card-header"><i class="fa-solid fa-cake-candles"></i> {{ text_upcoming }}</div>
+          <div class="card-body p-0">
+            <p class="small text-muted px-3 pt-3 mb-2">{{ text_totals|format(totals.saved, totals.eligible) }}</p>
+            <div class="table-responsive">
+              <table class="table table-sm table-hover mb-0">
+                <thead>
+                  <tr>
+                    <th class="ps-3">{{ column_customer }}</th>
+                    <th>{{ column_birthday }}</th>
+                    <th>{{ column_when }}</th>
+                    <th>{{ column_status }}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for customer in upcoming %}
+                    <tr>
+                      <td class="ps-3"><a href="{{ customer.href }}">{{ customer.name|e }}</a><br/><span class="small text-muted">{{ customer.email|e }}</span></td>
+                      <td>{{ customer.birthday }}</td>
+                      <td>{{ customer.in }}</td>
+                      <td>{% if customer.sent %}<span class="badge bg-success">{{ text_sent }}</span>{% else %}<span class="badge bg-light text-dark">{{ text_waiting }}</span>{% endif %}</td>
+                    </tr>
+                  {% else %}
+                    <tr><td colspan="4" class="text-center text-muted py-3">{{ text_no_upcoming }}</td></tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div class="card mb-3">
+          <div class="card-header"><i class="fa-solid fa-list"></i> {{ text_log }}</div>
+          <div class="card-body p-0">
+            <div class="table-responsive">
+              <table class="table table-sm table-hover mb-0">
+                <thead>
+                  <tr>
+                    <th class="ps-3">{{ column_date }}</th>
+                    <th>{{ column_customer }}</th>
+                    <th>{{ column_code }}</th>
+                    <th>{{ column_result }}</th>
+                    <th>{{ column_action }}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for log in logs %}
+                    <tr>
+                      <td class="ps-3 text-nowrap">{{ log.date }}</td>
+                      <td><a href="{{ log.href }}">{{ log.name|e }}</a></td>
+                      <td>{% if log.coupon %}<a href="{{ log.coupon }}"><code>{{ log.code|e }}</code></a><br/><span class="small {% if log.used %}text-success{% else %}text-muted{% endif %}">{{ log.used ? text_used : text_unused }}</span>{% else %}-{% endif %}</td>
+                      <td>{% if log.success %}<span class="badge bg-success">{{ text_sent }}</span>{% else %}<span class="badge bg-danger">{{ text_failed }}</span><div class="small text-break">{{ log.error|e }}</div>{% endif %}</td>
+                      <td class="text-end pe-3"><button type="button" value="{{ log.log_id }}" data-bs-toggle="tooltip" title="{{ button_delete }}" class="btn btn-sm btn-outline-danger button-delete"><i class="fa-solid fa-trash-can"></i></button></td>
+                    </tr>
+                  {% else %}
+                    <tr><td colspan="5" class="text-center text-muted py-3">{{ text_no_log }}</td></tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script type="text/javascript"><!--
+function birthdayAlert(type, html) {
+    $('#alert').prepend('<div class="alert alert-' + type + ' alert-dismissible"><i class="fa-solid ' + (type == 'success' ? 'fa-circle-check' : 'fa-circle-exclamation') + '"></i> ' + html + ' <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
+}
+
+$('#button-test').on('click', function () {
+    var button = $(this);
+
+    $.ajax({
+        url: '{{ test }}',
+        type: 'post',
+        data: $('#form-module').serialize(),
+        dataType: 'json',
+        beforeSend: function () {
+            button.prop('disabled', true);
+            $('#form-module .is-invalid, #input-test-email').removeClass('is-invalid');
+            $('.invalid-feedback').removeClass('d-block');
+        },
+        complete: function () {
+            button.prop('disabled', false);
+        },
+        success: function (json) {
+            if (json['error']) {
+                if (json['error']['warning']) {
+                    birthdayAlert('danger', json['error']['warning']);
+                }
+
+                for (var key in json['error']) {
+                    $('#input-' + key).addClass('is-invalid');
+                    $('#error-' + key).html(json['error'][key]).addClass('d-block');
+                }
+            }
+
+            if (json['success']) {
+                birthdayAlert('success', json['success']);
+            }
+        },
+        error: function (xhr, ajaxOptions, thrownError) {
+            console.log(thrownError + "\r\n" + xhr.statusText + "\r\n" + xhr.responseText);
+        }
+    });
+});
+
+$('#button-run').on('click', function () {
+    var button = $(this);
+
+    $.ajax({
+        url: '{{ run }}',
+        type: 'post',
+        dataType: 'json',
+        beforeSend: function () {
+            button.prop('disabled', true);
+        },
+        complete: function () {
+            button.prop('disabled', false);
+        },
+        success: function (json) {
+            if (json['error']) {
+                birthdayAlert('danger', json['error']);
+            }
+
+            if (json['success']) {
+                birthdayAlert('success', json['success']);
+
+                setTimeout(function () { location.reload(); }, 1500);
+            }
+        }
+    });
+});
+
+$('.button-delete').on('click', function () {
+    var button = $(this);
+
+    if (!confirm('{{ text_confirm_delete|escape('js') }}')) {
+        return;
+    }
+
+    $.ajax({
+        url: '{{ delete }}',
+        type: 'post',
+        data: {log_id: button.val()},
+        dataType: 'json',
+        success: function (json) {
+            if (json['error']) {
+                birthdayAlert('danger', json['error']);
+            }
+
+            if (json['success']) {
+                birthdayAlert('success', json['success']);
+
+                button.closest('tr').remove();
+            }
+        }
+    });
+});
+//--></script>
+{{ footer }}
