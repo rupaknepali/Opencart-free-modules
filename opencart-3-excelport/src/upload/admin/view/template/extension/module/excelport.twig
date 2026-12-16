@@ -1,0 +1,362 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="pull-right">
+        <button type="button" id="button-save-settings" data-toggle="tooltip" title="{{ button_save }}" class="btn btn-primary"><i class="fa fa-save"></i></button>
+        <a href="{{ back }}" data-toggle="tooltip" title="{{ button_back }}" class="btn btn-default"><i class="fa fa-reply"></i></a>
+      </div>
+      <h1>{{ heading_title|e }}</h1>
+      <ul class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+        <li><a href="{{ breadcrumb.href }}">{{ breadcrumb.text|e }}</a></li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+  <div class="container-fluid">
+    {% if not zip_available %}
+    <div class="alert alert-danger"><i class="fa fa-exclamation-circle"></i> {{ error_zip }}</div>
+    {% endif %}
+    <div id="settings-alert"></div>
+    <div class="panel panel-default">
+      <div class="panel-heading">
+        <h3 class="panel-title"><i class="fa fa-file-excel-o"></i> {{ text_edit }}</h3>
+      </div>
+      <div class="panel-body">
+        <ul class="nav nav-tabs">
+          <li class="active"><a href="#tab-export" data-toggle="tab"><i class="fa fa-download"></i> {{ text_export }}</a></li>
+          <li><a href="#tab-import" data-toggle="tab"><i class="fa fa-upload"></i> {{ text_import }}</a></li>
+          <li><a href="#tab-settings" data-toggle="tab"><i class="fa fa-cog"></i> {{ text_settings }}</a></li>
+        </ul>
+        <div class="tab-content" style="padding-top: 15px;">
+          <div class="tab-pane active" id="tab-export">
+            <p class="text-muted">{{ text_export_help }}</p>
+            <form id="form-export" action="{{ export_url }}" method="post" class="form-horizontal">
+              <div class="form-group">
+                <label class="col-sm-2 control-label" for="input-filter-name">{{ entry_filter_name }}</label>
+                <div class="col-sm-4">
+                  <input type="text" name="filter_name" value="" placeholder="{{ entry_filter_name }}" id="input-filter-name" class="form-control filter-watch" />
+                </div>
+                <label class="col-sm-2 control-label" for="input-filter-model">{{ entry_filter_model }}</label>
+                <div class="col-sm-4">
+                  <input type="text" name="filter_model" value="" placeholder="{{ entry_filter_model }}" id="input-filter-model" class="form-control filter-watch" />
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="col-sm-2 control-label" for="input-filter-category">{{ entry_filter_category }}</label>
+                <div class="col-sm-4">
+                  <select name="filter_category_id" id="input-filter-category" class="form-control filter-watch">
+                    <option value="">{{ text_all }}</option>
+                    {% for category in categories %}
+                    <option value="{{ category.category_id }}">{{ category.name|e }}</option>
+                    {% endfor %}
+                  </select>
+                </div>
+                <label class="col-sm-2 control-label" for="input-filter-manufacturer">{{ entry_filter_manufacturer }}</label>
+                <div class="col-sm-4">
+                  <select name="filter_manufacturer_id" id="input-filter-manufacturer" class="form-control filter-watch">
+                    <option value="">{{ text_all }}</option>
+                    {% for manufacturer in manufacturers %}
+                    <option value="{{ manufacturer.manufacturer_id }}">{{ manufacturer.name|e }}</option>
+                    {% endfor %}
+                  </select>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="col-sm-2 control-label" for="input-filter-status">{{ entry_filter_status }}</label>
+                <div class="col-sm-4">
+                  <select name="filter_status" id="input-filter-status" class="form-control filter-watch">
+                    <option value="">{{ text_all }}</option>
+                    <option value="1">{{ text_enabled }}</option>
+                    <option value="0">{{ text_disabled }}</option>
+                  </select>
+                </div>
+                <label class="col-sm-2 control-label">{{ entry_product_id_from }} / {{ entry_product_id_to }}</label>
+                <div class="col-sm-2">
+                  <input type="number" name="filter_product_id_from" value="" placeholder="From ID" class="form-control filter-watch" />
+                </div>
+                <div class="col-sm-2">
+                  <input type="number" name="filter_product_id_to" value="" placeholder="To ID" class="form-control filter-watch" />
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="col-sm-2 control-label">{{ entry_sheets }}</label>
+                <div class="col-sm-10">
+                  <div class="row">
+                    <div class="col-sm-4">
+                      <div class="checkbox"><label><input type="checkbox" checked="checked" disabled="disabled" /> {{ text_sheet_descriptions }}</label></div>
+                      <div class="checkbox"><label><input type="checkbox" name="sheets[]" value="attributes" checked="checked" /> {{ text_sheet_attributes }}</label></div>
+                      <div class="checkbox"><label><input type="checkbox" name="sheets[]" value="options" checked="checked" /> {{ text_sheet_options }}</label></div>
+                    </div>
+                    <div class="col-sm-4">
+                      <div class="checkbox"><label><input type="checkbox" name="sheets[]" value="discounts" checked="checked" /> {{ text_sheet_discounts }}</label></div>
+                      <div class="checkbox"><label><input type="checkbox" name="sheets[]" value="specials" checked="checked" /> {{ text_sheet_specials }}</label></div>
+                      <div class="checkbox"><label><input type="checkbox" name="sheets[]" value="images" checked="checked" /> {{ text_sheet_images }}</label></div>
+                    </div>
+                    <div class="col-sm-4">
+                      <div class="checkbox"><label><input type="checkbox" name="sheets[]" value="rewards" checked="checked" /> {{ text_sheet_rewards }}</label></div>
+                      <div class="checkbox"><label><input type="checkbox" name="sheets[]" value="seo_urls" checked="checked" /> {{ text_sheet_seo_urls }}</label></div>
+                      <div class="checkbox"><label><input type="checkbox" name="sheets[]" value="reference" checked="checked" /> {{ text_sheet_reference }}</label></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="form-group">
+                <div class="col-sm-10 col-sm-offset-2">
+                  <button type="submit" id="button-export" class="btn btn-success"><i class="fa fa-file-excel-o"></i> {{ button_export }}</button>
+                  <span class="label label-default" style="font-size: 13px; margin-left: 10px; padding: 6px 10px;">{{ text_matching_products }} <span id="matching-count">{{ total_products }}</span></span>
+                </div>
+              </div>
+            </form>
+          </div>
+          <div class="tab-pane" id="tab-import">
+            <p class="text-muted">{{ text_import_help }}</p>
+            <form id="form-import" enctype="multipart/form-data" class="form-horizontal">
+              <div class="form-group">
+                <label class="col-sm-2 control-label" for="input-import-file">{{ entry_file }}</label>
+                <div class="col-sm-6">
+                  <input type="file" name="file" accept=".xlsx" id="input-import-file" class="form-control" />
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="col-sm-2 control-label">{{ entry_create_missing }}</label>
+                <div class="col-sm-10">
+                  <div class="checkbox">
+                    <label><input type="checkbox" name="create_missing" value="1" id="input-import-create"{% if module_excelport_create_missing %} checked="checked"{% endif %} /> {{ help_create_missing }}</label>
+                  </div>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="col-sm-2 control-label">{{ entry_match_by_model }}</label>
+                <div class="col-sm-10">
+                  <div class="checkbox">
+                    <label><input type="checkbox" name="match_by_model" value="1" id="input-import-model"{% if module_excelport_match_by_model %} checked="checked"{% endif %} /> {{ help_match_by_model }}</label>
+                  </div>
+                </div>
+              </div>
+              <div class="form-group">
+                <div class="col-sm-10 col-sm-offset-2">
+                  <button type="button" id="button-preview" class="btn btn-primary"><i class="fa fa-search"></i> {{ button_preview }}</button>
+                  <button type="button" id="button-apply" class="btn btn-success hidden"><i class="fa fa-check"></i> {{ button_apply }}</button>
+                </div>
+              </div>
+            </form>
+            <div id="import-result"></div>
+          </div>
+          <div class="tab-pane" id="tab-settings">
+            <form id="form-excelport-settings" action="{{ save }}" method="post" class="form-horizontal">
+              <div class="form-group">
+                <label class="col-sm-2 control-label" for="input-status">{{ entry_status }}</label>
+                <div class="col-sm-10">
+                  <select name="module_excelport_status" id="input-status" class="form-control">
+                    <option value="1"{% if module_excelport_status %} selected="selected"{% endif %}>{{ text_enabled }}</option>
+                    <option value="0"{% if not module_excelport_status %} selected="selected"{% endif %}>{{ text_disabled }}</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="col-sm-2 control-label" for="input-default-create">{{ entry_create_missing }}</label>
+                <div class="col-sm-10">
+                  <select name="module_excelport_create_missing" id="input-default-create" class="form-control">
+                    <option value="1"{% if module_excelport_create_missing %} selected="selected"{% endif %}>{{ text_enabled }}</option>
+                    <option value="0"{% if not module_excelport_create_missing %} selected="selected"{% endif %}>{{ text_disabled }}</option>
+                  </select>
+                  <p class="help-block">{{ help_create_missing }}</p>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="col-sm-2 control-label" for="input-default-match">{{ entry_match_by_model }}</label>
+                <div class="col-sm-10">
+                  <select name="module_excelport_match_by_model" id="input-default-match" class="form-control">
+                    <option value="1"{% if module_excelport_match_by_model %} selected="selected"{% endif %}>{{ text_enabled }}</option>
+                    <option value="0"{% if not module_excelport_match_by_model %} selected="selected"{% endif %}>{{ text_disabled }}</option>
+                  </select>
+                  <p class="help-block">{{ help_match_by_model }}</p>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script type="text/javascript"><!--
+(function() {
+    var previewToken = '';
+
+    function esc(str) {
+        return $('<div>').text(String(str === null || str === undefined ? '' : str)).html();
+    }
+
+    $('#button-save-settings').on('click', function() {
+        $.ajax({
+            url: '{{ save|escape("js") }}',
+            type: 'post',
+            data: $('#form-excelport-settings').serialize(),
+            dataType: 'json',
+            success: function(json) {
+                if (json.error) {
+                    $('#settings-alert').html('<div class="alert alert-danger"><i class="fa fa-exclamation-circle"></i> ' + esc(json.error) + '</div>');
+                } else if (json.success) {
+                    $('#settings-alert').html('<div class="alert alert-success"><i class="fa fa-check-circle"></i> ' + esc(json.success) + '</div>');
+                }
+            }
+        });
+    });
+
+    var filterTimer = null;
+    $('.filter-watch').on('input change', function() {
+        clearTimeout(filterTimer);
+        filterTimer = setTimeout(function() {
+            $.ajax({
+                url: '{{ count_url|escape("js") }}',
+                type: 'post',
+                data: $('#form-export').serialize(),
+                dataType: 'json',
+                success: function(json) {
+                    if (typeof json.total !== 'undefined') {
+                        $('#matching-count').text(json.total);
+                    }
+                }
+            });
+        }, 250);
+    });
+
+    $('#button-preview').on('click', function() {
+        var fileInput = document.getElementById('input-import-file');
+        if (!fileInput.files || !fileInput.files.length) {
+            $('#import-result').html('<div class="alert alert-danger">{{ error_upload|escape("js") }}</div>');
+            return;
+        }
+
+        var fd = new FormData();
+        fd.append('file', fileInput.files[0]);
+        fd.append('create_missing', $('#input-import-create').is(':checked') ? '1' : '0');
+        fd.append('match_by_model', $('#input-import-model').is(':checked') ? '1' : '0');
+
+        $('#button-preview').prop('disabled', true);
+        $('#button-apply').addClass('hidden');
+        previewToken = '';
+
+        $.ajax({
+            url: '{{ preview_url|escape("js") }}',
+            type: 'post',
+            data: fd,
+            processData: false,
+            contentType: false,
+            dataType: 'json',
+            success: function(json) {
+                $('#button-preview').prop('disabled', false);
+
+                if (json.error) {
+                    $('#import-result').html('<div class="alert alert-danger">' + esc(json.error) + '</div>');
+                    return;
+                }
+
+                var html = '';
+
+                if (json.valid) {
+                    previewToken = json.token || '';
+                    $('#button-apply').removeClass('hidden');
+                    html += '<div class="alert alert-success"><strong>' + esc(json.filename) + ':</strong> {{ text_preview_ready|escape("js") }}</div>';
+                } else {
+                    html += '<div class="alert alert-danger"><strong>{{ text_preview_errors|escape("js") }}</strong><ul style="margin-bottom:0;margin-top:6px;">';
+                    (json.errors || []).forEach(function(err) {
+                        html += '<li>' + esc(err) + '</li>';
+                    });
+                    html += '</ul></div>';
+                }
+
+                if (json.warnings && json.warnings.length) {
+                    html += '<div class="alert alert-warning"><strong>Warnings:</strong><ul style="margin-bottom:0;margin-top:6px;">';
+                    json.warnings.forEach(function(w) {
+                        html += '<li>' + esc(w) + '</li>';
+                    });
+                    html += '</ul></div>';
+                }
+
+                if (json.summary) {
+                    var s = json.summary;
+                    html += '<div class="row" style="margin-bottom:12px;">';
+                    html += '<div class="col-md-3"><div class="well well-sm"><strong>Update:</strong> ' + esc(s.to_update) + '</div></div>';
+                    html += '<div class="col-md-3"><div class="well well-sm"><strong>Create:</strong> ' + esc(s.to_create) + '</div></div>';
+                    html += '<div class="col-md-3"><div class="well well-sm"><strong>Skip:</strong> ' + esc(s.to_skip) + '</div></div>';
+                    html += '<div class="col-md-3"><div class="well well-sm"><strong>Total Rows:</strong> ' + esc(s.total_rows) + '</div></div>';
+                    html += '</div>';
+
+                    if (s.sheet_counts) {
+                        html += '<p class="text-muted"><strong>Sheets detected:</strong> ';
+                        var parts = [];
+                        Object.keys(s.sheet_counts).forEach(function(k) {
+                            parts.push(esc(k) + ' (' + esc(s.sheet_counts[k]) + ')');
+                        });
+                        html += parts.join(', ') + '</p>';
+                    }
+                }
+
+                if (json.samples && json.samples.length) {
+                    html += '<div class="table-responsive"><table class="table table-bordered table-condensed"><thead><tr><th>Row</th><th>Product ID</th><th>Model</th><th>Price</th><th>Qty</th><th>Action</th></tr></thead><tbody>';
+                    json.samples.forEach(function(r) {
+                        var cls = r.action === 'update' ? 'label-primary' : (r.action === 'create' ? 'label-success' : 'label-default');
+                        html += '<tr><td>' + esc(r.row) + '</td><td>' + esc(r.product_id) + '</td><td>' + esc(r.model) + '</td><td>' + esc(r.price) + '</td><td>' + esc(r.quantity) + '</td><td><span class="label ' + cls + '">' + esc(r.action) + '</span></td></tr>';
+                    });
+                    html += '</tbody></table></div>';
+                }
+
+                $('#import-result').html(html);
+            },
+            error: function(xhr) {
+                $('#button-preview').prop('disabled', false);
+                $('#import-result').html('<div class="alert alert-danger">Upload failed: ' + esc(xhr.statusText || 'Server error') + '</div>');
+            }
+        });
+    });
+
+    $('#button-apply').on('click', function() {
+        if (!previewToken) {
+            return;
+        }
+
+        $('#button-apply').prop('disabled', true);
+
+        $.ajax({
+            url: '{{ import_url|escape("js") }}',
+            type: 'post',
+            data: {
+                token: previewToken,
+                create_missing: $('#input-import-create').is(':checked') ? '1' : '0',
+                match_by_model: $('#input-import-model').is(':checked') ? '1' : '0'
+            },
+            dataType: 'json',
+            success: function(json) {
+                $('#button-apply').prop('disabled', false);
+
+                if (json.error) {
+                    $('#import-result').html('<div class="alert alert-danger">' + esc(json.error) + '</div>');
+                    return;
+                }
+
+                if (json.success) {
+                    previewToken = '';
+                    $('#button-apply').addClass('hidden');
+                    $('#import-result').html('<div class="alert alert-success"><i class="fa fa-check-circle"></i> ' + esc(json.message) + '</div>');
+                } else if (json.errors) {
+                    var html = '<div class="alert alert-danger"><ul>';
+                    json.errors.forEach(function(e) {
+                        html += '<li>' + esc(e) + '</li>';
+                    });
+                    html += '</ul></div>';
+                    $('#import-result').html(html);
+                }
+            },
+            error: function(xhr) {
+                $('#button-apply').prop('disabled', false);
+                $('#import-result').html('<div class="alert alert-danger">Import failed: ' + esc(xhr.statusText || 'Server error') + '</div>');
+            }
+        });
+    });
+})();
+//--></script>
+{{ footer }}
