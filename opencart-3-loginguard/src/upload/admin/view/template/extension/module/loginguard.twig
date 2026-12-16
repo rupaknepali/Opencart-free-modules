@@ -1,0 +1,183 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="pull-right">
+        <button type="submit" form="form-module" data-toggle="tooltip" title="{{ button_save }}" class="btn btn-primary"><i class="fa fa-save"></i></button>
+        <a href="{{ cancel }}" data-toggle="tooltip" title="{{ button_cancel }}" class="btn btn-default"><i class="fa fa-reply"></i></a>
+      </div>
+      <h1>{{ heading_title }}</h1>
+      <ul class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+  <div class="container-fluid">
+    {% if error_warning %}
+      <div class="alert alert-danger alert-dismissible"><i class="fa fa-exclamation-circle"></i> {{ error_warning }}
+        <button type="button" class="close" data-dismiss="alert">&times;</button>
+      </div>
+    {% endif %}
+    {% if success %}
+      <div class="alert alert-success alert-dismissible"><i class="fa fa-check-circle"></i> {{ success }}
+        <button type="button" class="close" data-dismiss="alert">&times;</button>
+      </div>
+    {% endif %}
+    <div class="alert alert-info"><i class="fa fa-info-circle"></i> {{ text_info }}</div>
+    <div class="row">
+      <div class="col-lg-6">
+        <div class="panel panel-default">
+          <div class="panel-heading"><h3 class="panel-title"><i class="fa fa-pencil"></i> {{ text_edit }}</h3></div>
+          <div class="panel-body">
+            <form action="{{ action }}" method="post" enctype="multipart/form-data" id="form-module" class="form-horizontal">
+              <div class="form-group">
+                <label class="col-sm-5 control-label" for="input-status">{{ entry_status }}</label>
+                <div class="col-sm-7">
+                  <select name="module_loginguard_status" id="input-status" class="form-control">
+                    <option value="1"{% if module_loginguard_status %} selected="selected"{% endif %}>{{ text_enabled }}</option>
+                    <option value="0"{% if not module_loginguard_status %} selected="selected"{% endif %}>{{ text_disabled }}</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="col-sm-5 control-label" for="input-ip-source">{{ entry_ip_source }}</label>
+                <div class="col-sm-7">
+                  <select name="module_loginguard_ip_source" id="input-ip-source" class="form-control">
+                    {% for source in ['remote', 'cloudflare', 'forwarded'] %}
+                      <option value="{{ source }}"{% if module_loginguard_ip_source == source %} selected="selected"{% endif %}>{{ attribute(_context, 'text_ip_' ~ source) }}</option>
+                    {% endfor %}
+                  </select>
+                  <div class="help-block">{{ help_ip_source }}</div>
+                  <div class="help-block">{{ text_your_ip }}</div>
+                </div>
+              </div>
+              <fieldset>
+                <legend>{{ text_admin }}</legend>
+              <div class="form-group">
+                <label class="col-sm-5 control-label" for="input-admin-status">{{ entry_admin_status }}</label>
+                <div class="col-sm-7">
+                  <select name="module_loginguard_admin_status" id="input-admin-status" class="form-control">
+                    <option value="1"{% if module_loginguard_admin_status %} selected="selected"{% endif %}>{{ text_enabled }}</option>
+                    <option value="0"{% if not module_loginguard_admin_status %} selected="selected"{% endif %}>{{ text_disabled }}</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-group{% if error_admin_attempts %} has-error{% endif %}">
+                <label class="col-sm-5 control-label" for="input-admin-attempts">{{ entry_admin_attempts }}</label>
+                <div class="col-sm-7">
+                  <input type="number" name="module_loginguard_admin_attempts" value="{{ module_loginguard_admin_attempts|e }}" min="2" max="100" id="input-admin-attempts" class="form-control" style="max-width: 140px;"/>
+                  {% if error_admin_attempts %}<div class="text-danger">{{ error_admin_attempts }}</div>{% endif %}
+                </div>
+              </div>
+              </fieldset>
+              <fieldset>
+                <legend>{{ text_customer }}</legend>
+              <div class="form-group">
+                <label class="col-sm-5 control-label" for="input-customer-status">{{ entry_customer_status }}</label>
+                <div class="col-sm-7">
+                  <select name="module_loginguard_customer_status" id="input-customer-status" class="form-control">
+                    <option value="1"{% if module_loginguard_customer_status %} selected="selected"{% endif %}>{{ text_enabled }}</option>
+                    <option value="0"{% if not module_loginguard_customer_status %} selected="selected"{% endif %}>{{ text_disabled }}</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-group{% if error_customer_attempts %} has-error{% endif %}">
+                <label class="col-sm-5 control-label" for="input-customer-attempts">{{ entry_customer_attempts }}</label>
+                <div class="col-sm-7">
+                  <input type="number" name="module_loginguard_customer_attempts" value="{{ module_loginguard_customer_attempts|e }}" min="2" max="100" id="input-customer-attempts" class="form-control" style="max-width: 140px;"/>
+                  {% if error_customer_attempts %}<div class="text-danger">{{ error_customer_attempts }}</div>{% endif %}
+                  <div class="help-block">{{ help_customer }}</div>
+                </div>
+              </div>
+              </fieldset>
+              <fieldset>
+                <legend>{{ text_rules }}</legend>
+              <div class="form-group{% if error_window %} has-error{% endif %}">
+                <label class="col-sm-5 control-label" for="input-window">{{ entry_window }}</label>
+                <div class="col-sm-7">
+                  <input type="number" name="module_loginguard_window" value="{{ module_loginguard_window|e }}" min="1" max="1440" id="input-window" class="form-control" style="max-width: 140px;"/>
+                  {% if error_window %}<div class="text-danger">{{ error_window }}</div>{% endif %}
+                </div>
+              </div>
+              <div class="form-group{% if error_lockout %} has-error{% endif %}">
+                <label class="col-sm-5 control-label" for="input-lockout">{{ entry_lockout }}</label>
+                <div class="col-sm-7">
+                  <input type="number" name="module_loginguard_lockout" value="{{ module_loginguard_lockout|e }}" min="1" max="10080" id="input-lockout" class="form-control" style="max-width: 140px;"/>
+                  {% if error_lockout %}<div class="text-danger">{{ error_lockout }}</div>{% endif %}
+                </div>
+              </div>
+              <div class="form-group{% if error_whitelist %} has-error{% endif %}">
+                <label class="col-sm-5 control-label" for="input-whitelist">{{ entry_whitelist }}</label>
+                <div class="col-sm-7">
+                  <textarea name="module_loginguard_whitelist" rows="3" id="input-whitelist" class="form-control">{{ module_loginguard_whitelist|e }}</textarea>
+                  {% if error_whitelist %}<div class="text-danger">{{ error_whitelist }}</div>{% endif %}
+                  <div class="help-block">{{ help_whitelist }}</div>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="col-sm-5 control-label" for="input-alert">{{ entry_alert }}</label>
+                <div class="col-sm-7">
+                  <select name="module_loginguard_alert" id="input-alert" class="form-control">
+                    <option value="1"{% if module_loginguard_alert %} selected="selected"{% endif %}>{{ text_enabled }}</option>
+                    <option value="0"{% if not module_loginguard_alert %} selected="selected"{% endif %}>{{ text_disabled }}</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-group{% if error_alert_email %} has-error{% endif %}">
+                <label class="col-sm-5 control-label" for="input-alert-email">{{ entry_alert_email }}</label>
+                <div class="col-sm-7">
+                  <input type="email" name="module_loginguard_alert_email" value="{{ module_loginguard_alert_email|e }}" id="input-alert-email" class="form-control"/>
+                  {% if error_alert_email %}<div class="text-danger">{{ error_alert_email }}</div>{% endif %}
+                  <div class="help-block">{{ help_alert_email }}</div>
+                </div>
+              </div>
+              </fieldset>
+            </form>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="panel panel-default">
+          <div class="panel-heading"><h3 class="panel-title"><i class="fa fa-lock"></i> {{ text_locks }}</h3></div>
+          <div class="table-responsive">
+            <table class="table table-condensed table-hover">
+              <thead><tr><th>{{ column_area }}</th><th>{{ column_ip }}</th><th>{{ column_username }}</th><th class="text-right">{{ column_attempts }}</th><th>{{ column_until }}</th><th class="text-right">{{ column_action }}</th></tr></thead>
+              <tbody>
+                {% for lock in locks %}
+                  <tr>
+                    <td>{{ lock.area }}</td>
+                    <td><code>{{ lock.ip|e }}</code></td>
+                    <td>{{ lock.username|e }}</td>
+                    <td class="text-right">{{ lock.attempts }}</td>
+                    <td>{{ lock.until }}</td>
+                    <td class="text-right">{% if lock.active %}<a href="{{ lock.unlock }}" class="btn btn-xs btn-warning"><i class="fa fa-unlock"></i> {{ text_unlock }}</a>{% else %}<span class="label label-default">{{ text_ended }}</span>{% endif %}</td>
+                  </tr>
+                {% else %}
+                  <tr><td colspan="6" class="text-center text-muted">{{ text_no_locks }}</td></tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="panel panel-default">
+          <div class="panel-heading"><h3 class="panel-title"><i class="fa fa-warning"></i> {{ text_attempts }}</h3></div>
+          <div class="table-responsive">
+            <table class="table table-condensed table-hover">
+              <thead><tr><th>{{ column_date }}</th><th>{{ column_area }}</th><th>{{ column_ip }}</th><th>{{ column_username }}</th></tr></thead>
+              <tbody>
+                {% for attempt in attempts %}
+                  <tr><td>{{ attempt.date }}</td><td>{{ attempt.area }}</td><td><code>{{ attempt.ip|e }}</code></td><td>{{ attempt.username|e }}</td></tr>
+                {% else %}
+                  <tr><td colspan="4" class="text-center text-muted">{{ text_no_attempts }}</td></tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{{ footer }}

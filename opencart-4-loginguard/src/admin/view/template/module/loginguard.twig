@@ -1,0 +1,201 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="float-end">
+        <button type="submit" form="form-module" data-bs-toggle="tooltip" title="{{ button_save }}" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i></button>
+        <a href="{{ back }}" data-bs-toggle="tooltip" title="{{ button_back }}" class="btn btn-light"><i class="fa-solid fa-reply"></i></a>
+      </div>
+      <h1>{{ heading_title }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    <div class="alert alert-info"><i class="fa-solid fa-circle-info"></i> {{ text_info }}</div>
+    <div class="row">
+      <div class="col-xl-6">
+        <div class="card mb-3">
+          <div class="card-header"><i class="fa-solid fa-pencil"></i> {{ text_edit }}</div>
+          <div class="card-body">
+            <form id="form-module" action="{{ save }}" method="post" data-oc-toggle="ajax">
+              <div class="row mb-3">
+                <label for="input-status" class="col-sm-5 col-form-label">{{ entry_status }}</label>
+                <div class="col-sm-7">
+                  <div class="form-check form-switch form-switch-lg">
+                    <input type="hidden" name="module_loginguard_status" value="0"/>
+                    <input type="checkbox" name="module_loginguard_status" value="1" id="input-status" class="form-check-input"{% if module_loginguard_status %} checked{% endif %}/>
+                  </div>
+                </div>
+              </div>
+              <div class="row mb-3">
+                <label for="input-ip-source" class="col-sm-5 col-form-label">{{ entry_ip_source }}</label>
+                <div class="col-sm-7">
+                  <select name="module_loginguard_ip_source" id="input-ip-source" class="form-select">
+                    {% for source in ['remote', 'cloudflare', 'forwarded'] %}
+                      <option value="{{ source }}"{% if module_loginguard_ip_source == source %} selected{% endif %}>{{ attribute(_context, 'text_ip_' ~ source) }}</option>
+                    {% endfor %}
+                  </select>
+                  <div class="form-text">{{ help_ip_source }}</div>
+                  <div class="form-text">{{ text_your_ip|format(your_ip|e, remote_addr|e) }}</div>
+                </div>
+              </div>
+              <fieldset>
+                <legend>{{ text_admin }}</legend>
+                <div class="row mb-3">
+                  <label for="input-admin-status" class="col-sm-5 col-form-label">{{ entry_admin_status }}</label>
+                  <div class="col-sm-7">
+                    <div class="form-check form-switch form-switch-lg">
+                      <input type="hidden" name="module_loginguard_admin_status" value="0"/>
+                      <input type="checkbox" name="module_loginguard_admin_status" value="1" id="input-admin-status" class="form-check-input"{% if module_loginguard_admin_status %} checked{% endif %}/>
+                    </div>
+                  </div>
+                </div>
+                <div class="row mb-3">
+                  <label for="input-admin-attempts" class="col-sm-5 col-form-label">{{ entry_admin_attempts }}</label>
+                  <div class="col-sm-7">
+                    <input type="number" name="module_loginguard_admin_attempts" value="{{ module_loginguard_admin_attempts }}" min="2" max="100" id="input-admin-attempts" class="form-control" style="max-width: 140px;"/>
+                    <div id="error-admin-attempts" class="invalid-feedback"></div>
+                  </div>
+                </div>
+              </fieldset>
+              <fieldset>
+                <legend>{{ text_customer }}</legend>
+                <div class="row mb-3">
+                  <label for="input-customer-status" class="col-sm-5 col-form-label">{{ entry_customer_status }}</label>
+                  <div class="col-sm-7">
+                    <div class="form-check form-switch form-switch-lg">
+                      <input type="hidden" name="module_loginguard_customer_status" value="0"/>
+                      <input type="checkbox" name="module_loginguard_customer_status" value="1" id="input-customer-status" class="form-check-input"{% if module_loginguard_customer_status %} checked{% endif %}/>
+                    </div>
+                  </div>
+                </div>
+                <div class="row mb-3">
+                  <label for="input-customer-attempts" class="col-sm-5 col-form-label">{{ entry_customer_attempts }}</label>
+                  <div class="col-sm-7">
+                    <input type="number" name="module_loginguard_customer_attempts" value="{{ module_loginguard_customer_attempts }}" min="2" max="100" id="input-customer-attempts" class="form-control" style="max-width: 140px;"/>
+                    <div id="error-customer-attempts" class="invalid-feedback"></div>
+                    <div class="form-text">{{ help_customer }}</div>
+                  </div>
+                </div>
+              </fieldset>
+              <fieldset>
+                <legend>{{ text_rules }}</legend>
+                <div class="row mb-3">
+                  <label for="input-window" class="col-sm-5 col-form-label">{{ entry_window }}</label>
+                  <div class="col-sm-7">
+                    <input type="number" name="module_loginguard_window" value="{{ module_loginguard_window }}" min="1" max="1440" id="input-window" class="form-control" style="max-width: 140px;"/>
+                    <div id="error-window" class="invalid-feedback"></div>
+                  </div>
+                </div>
+                <div class="row mb-3">
+                  <label for="input-lockout" class="col-sm-5 col-form-label">{{ entry_lockout }}</label>
+                  <div class="col-sm-7">
+                    <input type="number" name="module_loginguard_lockout" value="{{ module_loginguard_lockout }}" min="1" max="10080" id="input-lockout" class="form-control" style="max-width: 140px;"/>
+                    <div id="error-lockout" class="invalid-feedback"></div>
+                  </div>
+                </div>
+                <div class="row mb-3">
+                  <label for="input-whitelist" class="col-sm-5 col-form-label">{{ entry_whitelist }}</label>
+                  <div class="col-sm-7">
+                    <textarea name="module_loginguard_whitelist" rows="3" id="input-whitelist" class="form-control">{{ module_loginguard_whitelist|e }}</textarea>
+                    <div id="error-whitelist" class="invalid-feedback"></div>
+                    <div class="form-text">{{ help_whitelist }}</div>
+                  </div>
+                </div>
+                <div class="row mb-3">
+                  <label for="input-alert" class="col-sm-5 col-form-label">{{ entry_alert }}</label>
+                  <div class="col-sm-7">
+                    <div class="form-check form-switch form-switch-lg">
+                      <input type="hidden" name="module_loginguard_alert" value="0"/>
+                      <input type="checkbox" name="module_loginguard_alert" value="1" id="input-alert" class="form-check-input"{% if module_loginguard_alert %} checked{% endif %}/>
+                    </div>
+                  </div>
+                </div>
+                <div class="row mb-3">
+                  <label for="input-alert-email" class="col-sm-5 col-form-label">{{ entry_alert_email }}</label>
+                  <div class="col-sm-7">
+                    <input type="email" name="module_loginguard_alert_email" value="{{ module_loginguard_alert_email|e }}" id="input-alert-email" class="form-control"/>
+                    <div id="error-alert-email" class="invalid-feedback"></div>
+                    <div class="form-text">{{ help_alert_email }}</div>
+                  </div>
+                </div>
+              </fieldset>
+            </form>
+          </div>
+        </div>
+      </div>
+      <div class="col-xl-6">
+        <div class="card mb-3">
+          <div class="card-header"><i class="fa-solid fa-lock"></i> {{ text_locks }}</div>
+          <div class="card-body p-0">
+            <div class="table-responsive">
+              <table id="loginguard-locks" class="table table-sm table-hover mb-0">
+                <thead><tr><th>{{ column_area }}</th><th>{{ column_ip }}</th><th>{{ column_username }}</th><th class="text-end">{{ column_attempts }}</th><th>{{ column_until }}</th><th class="text-end">{{ column_action }}</th></tr></thead>
+                <tbody>
+                  {% for lock in locks %}
+                    <tr>
+                      <td>{{ lock.area }}</td>
+                      <td><code>{{ lock.ip|e }}</code></td>
+                      <td>{{ lock.username|e }}</td>
+                      <td class="text-end">{{ lock.attempts }}</td>
+                      <td>{{ lock.until }}</td>
+                      <td class="text-end">{% if lock.active %}<button type="button" data-lock="{{ lock.lock_id }}" class="btn btn-sm btn-warning loginguard-unlock"><i class="fa-solid fa-unlock"></i> {{ text_unlock }}</button>{% else %}<span class="badge bg-secondary">{{ text_ended }}</span>{% endif %}</td>
+                    </tr>
+                  {% else %}
+                    <tr><td colspan="6" class="text-center text-muted py-3">{{ text_no_locks }}</td></tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div class="card mb-3">
+          <div class="card-header"><i class="fa-solid fa-triangle-exclamation"></i> {{ text_attempts }}</div>
+          <div class="card-body p-0">
+            <div class="table-responsive">
+              <table class="table table-sm table-hover mb-0">
+                <thead><tr><th>{{ column_date }}</th><th>{{ column_area }}</th><th>{{ column_ip }}</th><th>{{ column_username }}</th></tr></thead>
+                <tbody>
+                  {% for attempt in attempts %}
+                    <tr><td>{{ attempt.date }}</td><td>{{ attempt.area }}</td><td><code>{{ attempt.ip|e }}</code></td><td>{{ attempt.username|e }}</td></tr>
+                  {% else %}
+                    <tr><td colspan="4" class="text-center text-muted py-3">{{ text_no_attempts }}</td></tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script type="text/javascript"><!--
+$('#loginguard-locks').on('click', '.loginguard-unlock', function () {
+    var button = $(this);
+
+    $.ajax({
+        url: '{{ unlock }}&lock_id=' + button.attr('data-lock'),
+        dataType: 'json',
+        beforeSend: function () { button.prop('disabled', true); },
+        success: function (json) {
+            $('.alert-dismissible').remove();
+
+            if (json['error']) {
+                $('#alert').prepend('<div class="alert alert-danger alert-dismissible"><i class="fa-solid fa-circle-exclamation"></i> ' + json['error'] + ' <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
+                button.prop('disabled', false);
+            }
+
+            if (json['success']) {
+                $('#alert').prepend('<div class="alert alert-success alert-dismissible"><i class="fa-solid fa-circle-check"></i> ' + json['success'] + ' <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
+                button.replaceWith('<span class="badge bg-secondary">{{ text_ended }}</span>');
+            }
+        }
+    });
+});
+//--></script>
+{{ footer }}
