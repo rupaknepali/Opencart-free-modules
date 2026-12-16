@@ -1,0 +1,118 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="float-end">
+        <button type="submit" form="form-module" data-bs-toggle="tooltip" title="{{ button_save }}" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i></button>
+        <a href="{{ back }}" data-bs-toggle="tooltip" title="{{ button_back }}" class="btn btn-light"><i class="fa-solid fa-reply"></i></a>
+      </div>
+      <h1>{{ heading_title }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    <div class="alert alert-info"><i class="fa-solid fa-circle-info"></i> {{ text_info }}</div>
+    <div class="row">
+      <div class="col-xl-7">
+        <div class="card mb-3">
+          <div class="card-header"><i class="fa-solid fa-pencil"></i> {{ text_edit }}</div>
+          <div class="card-body">
+            <form id="form-module" action="{{ save }}" method="post" data-oc-toggle="ajax">
+              <div class="row mb-3">
+                <label for="input-status" class="col-sm-4 col-form-label">{{ entry_status }}</label>
+                <div class="col-sm-8">
+                  <div class="form-check form-switch form-switch-lg">
+                    <input type="hidden" name="module_autocurrency_status" value="0"/>
+                    <input type="checkbox" name="module_autocurrency_status" value="1" id="input-status" class="form-check-input"{% if module_autocurrency_status %} checked{% endif %}/>
+                  </div>
+                </div>
+              </div>
+              <div class="row mb-3">
+                <label for="input-header" class="col-sm-4 col-form-label">{{ entry_header }}</label>
+                <div class="col-sm-8">
+                  <input type="text" name="module_autocurrency_header" value="{{ module_autocurrency_header|e }}" id="input-header" class="form-control" style="max-width: 280px;"/>
+                  <div class="form-text">{{ help_header }}</div>
+                  <div id="error-header" class="invalid-feedback"></div>
+                </div>
+              </div>
+              <div class="row mb-3">
+                <label for="input-accept-language" class="col-sm-4 col-form-label">{{ entry_accept_language }}</label>
+                <div class="col-sm-8">
+                  <div class="form-check form-switch form-switch-lg">
+                    <input type="hidden" name="module_autocurrency_accept_language" value="0"/>
+                    <input type="checkbox" name="module_autocurrency_accept_language" value="1" id="input-accept-language" class="form-check-input"{% if module_autocurrency_accept_language %} checked{% endif %}/>
+                  </div>
+                  <div class="form-text">{{ help_accept_language }}</div>
+                </div>
+              </div>
+              <div class="row mb-3">
+                <label for="input-skip-bots" class="col-sm-4 col-form-label">{{ entry_skip_bots }}</label>
+                <div class="col-sm-8">
+                  <div class="form-check form-switch form-switch-lg">
+                    <input type="hidden" name="module_autocurrency_skip_bots" value="0"/>
+                    <input type="checkbox" name="module_autocurrency_skip_bots" value="1" id="input-skip-bots" class="form-check-input"{% if module_autocurrency_skip_bots %} checked{% endif %}/>
+                  </div>
+                  <div class="form-text">{{ help_skip_bots }}</div>
+                </div>
+              </div>
+              <div class="row mb-3">
+                <label for="input-fallback" class="col-sm-4 col-form-label">{{ entry_fallback }}</label>
+                <div class="col-sm-8">
+                  <select name="module_autocurrency_fallback" id="input-fallback" class="form-select" style="max-width: 280px;">
+                    <option value="">{{ text_default|format(config_currency) }}</option>
+                    {% for currency in currencies %}
+                      <option value="{{ currency.code }}"{% if module_autocurrency_fallback == currency.code %} selected{% endif %}>{{ currency.title|e }} ({{ currency.code }})</option>
+                    {% endfor %}
+                  </select>
+                  <div class="form-text">{{ help_fallback }}</div>
+                </div>
+              </div>
+              <div class="row mb-3">
+                <label for="input-rules" class="col-sm-4 col-form-label">{{ entry_rules }}</label>
+                <div class="col-sm-8">
+                  <textarea name="module_autocurrency_rules" rows="4" id="input-rules" class="form-control" placeholder="CH=EUR">{{ module_autocurrency_rules|e }}</textarea>
+                  <div class="form-text">{{ help_rules }}</div>
+                  <div id="error-rules" class="invalid-feedback"></div>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+      <div class="col-xl-5">
+        <div class="card mb-3">
+          <div class="card-header"><i class="fa-solid fa-location-dot"></i> {{ text_preview }}</div>
+          <div class="card-body">
+            <table class="table table-sm mb-0">
+              <tr><th style="width: 40%;">{{ text_country }}</th><td>{{ preview_country|e }}</td></tr>
+              <tr><th>{{ text_source }}</th><td>{{ preview_source }}</td></tr>
+              <tr><th>{{ text_currency }}</th><td>{{ preview_currency|e }}</td></tr>
+            </table>
+          </div>
+        </div>
+        <div class="card mb-3">
+          <div class="card-header"><i class="fa-solid fa-earth-europe"></i> {{ text_map }}</div>
+          <div class="card-body p-0">
+            <p class="form-text px-3 pt-2">{{ text_map_help }}</p>
+            <table class="table table-sm mb-0">
+              <thead><tr><th class="ps-3">{{ column_currency }}</th><th>{{ column_countries }}</th></tr></thead>
+              <tbody>
+                {% for row in map %}
+                  <tr{% if not row.enabled %} class="text-muted" style="opacity: .55;"{% endif %}>
+                    <td class="ps-3"><strong>{{ row.code }}</strong></td>
+                    <td class="small">{{ row.countries }}</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{{ footer }}
