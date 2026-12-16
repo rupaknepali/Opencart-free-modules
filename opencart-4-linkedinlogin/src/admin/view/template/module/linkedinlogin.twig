@@ -1,0 +1,195 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="float-end">
+        <button type="submit" form="form-module" data-bs-toggle="tooltip" title="{{ button_save }}" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i></button>
+        <a href="{{ back }}" data-bs-toggle="tooltip" title="{{ button_back }}" class="btn btn-light"><i class="fa-solid fa-reply"></i></a>
+      </div>
+      <h1>{{ heading_title }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    <div class="card mb-3">
+      <div class="card-body py-2">
+        <div class="row align-items-center">
+          <label for="input-store" class="col-sm-2 col-form-label fw-bold">{{ entry_store }}</label>
+          <div class="col-sm-4">
+            <select id="input-store" class="form-select">
+              {% for store in stores %}
+                <option value="{{ store.store_id }}"{% if store.store_id == store_id %} selected{% endif %}>{{ store.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><i class="fa-brands fa-linkedin"></i> {{ text_edit }}</div>
+      <div class="card-body">
+        <form id="form-module" action="{{ save }}" method="post" data-oc-toggle="ajax">
+          <input type="hidden" name="store_id" value="{{ store_id }}"/>
+
+          <div class="row mb-3">
+            <label class="col-sm-2 col-form-label">{{ entry_status }}</label>
+            <div class="col-sm-10">
+              <div class="form-check form-switch form-switch-lg">
+                <input type="hidden" name="module_linkedinlogin_status" value="0"/>
+                <input type="checkbox" name="module_linkedinlogin_status" value="1" class="form-check-input"{% if module_linkedinlogin_status %} checked{% endif %}/>
+              </div>
+            </div>
+          </div>
+
+          <div class="row mb-3">
+            <label class="col-sm-2 col-form-label">{{ entry_callback_url }}</label>
+            <div class="col-sm-10">
+              <input type="text" readonly value="{{ callback_url|e }}" class="form-control bg-light" onclick="this.select();"/>
+              <div class="form-text">{{ help_callback }}</div>
+            </div>
+          </div>
+
+          <div class="row mb-3">
+            <label class="col-sm-2 col-form-label">{{ entry_client_id }}</label>
+            <div class="col-sm-4">
+              <input type="text" name="module_linkedinlogin_client_id" value="{{ module_linkedinlogin_client_id|e }}" class="form-control" placeholder="e.g. 86xxxxxxxxxxxx"/>
+            </div>
+            <label class="col-sm-2 col-form-label">{{ entry_client_secret }}</label>
+            <div class="col-sm-4">
+              <input type="password" name="module_linkedinlogin_client_secret" value="{{ module_linkedinlogin_client_secret|e }}" class="form-control" autocomplete="new-password"/>
+            </div>
+          </div>
+
+          <div class="row mb-3">
+            <label class="col-sm-2 col-form-label">{{ entry_button_design }}</label>
+            <div class="col-sm-4">
+              <select name="module_linkedinlogin_button_design" id="input-ll-design" class="form-select">
+                <option value="standard"{% if module_linkedinlogin_button_design == 'standard' %} selected{% endif %}>{{ text_design_standard }}</option>
+                <option value="metro"{% if module_linkedinlogin_button_design == 'metro' %} selected{% endif %}>{{ text_design_metro }}</option>
+                <option value="rounded"{% if module_linkedinlogin_button_design == 'rounded' %} selected{% endif %}>{{ text_design_rounded }}</option>
+              </select>
+            </div>
+            <label class="col-sm-2 col-form-label">{{ entry_redirect }}</label>
+            <div class="col-sm-4">
+              <select name="module_linkedinlogin_redirect" class="form-select">
+                <option value="account/account"{% if module_linkedinlogin_redirect == 'account/account' %} selected{% endif %}>{{ text_redirect_account }}</option>
+                <option value="checkout/checkout"{% if module_linkedinlogin_redirect == 'checkout/checkout' %} selected{% endif %}>{{ text_redirect_checkout }}</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="row mb-3">
+            <label class="col-sm-2 col-form-label">Live Preview</label>
+            <div class="col-sm-10">
+              <div class="border rounded p-3 bg-light">
+                <span id="ll-preview-btn" style="display:inline-flex;align-items:center;gap:10px;background:#0a66c2;color:#fff;font:600 14px/1 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;padding:11px 18px;border-radius:999px;cursor:default;">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/></svg>
+                  <span id="ll-preview-text">Sign in with LinkedIn</span>
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div class="row mb-3">
+            <label class="col-sm-2 col-form-label">{{ entry_position_selector }}</label>
+            <div class="col-sm-4">
+              <input type="text" name="module_linkedinlogin_position_selector" value="{{ module_linkedinlogin_position_selector|e }}" class="form-control"/>
+              <div class="form-text">{{ help_selector }}</div>
+            </div>
+            <label class="col-sm-2 col-form-label">{{ entry_position_mode }}</label>
+            <div class="col-sm-4">
+              <select name="module_linkedinlogin_position_mode" class="form-select">
+                <option value="after"{% if module_linkedinlogin_position_mode == 'after' %} selected{% endif %}>{{ text_mode_after }}</option>
+                <option value="before"{% if module_linkedinlogin_position_mode == 'before' %} selected{% endif %}>{{ text_mode_before }}</option>
+                <option value="append"{% if module_linkedinlogin_position_mode == 'append' %} selected{% endif %}>{{ text_mode_append }}</option>
+                <option value="prepend"{% if module_linkedinlogin_position_mode == 'prepend' %} selected{% endif %}>{{ text_mode_prepend }}</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="row mb-3">
+            <label class="col-sm-2 col-form-label">{{ entry_pages }}</label>
+            <div class="col-sm-4">
+              <select name="module_linkedinlogin_pages" class="form-select">
+                <option value="login_checkout"{% if module_linkedinlogin_pages == 'login_checkout' %} selected{% endif %}>{{ text_pages_login_checkout }}</option>
+                <option value="all"{% if module_linkedinlogin_pages == 'all' %} selected{% endif %}>{{ text_pages_all }}</option>
+              </select>
+            </div>
+            <label class="col-sm-2 col-form-label">{{ entry_customer_group }}</label>
+            <div class="col-sm-4">
+              <select name="module_linkedinlogin_customer_group_id" class="form-select">
+                {% for cg in customer_groups %}
+                  <option value="{{ cg.customer_group_id }}"{% if cg.customer_group_id == module_linkedinlogin_customer_group_id %} selected{% endif %}>{{ cg.name }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+
+          <div class="row mb-3">
+            <label class="col-sm-2 col-form-label">{{ entry_button_label }}</label>
+            <div class="col-sm-10">
+              {% for language in languages %}
+                {% set t = module_linkedinlogin_text[language.language_id] %}
+                <div class="input-group mb-2">
+                  <span class="input-group-text">{{ language.name }}</span>
+                  <input type="text" name="module_linkedinlogin_text[{{ language.language_id }}][button_label]" value="{{ t.button_label|e }}" class="form-control ll-label-input"/>
+                </div>
+              {% endfor %}
+            </div>
+          </div>
+
+          <div class="row mb-3">
+            <label class="col-sm-2 col-form-label">{{ entry_newsletter }}</label>
+            <div class="col-sm-10">
+              <div class="form-check form-switch form-switch-lg">
+                <input type="hidden" name="module_linkedinlogin_newsletter" value="0"/>
+                <input type="checkbox" name="module_linkedinlogin_newsletter" value="1" class="form-check-input"{% if module_linkedinlogin_newsletter %} checked{% endif %}/>
+              </div>
+            </div>
+          </div>
+
+          <div class="row mb-3">
+            <label class="col-sm-2 col-form-label">{{ entry_custom_css }}</label>
+            <div class="col-sm-10">
+              <textarea rows="4" name="module_linkedinlogin_custom_css" class="form-control font-monospace">{{ module_linkedinlogin_custom_css|e }}</textarea>
+              <div class="form-text">{{ help_custom_css }}</div>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="text/javascript">
+(function() {
+  $('#input-store').on('change', function() {
+    location = '{{ store_switch_url|escape('js') }}&store_id=' + encodeURIComponent(this.value);
+  });
+
+  function updatePreview() {
+    var design = $('#input-ll-design').val();
+    var btn = $('#ll-preview-btn');
+    if (design === 'standard') {
+      btn.css({borderRadius: '4px', width: 'auto', justifyContent: 'flex-start', background: '#0a66c2'});
+    } else if (design === 'metro') {
+      btn.css({borderRadius: '0px', width: '240px', justifyContent: 'center', background: '#004182'});
+    } else {
+      btn.css({borderRadius: '999px', width: 'auto', justifyContent: 'flex-start', background: '#0a66c2'});
+    }
+    var firstLabel = $('.ll-label-input').first().val();
+    if (firstLabel) {
+      $('#ll-preview-text').text(firstLabel);
+    }
+  }
+
+  $('#input-ll-design, .ll-label-input').on('change input', updatePreview);
+  updatePreview();
+})();
+</script>
+{{ footer }}

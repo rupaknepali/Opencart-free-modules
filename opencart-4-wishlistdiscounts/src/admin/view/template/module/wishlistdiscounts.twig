@@ -1,0 +1,349 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="float-end">
+        <button type="button" id="btn-open-mass" class="btn btn-success"><i class="fa-solid fa-paper-plane"></i> Mass Email All Wishlists</button>
+        <button type="submit" form="form-module" data-bs-toggle="tooltip" title="{{ button_save }}" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i></button>
+        <a href="{{ back }}" data-bs-toggle="tooltip" title="{{ button_back }}" class="btn btn-light"><i class="fa-solid fa-reply"></i></a>
+      </div>
+      <h1>{{ heading_title }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    <div id="wd-alert"></div>
+
+    <div class="card mb-3">
+      <div class="card-body py-2">
+        <div class="row align-items-center">
+          <label for="input-store" class="col-sm-2 col-form-label fw-bold">{{ entry_store }}</label>
+          <div class="col-sm-4">
+            <select id="input-store" class="form-select">
+              {% for store in stores %}
+                <option value="{{ store.store_id }}"{% if store.store_id == store_id %} selected{% endif %}>{{ store.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-sm-6 text-end small text-muted">
+            Active wishlist customers: <strong>{{ wishlists|length }}</strong> &middot; Archived customers: <strong>{{ archives|length }}</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><i class="fa-solid fa-heart"></i> {{ text_edit }}</div>
+      <div class="card-body">
+        <form id="form-module" action="{{ save }}" method="post" data-oc-toggle="ajax">
+          <input type="hidden" name="store_id" value="{{ store_id }}"/>
+
+          <ul class="nav nav-tabs mb-3">
+            <li class="nav-item"><a href="#tab-wishlists" data-bs-toggle="tab" class="nav-link active">{{ tab_wishlists }} ({{ wishlists|length }})</a></li>
+            <li class="nav-item"><a href="#tab-archive" data-bs-toggle="tab" class="nav-link">{{ tab_archive }} ({{ archives|length }})</a></li>
+            <li class="nav-item"><a href="#tab-tracker" data-bs-toggle="tab" class="nav-link">{{ tab_tracker }} ({{ summary.sent }})</a></li>
+            <li class="nav-item"><a href="#tab-settings" data-bs-toggle="tab" class="nav-link">{{ tab_settings }}</a></li>
+          </ul>
+
+          <div class="tab-content">
+            <div id="tab-wishlists" class="tab-pane active">
+              <table class="table table-bordered table-hover">
+                <thead>
+                  <tr>
+                    <th>Customer</th>
+                    <th>Email</th>
+                    <th>Added Date</th>
+                    <th>Wishlist Products</th>
+                    <th class="text-end" style="width:200px;">Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% if wishlists %}
+                    {% for w in wishlists %}
+                      <tr>
+                        <td><a href="{{ w.customer_href }}">{{ w.customer_name|e }}</a></td>
+                        <td>{{ w.email|e }}</td>
+                        <td>{{ w.latest_date|e }}</td>
+                        <td>
+                          {% for item in w.items %}
+                            <div class="small mb-1"><strong>{{ item.name|e }}</strong>{% if item.price %} ({{ item.price|e }}){% endif %} <span class="text-muted">&middot; {{ item.date_added|e }}</span></div>
+                          {% endfor %}
+                        </td>
+                        <td class="text-end">
+                          <button type="button" class="btn btn-sm btn-primary btn-send-single" data-customer-id="{{ w.customer_id }}" data-name="{{ w.customer_name|e }}" data-email="{{ w.email|e }}">
+                            <i class="fa-solid fa-envelope"></i> Send Discount
+                          </button>
+                        </td>
+                      </tr>
+                    {% endfor %}
+                  {% else %}
+                    <tr><td colspan="5" class="text-center text-muted py-4">No active customer wishlist items found for this store yet.</td></tr>
+                  {% endif %}
+                </tbody>
+              </table>
+            </div>
+
+            <div id="tab-archive" class="tab-pane">
+              <table class="table table-bordered table-hover">
+                <thead>
+                  <tr>
+                    <th>Customer</th>
+                    <th>Email</th>
+                    <th>Archived Products</th>
+                    <th class="text-end" style="width:200px;">Win-Back</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% if archives %}
+                    {% for a in archives %}
+                      <tr>
+                        <td><a href="{{ a.customer_href }}">{{ a.customer_name|e }}</a></td>
+                        <td>{{ a.email|e }}</td>
+                        <td>
+                          {% for item in a.items %}
+                            <div class="small mb-1"><strong>{{ item.name|e }}</strong> <span class="text-muted">(added {{ item.date_added|e }}, archived {{ item.archived_at|e }})</span></div>
+                          {% endfor %}
+                        </td>
+                        <td class="text-end">
+                          <button type="button" class="btn btn-sm btn-outline-primary btn-send-single" data-customer-id="{{ a.customer_id }}" data-name="{{ a.customer_name|e }}" data-email="{{ a.email|e }}">
+                            <i class="fa-solid fa-tag"></i> Send Win-Back
+                          </button>
+                        </td>
+                      </tr>
+                    {% endfor %}
+                  {% else %}
+                    <tr><td colspan="4" class="text-center text-muted py-4">No archived wishlist items yet.</td></tr>
+                  {% endif %}
+                </tbody>
+              </table>
+            </div>
+
+            <div id="tab-tracker" class="tab-pane">
+              <div class="row g-3 mb-3">
+                <div class="col-sm-4"><div class="border rounded p-3 text-center"><div class="text-muted small">Discounts Sent</div><div class="fs-4 fw-bold">{{ summary.sent }}</div></div></div>
+                <div class="col-sm-4"><div class="border rounded p-3 text-center"><div class="text-muted small">Discounts Used</div><div class="fs-4 fw-bold text-success">{{ summary.used }}</div></div></div>
+                <div class="col-sm-4"><div class="border rounded p-3 text-center"><div class="text-muted small">Redemption Rate</div><div class="fs-4 fw-bold text-primary">{{ summary.rate }}%</div></div></div>
+              </div>
+
+              <table class="table table-bordered table-hover">
+                <thead>
+                  <tr>
+                    <th>Customer</th>
+                    <th>Wishlist Items</th>
+                    <th>Coupon Code</th>
+                    <th>Discount</th>
+                    <th>Status</th>
+                    <th>Sent</th>
+                    <th>Expires</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% if logs %}
+                    {% for log in logs %}
+                      <tr>
+                        <td><a href="{{ log.customer_href }}">{{ log.customer_name|e }}</a><div class="small text-muted">{{ log.email|e }}</div></td>
+                        <td class="small">{{ log.items_summary|e }}</td>
+                        <td><code>{{ log.code|e }}</code></td>
+                        <td>{{ log.discount_text|e }}</td>
+                        <td>
+                          {% if log.used_count > 0 %}
+                            <span class="badge bg-success">Used ({{ log.used_count }})</span>
+                            {% if log.used_orders %}<div class="small text-muted">Order #{{ log.used_orders|e }}</div>{% endif %}
+                          {% else %}
+                            <span class="badge bg-secondary">Unused</span>
+                          {% endif %}
+                        </td>
+                        <td>{{ log.date_added|e }}</td>
+                        <td>{{ log.date_end|e }}</td>
+                      </tr>
+                    {% endfor %}
+                  {% else %}
+                    <tr><td colspan="7" class="text-center text-muted py-4">No wishlist discounts sent yet.</td></tr>
+                  {% endif %}
+                </tbody>
+              </table>
+            </div>
+
+            <div id="tab-settings" class="tab-pane">
+              <div class="row mb-3">
+                <label class="col-sm-2 col-form-label">{{ entry_status }}</label>
+                <div class="col-sm-10">
+                  <div class="form-check form-switch form-switch-lg">
+                    <input type="hidden" name="module_wishlistdiscounts_status" value="0"/>
+                    <input type="checkbox" name="module_wishlistdiscounts_status" value="1" class="form-check-input"{% if module_wishlistdiscounts_status %} checked{% endif %}/>
+                  </div>
+                </div>
+              </div>
+
+              <div class="row mb-3">
+                <label class="col-sm-2 col-form-label">{{ entry_discount_type }}</label>
+                <div class="col-sm-4">
+                  <select name="module_wishlistdiscounts_discount_type" class="form-select">
+                    <option value="P"{% if module_wishlistdiscounts_discount_type == 'P' %} selected{% endif %}>{{ text_percent }}</option>
+                    <option value="F"{% if module_wishlistdiscounts_discount_type == 'F' %} selected{% endif %}>{{ text_fixed }} ({{ currency }})</option>
+                  </select>
+                </div>
+                <label class="col-sm-2 col-form-label">{{ entry_discount }}</label>
+                <div class="col-sm-4">
+                  <input type="number" step="0.01" min="0.01" name="module_wishlistdiscounts_discount" value="{{ module_wishlistdiscounts_discount }}" class="form-control"/>
+                </div>
+              </div>
+
+              <div class="row mb-3">
+                <label class="col-sm-2 col-form-label">{{ entry_min_total }}</label>
+                <div class="col-sm-4">
+                  <input type="number" step="0.01" min="0" name="module_wishlistdiscounts_min_total" value="{{ module_wishlistdiscounts_min_total }}" class="form-control"/>
+                </div>
+                <label class="col-sm-2 col-form-label">{{ entry_valid_days }}</label>
+                <div class="col-sm-4">
+                  <input type="number" min="1" max="365" name="module_wishlistdiscounts_valid_days" value="{{ module_wishlistdiscounts_valid_days }}" class="form-control"/>
+                </div>
+              </div>
+
+              <div class="row mb-3">
+                <label class="col-sm-2 col-form-label">{{ entry_logged_only }}</label>
+                <div class="col-sm-4">
+                  <div class="form-check form-switch form-switch-lg">
+                    <input type="hidden" name="module_wishlistdiscounts_logged_only" value="0"/>
+                    <input type="checkbox" name="module_wishlistdiscounts_logged_only" value="1" class="form-check-input"{% if module_wishlistdiscounts_logged_only %} checked{% endif %}/>
+                  </div>
+                </div>
+                <label class="col-sm-2 col-form-label">{{ entry_prefix }}</label>
+                <div class="col-sm-4">
+                  <input type="text" maxlength="10" name="module_wishlistdiscounts_prefix" value="{{ module_wishlistdiscounts_prefix|e }}" class="form-control"/>
+                </div>
+              </div>
+
+              <div class="alert alert-info py-2 small">{{ help_placeholders }}</div>
+              <ul class="nav nav-tabs mb-3">
+                {% for language in languages %}
+                  <li class="nav-item"><a href="#wd-lang-{{ language.language_id }}" data-bs-toggle="tab" class="nav-link{% if loop.first %} active{% endif %}">{{ language.name }}</a></li>
+                {% endfor %}
+              </ul>
+              <div class="tab-content">
+                {% for language in languages %}
+                  {% set t = module_wishlistdiscounts_text[language.language_id] %}
+                  <div id="wd-lang-{{ language.language_id }}" class="tab-pane{% if loop.first %} active{% endif %}">
+                    <div class="row mb-2">
+                      <label class="col-sm-2 col-form-label">{{ entry_email_subject }}</label>
+                      <div class="col-sm-10"><input type="text" name="module_wishlistdiscounts_text[{{ language.language_id }}][email_subject]" value="{{ t.email_subject|e }}" class="form-control"/></div>
+                    </div>
+                    <div class="row mb-2">
+                      <label class="col-sm-2 col-form-label">{{ entry_email_body }}</label>
+                      <div class="col-sm-10"><textarea rows="7" name="module_wishlistdiscounts_text[{{ language.language_id }}][email_body]" class="form-control">{{ t.email_body|e }}</textarea></div>
+                    </div>
+                  </div>
+                {% endfor %}
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="modal-wd-send" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="wd-modal-title">Send Wishlist Discount</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="wd-mode" value="single"/>
+        <input type="hidden" id="wd-customer-id" value="0"/>
+        <div class="mb-2 small text-muted" id="wd-recipient-label"></div>
+        <div class="row g-2 mb-3">
+          <div class="col-sm-3">
+            <label class="form-label">Discount Type</label>
+            <select id="wd-discount-type" class="form-select">
+              <option value="P"{% if module_wishlistdiscounts_discount_type == 'P' %} selected{% endif %}>{{ text_percent }}</option>
+              <option value="F"{% if module_wishlistdiscounts_discount_type == 'F' %} selected{% endif %}>{{ text_fixed }}</option>
+            </select>
+          </div>
+          <div class="col-sm-3">
+            <label class="form-label">Value</label>
+            <input type="number" step="0.01" min="0.01" id="wd-discount" value="{{ module_wishlistdiscounts_discount }}" class="form-control"/>
+          </div>
+          <div class="col-sm-3">
+            <label class="form-label">Min Cart Total</label>
+            <input type="number" step="0.01" min="0" id="wd-min-total" value="{{ module_wishlistdiscounts_min_total }}" class="form-control"/>
+          </div>
+          <div class="col-sm-3">
+            <label class="form-label">Valid Days</label>
+            <input type="number" min="1" max="365" id="wd-valid-days" value="{{ module_wishlistdiscounts_valid_days }}" class="form-control"/>
+          </div>
+        </div>
+        <div class="mb-2">
+          <label class="form-label">Subject Override (optional)</label>
+          <input type="text" id="wd-subject" class="form-control" placeholder="Leave blank to use default multilingual template subject"/>
+        </div>
+        <div class="mb-2">
+          <label class="form-label">Message Override (optional)</label>
+          <textarea id="wd-body" rows="5" class="form-control" placeholder="Leave blank to use default multilingual template body"></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" id="wd-confirm-send" class="btn btn-primary"><i class="fa-solid fa-paper-plane"></i> Generate Coupon &amp; Send</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="text/javascript">
+$(function() {
+  function getSendModal() {
+    return bootstrap.Modal.getOrCreateInstance(document.getElementById('modal-wd-send'));
+  }
+
+  $('#input-store').on('change', function() {
+    location = '{{ store_switch_url|escape('js') }}&store_id=' + encodeURIComponent(this.value);
+  });
+
+  $(document).on('click', '.btn-send-single', function() {
+    $('#wd-mode').val('single');
+    $('#wd-customer-id').val($(this).data('customer-id'));
+    $('#wd-modal-title').text('Send Personalized Wishlist Discount');
+    $('#wd-recipient-label').text('Recipient: ' + $(this).data('name') + ' <' + $(this).data('email') + '>');
+    getSendModal().show();
+  });
+
+  $('#btn-open-mass').on('click', function() {
+    $('#wd-mode').val('mass');
+    $('#wd-customer-id').val('0');
+    $('#wd-modal-title').text('Mass Email All Active Wishlist Customers');
+    $('#wd-recipient-label').text('Generates a unique single-use coupon code for each customer in Customer Wishlists.');
+    getSendModal().show();
+  });
+
+  $('#wd-confirm-send').on('click', function() {
+    var mode = $('#wd-mode').val();
+    var url = mode === 'mass' ? '{{ mass_send_url|escape('js') }}' : '{{ send_single_url|escape('js') }}';
+    $.post(url, {
+      store_id: '{{ store_id }}',
+      customer_id: $('#wd-customer-id').val(),
+      discount_type: $('#wd-discount-type').val(),
+      discount: $('#wd-discount').val(),
+      min_total: $('#wd-min-total').val(),
+      valid_days: $('#wd-valid-days').val(),
+      subject: $('#wd-subject').val(),
+      body: $('#wd-body').val()
+    }, function(json) {
+      getSendModal().hide();
+      if (json.error) {
+        $('#wd-alert').html('<div class="alert alert-danger alert-dismissible">' + json.error + '<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
+      } else if (json.success) {
+        $('#wd-alert').html('<div class="alert alert-success alert-dismissible">' + json.success + '<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
+        setTimeout(function() { location.reload(); }, 900);
+      }
+    }, 'json');
+  });
+});
+</script>
+{{ footer }}
