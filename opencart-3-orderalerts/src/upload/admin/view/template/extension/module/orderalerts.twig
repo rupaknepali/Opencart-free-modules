@@ -1,0 +1,237 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="pull-right">
+        <button type="button" id="button-test" class="btn btn-info"><i class="fa fa-paper-plane"></i> {{ button_test }}</button>
+        <button type="submit" form="form-module" data-toggle="tooltip" title="{{ button_save }}" class="btn btn-primary"><i class="fa fa-save"></i></button>
+        <a href="{{ cancel }}" data-toggle="tooltip" title="{{ button_cancel }}" class="btn btn-default"><i class="fa fa-reply"></i></a>
+      </div>
+      <h1>{{ heading_title }}</h1>
+      <ul class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+  <div class="container-fluid">
+    {% if error_warning %}
+      <div class="alert alert-danger alert-dismissible"><i class="fa fa-exclamation-circle"></i> {{ error_warning }}
+        <button type="button" class="close" data-dismiss="alert">&times;</button>
+      </div>
+    {% endif %}
+    {% if success %}
+      <div class="alert alert-success alert-dismissible"><i class="fa fa-check-circle"></i> {{ success }}
+        <button type="button" class="close" data-dismiss="alert">&times;</button>
+      </div>
+    {% endif %}
+    <div class="alert alert-info"><i class="fa fa-info-circle"></i> {{ text_info }}</div>
+    <div id="test-result"></div>
+    <div class="row">
+      <div class="col-lg-6">
+        <div class="panel panel-default">
+          <div class="panel-heading"><h3 class="panel-title"><i class="fa fa-pencil"></i> {{ text_edit }}</h3></div>
+          <div class="panel-body">
+            <form action="{{ action }}" method="post" enctype="multipart/form-data" id="form-module" class="form-horizontal">
+              <div class="form-group">
+                <label class="col-sm-4 control-label" for="input-status">{{ entry_status }}</label>
+                <div class="col-sm-8">
+                  <select name="module_orderalerts_status" id="input-status" class="form-control">
+                    <option value="1"{% if module_orderalerts_status %} selected="selected"{% endif %}>{{ text_enabled }}</option>
+                    <option value="0"{% if not module_orderalerts_status %} selected="selected"{% endif %}>{{ text_disabled }}</option>
+                  </select>
+                </div>
+              </div>
+              <fieldset>
+                <legend>{{ text_telegram }}</legend>
+                <p class="help-block">{{ text_telegram_help }}</p>
+              <div class="form-group">
+                <label class="col-sm-4 control-label" for="input-telegram-status">{{ entry_telegram_status }}</label>
+                <div class="col-sm-8">
+                  <select name="module_orderalerts_telegram_status" id="input-telegram-status" class="form-control">
+                    <option value="1"{% if module_orderalerts_telegram_status %} selected="selected"{% endif %}>{{ text_enabled }}</option>
+                    <option value="0"{% if not module_orderalerts_telegram_status %} selected="selected"{% endif %}>{{ text_disabled }}</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="col-sm-4 control-label" for="input-telegram-token">{{ entry_telegram_token }}</label>
+                <div class="col-sm-8">
+                  <input type="text" name="module_orderalerts_telegram_token" value="{{ module_orderalerts_telegram_token|e }}" id="input-telegram-token" class="form-control" autocomplete="off" spellcheck="false"/>
+                  {% if error_telegram_token %}<div class="text-danger">{{ error_telegram_token }}</div>{% endif %}
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="col-sm-4 control-label" for="input-telegram-chat-id">{{ entry_telegram_chat_id }}</label>
+                <div class="col-sm-8">
+                  <input type="text" name="module_orderalerts_telegram_chat_id" value="{{ module_orderalerts_telegram_chat_id|e }}" id="input-telegram-chat-id" class="form-control"/>
+                  {% if error_telegram_chat_id %}<div class="text-danger">{{ error_telegram_chat_id }}</div>{% endif %}
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="col-sm-4 control-label" for="input-telegram-api">{{ entry_telegram_api }}</label>
+                <div class="col-sm-8">
+                  <input type="text" name="module_orderalerts_telegram_api" value="{{ module_orderalerts_telegram_api|e }}" id="input-telegram-api" class="form-control"/>
+                  <p class="help-block">{{ help_telegram_api }}</p>
+                  {% if error_telegram_api %}<div class="text-danger">{{ error_telegram_api }}</div>{% endif %}
+                </div>
+              </div>
+              </fieldset>
+              <fieldset>
+                <legend>{{ text_slack }}</legend>
+                <p class="help-block">{{ text_slack_help }}</p>
+              <div class="form-group">
+                <label class="col-sm-4 control-label" for="input-slack-status">{{ entry_slack_status }}</label>
+                <div class="col-sm-8">
+                  <select name="module_orderalerts_slack_status" id="input-slack-status" class="form-control">
+                    <option value="1"{% if module_orderalerts_slack_status %} selected="selected"{% endif %}>{{ text_enabled }}</option>
+                    <option value="0"{% if not module_orderalerts_slack_status %} selected="selected"{% endif %}>{{ text_disabled }}</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="col-sm-4 control-label" for="input-slack-webhook">{{ entry_slack_webhook }}</label>
+                <div class="col-sm-8">
+                  <input type="text" name="module_orderalerts_slack_webhook" value="{{ module_orderalerts_slack_webhook|e }}" id="input-slack-webhook" class="form-control" autocomplete="off" spellcheck="false"/>
+                  {% if error_slack_webhook %}<div class="text-danger">{{ error_slack_webhook }}</div>{% endif %}
+                </div>
+              </div>
+              </fieldset>
+              <fieldset>
+                <legend>{{ text_messages }}</legend>
+              <div class="form-group">
+                <label class="col-sm-4 control-label" for="input-notify-new">{{ entry_notify_new }}</label>
+                <div class="col-sm-8">
+                  <select name="module_orderalerts_notify_new" id="input-notify-new" class="form-control">
+                    <option value="1"{% if module_orderalerts_notify_new %} selected="selected"{% endif %}>{{ text_enabled }}</option>
+                    <option value="0"{% if not module_orderalerts_notify_new %} selected="selected"{% endif %}>{{ text_disabled }}</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="col-sm-4 control-label">{{ entry_notify_status }}</label>
+                <div class="col-sm-8">
+                  <div class="well well-sm" style="height: 150px; overflow: auto;">
+                    <input type="hidden" name="module_orderalerts_notify_status[]" value="0"/>
+                    {% for order_status in order_statuses %}
+                      <div class="checkbox">
+                        <label><input type="checkbox" name="module_orderalerts_notify_status[]" value="{{ order_status.order_status_id }}"{% if order_status.order_status_id in module_orderalerts_notify_status %} checked="checked"{% endif %}/> {{ order_status.name|e }}</label>
+                      </div>
+                    {% endfor %}
+                  </div>
+                  <p class="help-block">{{ help_notify_status }}</p>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="col-sm-4 control-label" for="input-products">{{ entry_products }}</label>
+                <div class="col-sm-8">
+                  <select name="module_orderalerts_products" id="input-products" class="form-control">
+                    <option value="1"{% if module_orderalerts_products %} selected="selected"{% endif %}>{{ text_enabled }}</option>
+                    <option value="0"{% if not module_orderalerts_products %} selected="selected"{% endif %}>{{ text_disabled }}</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="col-sm-4 control-label" for="input-contact">{{ entry_contact }}</label>
+                <div class="col-sm-8">
+                  <select name="module_orderalerts_contact" id="input-contact" class="form-control">
+                    <option value="1"{% if module_orderalerts_contact %} selected="selected"{% endif %}>{{ text_enabled }}</option>
+                    <option value="0"{% if not module_orderalerts_contact %} selected="selected"{% endif %}>{{ text_disabled }}</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="col-sm-4 control-label" for="input-low-stock">{{ entry_low_stock }}</label>
+                <div class="col-sm-8">
+                  <input type="number" name="module_orderalerts_low_stock" value="{{ module_orderalerts_low_stock|e }}" id="input-low-stock" class="form-control" min="0" max="100000"/>
+                  <p class="help-block">{{ help_low_stock }}</p>
+                  {% if error_low_stock %}<div class="text-danger">{{ error_low_stock }}</div>{% endif %}
+                </div>
+              </div>
+              </fieldset>
+            </form>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="panel panel-default">
+          <div class="panel-heading"><h3 class="panel-title"><i class="fa fa-list"></i> {{ text_log }}</h3></div>
+          <div class="table-responsive">
+            <table class="table table-condensed table-hover">
+              <thead>
+                <tr>
+                  <th>{{ column_date }}</th>
+                  <th>{{ column_order }}</th>
+                  <th>{{ column_channel }}</th>
+                  <th>{{ column_event }}</th>
+                  <th>{{ column_result }}</th>
+                  <th>{{ column_response }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for log in logs %}
+                  <tr>
+                    <td>{{ log.date }}</td>
+                    <td>{% if log.order %}<a href="{{ log.order }}">#{{ log.order_id }}</a>{% else %}-{% endif %}</td>
+                    <td>{{ log.channel }}</td>
+                    <td>{{ log.event }}</td>
+                    <td>{% if log.success %}<span class="label label-success">{{ text_sent }}</span>{% else %}<span class="label label-danger">{{ text_failed }}</span>{% endif %}</td>
+                    <td><small>{{ log.response|e }}</small></td>
+                  </tr>
+                {% else %}
+                  <tr><td colspan="6" class="text-center text-muted">{{ text_no_log }}</td></tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script type="text/javascript"><!--
+$('#button-test').on('click', function() {
+	var button = $(this);
+
+	$.ajax({
+		url: '{{ test }}',
+		type: 'post',
+		data: $('#form-module').serialize(),
+		dataType: 'json',
+		beforeSend: function() {
+			button.prop('disabled', true);
+			$('#test-result').html('');
+			$('#form-module .text-danger').remove();
+			$('#form-module .has-error').removeClass('has-error');
+		},
+		complete: function() {
+			button.prop('disabled', false);
+		},
+		success: function(json) {
+			if (json['error']) {
+				if (json['error']['warning']) {
+					$('#test-result').html('<div class="alert alert-danger"><i class="fa fa-exclamation-circle"></i> ' + json['error']['warning'] + '</div>');
+				}
+
+				for (var key in json['error']) {
+					var input = $('#input-' + key.replace(/_/g, '-'));
+
+					if (input.length) {
+						input.after('<div class="text-danger">' + json['error'][key] + '</div>');
+						input.closest('.form-group').addClass('has-error');
+					}
+				}
+			}
+
+			if (json['result']) {
+				$('#test-result').html('<div class="alert alert-info"><i class="fa fa-paper-plane"></i> ' + json['result'] + '</div>');
+			}
+		},
+		error: function(xhr, ajaxOptions, thrownError) {
+			alert(thrownError + "\r\n" + xhr.statusText + "\r\n" + xhr.responseText);
+		}
+	});
+});
+//--></script>
+{{ footer }}
