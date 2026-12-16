@@ -1,0 +1,325 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="float-end">
+        <button type="button" id="btn-amz-sync" class="btn btn-success"><i class="fa-solid fa-rotate"></i> Sync All Prices</button>
+        <button type="submit" form="form-module" data-bs-toggle="tooltip" title="{{ button_save }}" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i></button>
+        <a href="{{ back }}" data-bs-toggle="tooltip" title="{{ button_back }}" class="btn btn-light"><i class="fa-solid fa-reply"></i></a>
+      </div>
+      <h1>{{ heading_title }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    <div id="amz-alert"></div>
+
+    <div class="card mb-3">
+      <div class="card-body py-2">
+        <div class="row align-items-center">
+          <label for="input-store" class="col-sm-2 col-form-label fw-bold">{{ entry_store }}</label>
+          <div class="col-sm-4">
+            <select id="input-store" class="form-select">
+              {% for store in stores %}
+                <option value="{{ store.store_id }}"{% if store.store_id == store_id %} selected{% endif %}>{{ store.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-sm-6 text-end small text-muted">
+            Imported products: <strong>{{ summary.products }}</strong> &middot; Tracked clicks: <strong>{{ summary.clicks }}</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><i class="fa-brands fa-amazon"></i> {{ text_edit }}</div>
+      <div class="card-body">
+        <form id="form-module" action="{{ save }}" method="post" data-oc-toggle="ajax">
+          <input type="hidden" name="store_id" value="{{ store_id }}"/>
+
+          <ul class="nav nav-tabs mb-3">
+            <li class="nav-item"><a href="#tab-search" data-bs-toggle="tab" class="nav-link active">{{ tab_search }}</a></li>
+            <li class="nav-item"><a href="#tab-products" data-bs-toggle="tab" class="nav-link">{{ tab_products }} ({{ summary.products }})</a></li>
+            <li class="nav-item"><a href="#tab-settings" data-bs-toggle="tab" class="nav-link">{{ tab_settings }}</a></li>
+          </ul>
+
+          <div class="tab-content">
+            <div id="tab-search" class="tab-pane active">
+              <div class="row g-2 align-items-end mb-3">
+                <div class="col-sm-2">
+                  <label class="form-label">Lookup Mode</label>
+                  <select id="amz-search-type" class="form-select">
+                    <option value="keywords">Keywords (searchItems)</option>
+                    <option value="asin">ASIN List (getItems)</option>
+                  </select>
+                </div>
+                <div class="col-sm-4">
+                  <label class="form-label">Keywords or Comma-Separated ASINs</label>
+                  <input type="text" id="amz-query" class="form-control" placeholder="e.g. wireless headphones or B0CHWRXH8B"/>
+                </div>
+                <div class="col-sm-3">
+                  <label class="form-label">Target OpenCart Category</label>
+                  <select id="amz-import-category" class="form-select">
+                    <option value="0">-- None --</option>
+                    {% for cat in categories %}
+                      <option value="{{ cat.category_id }}"{% if cat.category_id == module_amazonaffiliate_category_id %} selected{% endif %}>{{ cat.name|e }}</option>
+                    {% endfor %}
+                  </select>
+                </div>
+                <div class="col-sm-3 d-flex gap-2">
+                  <button type="button" id="btn-amz-search" class="btn btn-primary flex-fill"><i class="fa-solid fa-magnifying-glass"></i> Search API</button>
+                  <button type="button" id="btn-amz-demo" class="btn btn-outline-secondary">Load Demo Sample</button>
+                </div>
+              </div>
+
+              <div id="amz-search-notice"></div>
+
+              <table class="table table-bordered table-hover">
+                <thead>
+                  <tr>
+                    <th>ASIN</th>
+                    <th>Amazon Product Title</th>
+                    <th>Price</th>
+                    <th>Affiliate URL Preview</th>
+                    <th class="text-end" style="width:170px;">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="amz-results-body">
+                  <tr><td colspan="5" class="text-center text-muted py-4">Query the Amazon Creators API above or click <strong>Load Demo Sample</strong> to preview products for import.</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div id="tab-products" class="tab-pane">
+              <div class="row g-3 mb-3">
+                <div class="col-sm-6"><div class="border rounded p-3 text-center"><div class="text-muted small">Imported Amazon Products</div><div class="fs-4 fw-bold">{{ summary.products }}</div></div></div>
+                <div class="col-sm-6"><div class="border rounded p-3 text-center"><div class="text-muted small">Total Affiliate Outbound Clicks</div><div class="fs-4 fw-bold text-primary">{{ summary.clicks }}</div></div></div>
+              </div>
+
+              <table class="table table-bordered table-hover">
+                <thead>
+                  <tr>
+                    <th>OpenCart Product</th>
+                    <th>ASIN</th>
+                    <th>Synced Price</th>
+                    <th>Clicks</th>
+                    <th>Last Synced</th>
+                    <th>Tagged Destination</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% if imported %}
+                    {% for row in imported %}
+                      <tr>
+                        <td><a href="{{ row.edit_href }}">#{{ row.product_id }} &mdash; {{ row.name|e }}</a></td>
+                        <td><code>{{ row.asin|e }}</code></td>
+                        <td>{{ row.price_formatted|e }}</td>
+                        <td><span class="badge bg-primary">{{ row.clicks }}</span></td>
+                        <td>{{ row.last_synced|e }}</td>
+                        <td class="small text-break">{{ row.associate_url|e }}</td>
+                      </tr>
+                    {% endfor %}
+                  {% else %}
+                    <tr><td colspan="6" class="text-center text-muted py-4">No Amazon affiliate products imported yet for this store.</td></tr>
+                  {% endif %}
+                </tbody>
+              </table>
+            </div>
+
+            <div id="tab-settings" class="tab-pane">
+              <div class="row mb-3">
+                <label class="col-sm-2 col-form-label">{{ entry_status }}</label>
+                <div class="col-sm-10">
+                  <div class="form-check form-switch form-switch-lg">
+                    <input type="hidden" name="module_amazonaffiliate_status" value="0"/>
+                    <input type="checkbox" name="module_amazonaffiliate_status" value="1" class="form-check-input"{% if module_amazonaffiliate_status %} checked{% endif %}/>
+                  </div>
+                </div>
+              </div>
+
+              <div class="row mb-3">
+                <label class="col-sm-2 col-form-label">{{ entry_region }}</label>
+                <div class="col-sm-4">
+                  <select name="module_amazonaffiliate_region" class="form-select">
+                    <option value="na"{% if module_amazonaffiliate_region == 'na' %} selected{% endif %}>{{ text_region_na }}</option>
+                    <option value="eu"{% if module_amazonaffiliate_region == 'eu' %} selected{% endif %}>{{ text_region_eu }}</option>
+                    <option value="fe"{% if module_amazonaffiliate_region == 'fe' %} selected{% endif %}>{{ text_region_fe }}</option>
+                  </select>
+                </div>
+                <label class="col-sm-2 col-form-label">{{ entry_marketplace }}</label>
+                <div class="col-sm-4">
+                  <select name="module_amazonaffiliate_marketplace" class="form-select">
+                    {% for mp in marketplaces %}
+                      <option value="{{ mp }}"{% if mp == module_amazonaffiliate_marketplace %} selected{% endif %}>{{ mp }}</option>
+                    {% endfor %}
+                  </select>
+                </div>
+              </div>
+
+              <div class="row mb-3">
+                <label class="col-sm-2 col-form-label">{{ entry_client_id }}</label>
+                <div class="col-sm-4">
+                  <input type="text" name="module_amazonaffiliate_client_id" value="{{ module_amazonaffiliate_client_id|e }}" class="form-control" placeholder="Associates Central -> Tools -> Creators API"/>
+                </div>
+                <label class="col-sm-2 col-form-label">{{ entry_client_secret }}</label>
+                <div class="col-sm-4">
+                  <input type="password" name="module_amazonaffiliate_client_secret" value="{{ module_amazonaffiliate_client_secret|e }}" class="form-control" autocomplete="new-password"/>
+                </div>
+              </div>
+
+              <div class="row mb-3">
+                <label class="col-sm-2 col-form-label">{{ entry_partner_tag }}</label>
+                <div class="col-sm-4">
+                  <input type="text" name="module_amazonaffiliate_partner_tag" value="{{ module_amazonaffiliate_partner_tag|e }}" class="form-control" placeholder="yourtag-20"/>
+                </div>
+                <label class="col-sm-2 col-form-label">{{ entry_markup }}</label>
+                <div class="col-sm-4">
+                  <input type="number" step="0.1" name="module_amazonaffiliate_markup" value="{{ module_amazonaffiliate_markup }}" class="form-control"/>
+                </div>
+              </div>
+
+              <div class="row mb-3">
+                <label class="col-sm-2 col-form-label">{{ entry_replace_cart }}</label>
+                <div class="col-sm-4">
+                  <select name="module_amazonaffiliate_replace_cart" class="form-select">
+                    <option value="1"{% if module_amazonaffiliate_replace_cart %} selected{% endif %}>{{ text_replace_yes }}</option>
+                    <option value="0"{% if not module_amazonaffiliate_replace_cart %} selected{% endif %}>{{ text_replace_no }}</option>
+                  </select>
+                </div>
+                <label class="col-sm-2 col-form-label">{{ entry_category }}</label>
+                <div class="col-sm-4">
+                  <select name="module_amazonaffiliate_category_id" class="form-select">
+                    <option value="0">-- None --</option>
+                    {% for cat in categories %}
+                      <option value="{{ cat.category_id }}"{% if cat.category_id == module_amazonaffiliate_category_id %} selected{% endif %}>{{ cat.name|e }}</option>
+                    {% endfor %}
+                  </select>
+                </div>
+              </div>
+
+              <div class="row mb-3">
+                <label class="col-sm-2 col-form-label">{{ entry_cron_key }}</label>
+                <div class="col-sm-4">
+                  <input type="text" name="module_amazonaffiliate_cron_key" value="{{ module_amazonaffiliate_cron_key|e }}" class="form-control font-monospace"/>
+                </div>
+                <label class="col-sm-2 col-form-label">{{ entry_cron_url }}</label>
+                <div class="col-sm-4">
+                  <input type="text" readonly value="{{ cron_url|e }}" class="form-control bg-light font-monospace" onclick="this.select();"/>
+                </div>
+              </div>
+
+              <ul class="nav nav-tabs mb-3">
+                {% for language in languages %}
+                  <li class="nav-item"><a href="#amz-lang-{{ language.language_id }}" data-bs-toggle="tab" class="nav-link{% if loop.first %} active{% endif %}">{{ language.name }}</a></li>
+                {% endfor %}
+              </ul>
+              <div class="tab-content">
+                {% for language in languages %}
+                  {% set t = module_amazonaffiliate_text[language.language_id] %}
+                  <div id="amz-lang-{{ language.language_id }}" class="tab-pane{% if loop.first %} active{% endif %}">
+                    <div class="row mb-2">
+                      <label class="col-sm-2 col-form-label">{{ entry_button_label }}</label>
+                      <div class="col-sm-10"><input type="text" name="module_amazonaffiliate_text[{{ language.language_id }}][button_label]" value="{{ t.button_label|e }}" class="form-control"/></div>
+                    </div>
+                    <div class="row mb-2">
+                      <label class="col-sm-2 col-form-label">{{ entry_disclosure }}</label>
+                      <div class="col-sm-10"><input type="text" name="module_amazonaffiliate_text[{{ language.language_id }}][disclosure]" value="{{ t.disclosure|e }}" class="form-control"/></div>
+                    </div>
+                  </div>
+                {% endfor %}
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="text/javascript">
+$(function() {
+  var lastItems = [];
+
+  $('#input-store').on('change', function() {
+    location = '{{ store_switch_url|escape('js') }}&store_id=' + encodeURIComponent(this.value);
+  });
+
+  function renderResults(items) {
+    lastItems = items || [];
+    var tbody = $('#amz-results-body');
+    tbody.empty();
+    if (!lastItems.length) {
+      tbody.html('<tr><td colspan="5" class="text-center text-muted py-4">No items returned.</td></tr>');
+      return;
+    }
+    $.each(lastItems, function(idx, item) {
+      var tr = $('<tr>');
+      tr.append($('<td>').append($('<code>').text(item.asin)));
+      tr.append($('<td>').text(item.title));
+      tr.append($('<td>').text(Number(item.price || 0).toFixed(2)));
+      tr.append($('<td class="small text-break">').text(item.url));
+      var btn = $('<button type="button" class="btn btn-sm btn-primary btn-amz-import">').attr('data-idx', idx).html('<i class="fa-solid fa-download"></i> Import to OpenCart');
+      tr.append($('<td class="text-end">').append(btn));
+      tbody.append(tr);
+    });
+  }
+
+  function runSearch(demo) {
+    $.post('{{ search_url|escape('js') }}', {
+      store_id: '{{ store_id }}',
+      search_type: $('#amz-search-type').val(),
+      query: $('#amz-query').val(),
+      demo: demo ? 1 : 0
+    }, function(json) {
+      if (json.error) {
+        $('#amz-search-notice').html('<div class="alert alert-danger alert-dismissible">' + json.error + '<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
+      } else {
+        $('#amz-search-notice').html(json.notice ? '<div class="alert alert-info py-2 small">' + json.notice + '</div>' : '');
+        renderResults(json.items || []);
+      }
+    }, 'json');
+  }
+
+  $('#btn-amz-search').on('click', function() { runSearch(false); });
+  $('#btn-amz-demo').on('click', function() { runSearch(true); });
+
+  $(document).on('click', '.btn-amz-import', function() {
+    var item = lastItems[$(this).data('idx')];
+    if (!item) return;
+    $.post('{{ import_url|escape('js') }}', {
+      store_id: '{{ store_id }}',
+      category_id: $('#amz-import-category').val(),
+      asin: item.asin,
+      title: item.title,
+      price: item.price,
+      image: item.image,
+      url: item.url,
+      features: item.features
+    }, function(json) {
+      if (json.error) {
+        $('#amz-alert').html('<div class="alert alert-danger alert-dismissible">' + json.error + '<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
+      } else if (json.success) {
+        $('#amz-alert').html('<div class="alert alert-success alert-dismissible">' + json.success + '<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
+        setTimeout(function() { location.reload(); }, 900);
+      }
+    }, 'json');
+  });
+
+  $('#btn-amz-sync').on('click', function() {
+    $.post('{{ sync_url|escape('js') }}', { store_id: '{{ store_id }}' }, function(json) {
+      if (json.error) {
+        $('#amz-alert').html('<div class="alert alert-danger alert-dismissible">' + json.error + '<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
+      } else if (json.success) {
+        $('#amz-alert').html('<div class="alert alert-success alert-dismissible">' + json.success + '<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
+        setTimeout(function() { location.reload(); }, 900);
+      }
+    }, 'json');
+  });
+});
+</script>
+{{ footer }}
