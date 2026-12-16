@@ -1,0 +1,14 @@
+<table class="table table-hover mb-0">
+  <tbody>
+    {% for rule in rules %}
+      <tr>
+        <td><a href="{{ rule.href }}" target="_blank">{{ rule.name|e }}</a></td>
+        <td class="text-nowrap"><strong>{{ rule.limit }}</strong></td>
+        <td class="small text-muted">{{ rule.ordered }}</td>
+        <td class="text-end"><button type="button" data-rule-id="{{ rule.rule_id }}" data-bs-toggle="tooltip" title="{{ button_remove }}" class="btn btn-danger btn-sm buylimit-delete"><i class="fa-solid fa-trash"></i></button></td>
+      </tr>
+    {% else %}
+      <tr><td class="text-center text-muted py-3">{{ text_no_rules }}</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
