@@ -1,0 +1,177 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="pull-right">
+        <button type="submit" form="form-module" data-toggle="tooltip" title="{{ button_save }}" class="btn btn-primary"><i class="fa fa-save"></i></button>
+        <a href="{{ cancel }}" data-toggle="tooltip" title="{{ button_cancel }}" class="btn btn-default"><i class="fa fa-reply"></i></a>
+      </div>
+      <h1>{{ heading_title }}</h1>
+      <ul class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+  <div class="container-fluid">
+    {% if error_warning %}
+      <div class="alert alert-danger alert-dismissible"><i class="fa fa-exclamation-circle"></i> {{ error_warning }}
+        <button type="button" class="close" data-dismiss="alert">&times;</button>
+      </div>
+    {% endif %}
+    {% if success %}
+      <div class="alert alert-success alert-dismissible"><i class="fa fa-check-circle"></i> {{ success }}
+        <button type="button" class="close" data-dismiss="alert">&times;</button>
+      </div>
+    {% endif %}
+    <div class="alert alert-info"><i class="fa fa-info-circle"></i> {{ text_info }}</div>
+    <div class="panel panel-default">
+      <div class="panel-heading"><h3 class="panel-title"><i class="fa fa-link"></i> {{ text_feed }}</h3></div>
+      <div class="panel-body">
+        <div class="input-group">
+          <input type="text" value="{{ feed_url|e }}" class="form-control" readonly/>
+          <span class="input-group-btn"><a href="{{ feed_url|e }}" target="_blank" class="btn btn-default"><i class="fa fa-external-link"></i> {{ text_open }}</a></span>
+        </div>
+        <p class="help-block">{{ text_feed_help }}</p>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-lg-7">
+        <div class="panel panel-default">
+          <div class="panel-heading"><h3 class="panel-title"><i class="fa fa-pencil"></i> {{ text_edit }}</h3></div>
+          <div class="panel-body">
+            <form action="{{ action }}" method="post" enctype="multipart/form-data" id="form-module" class="form-horizontal">
+              <div class="form-group">
+                <label class="col-sm-4 control-label" for="input-status">{{ entry_status }}</label>
+                <div class="col-sm-8">
+                  <select name="module_metafeed_status" id="input-status" class="form-control">
+                    <option value="1"{% if module_metafeed_status %} selected="selected"{% endif %}>{{ text_enabled }}</option>
+                    <option value="0"{% if not module_metafeed_status %} selected="selected"{% endif %}>{{ text_disabled }}</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="col-sm-4 control-label" for="input-key">{{ entry_key }}</label>
+                <div class="col-sm-8">
+                  <input type="text" name="module_metafeed_key" value="{{ module_metafeed_key|e }}" id="input-key" class="form-control"/>
+                  <p class="help-block">{{ help_key }}</p>
+                  {% if error_key %}<div class="text-danger">{{ error_key }}</div>{% endif %}
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="col-sm-4 control-label" for="input-currency">{{ entry_currency }}</label>
+                <div class="col-sm-8">
+                  <select name="module_metafeed_currency" id="input-currency" class="form-control">
+                    {% for currency in currencies %}
+                      <option value="{{ currency.code }}"{% if module_metafeed_currency == currency.code %} selected="selected"{% endif %}>{{ currency.title|e }} ({{ currency.code }})</option>
+                    {% endfor %}
+                  </select>
+                  <p class="help-block">{{ help_currency }}</p>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="col-sm-4 control-label" for="input-tax">{{ entry_tax }}</label>
+                <div class="col-sm-8">
+                  <select name="module_metafeed_tax" id="input-tax" class="form-control">
+                    <option value="1"{% if module_metafeed_tax %} selected="selected"{% endif %}>{{ text_enabled }}</option>
+                    <option value="0"{% if not module_metafeed_tax %} selected="selected"{% endif %}>{{ text_disabled }}</option>
+                  </select>
+                  <p class="help-block">{{ help_tax }}</p>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="col-sm-4 control-label" for="input-out-of-stock">{{ entry_out_of_stock }}</label>
+                <div class="col-sm-8">
+                  <select name="module_metafeed_out_of_stock" id="input-out-of-stock" class="form-control">
+                    <option value="1"{% if module_metafeed_out_of_stock %} selected="selected"{% endif %}>{{ text_enabled }}</option>
+                    <option value="0"{% if not module_metafeed_out_of_stock %} selected="selected"{% endif %}>{{ text_disabled }}</option>
+                  </select>
+                  <p class="help-block">{{ help_out_of_stock }}</p>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="col-sm-4 control-label" for="input-condition">{{ entry_condition }}</label>
+                <div class="col-sm-8">
+                  <select name="module_metafeed_condition" id="input-condition" class="form-control">
+                    {% for condition in conditions %}
+                      <option value="{{ condition }}"{% if module_metafeed_condition == condition %} selected="selected"{% endif %}>{{ condition }}</option>
+                    {% endfor %}
+                  </select>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="col-sm-4 control-label" for="input-brand">{{ entry_brand }}</label>
+                <div class="col-sm-8">
+                  <input type="text" name="module_metafeed_brand" value="{{ module_metafeed_brand|e }}" id="input-brand" class="form-control"/>
+                  <p class="help-block">{{ help_brand }}</p>
+                  
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="col-sm-4 control-label" for="input-category">{{ entry_category }}</label>
+                <div class="col-sm-8">
+                  <input type="text" name="module_metafeed_category" value="{{ module_metafeed_category|e }}" id="input-category" class="form-control"/>
+                  <p class="help-block">{{ help_category }}</p>
+                  
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="col-sm-4 control-label" for="input-cache">{{ entry_cache }}</label>
+                <div class="col-sm-8">
+                  <input type="number" name="module_metafeed_cache" value="{{ module_metafeed_cache|e }}" id="input-cache" class="form-control"/>
+                  <p class="help-block">{{ help_cache }}</p>
+                  {% if error_cache %}<div class="text-danger">{{ error_cache }}</div>{% endif %}
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-5">
+        <div class="panel panel-default">
+          <div class="panel-heading"><h3 class="panel-title"><i class="fa fa-check-square-o"></i> {{ text_check }}</h3></div>
+          <div class="panel-body">
+            <p>{{ text_summary }}</p>
+            {% if not report.image and not report.price and not report.stock and not report.small %}
+              <p class="text-success"><i class="fa fa-check-circle"></i> {{ text_all_good }}</p>
+            {% endif %}
+            {% if report.image %}
+              <h5>{{ text_skip_image }} ({{ report.image|length }})</h5>
+              <ul class="small">
+                {% for item in report.image|slice(0, 20) %}
+                  <li><a href="{{ item.href }}" target="_blank">{{ item.name|e }}</a>{% if item.size %} ({{ item.size }}){% endif %}</li>
+                {% endfor %}
+              </ul>
+            {% endif %}
+            {% if report.price %}
+              <h5>{{ text_skip_price }} ({{ report.price|length }})</h5>
+              <ul class="small">
+                {% for item in report.price|slice(0, 20) %}
+                  <li><a href="{{ item.href }}" target="_blank">{{ item.name|e }}</a>{% if item.size %} ({{ item.size }}){% endif %}</li>
+                {% endfor %}
+              </ul>
+            {% endif %}
+            {% if report.stock %}
+              <h5>{{ text_skip_stock }} ({{ report.stock|length }})</h5>
+              <ul class="small">
+                {% for item in report.stock|slice(0, 20) %}
+                  <li><a href="{{ item.href }}" target="_blank">{{ item.name|e }}</a>{% if item.size %} ({{ item.size }}){% endif %}</li>
+                {% endfor %}
+              </ul>
+            {% endif %}
+            {% if report.small %}
+              <h5>{{ text_small }} ({{ report.small|length }})</h5>
+              <ul class="small">
+                {% for item in report.small|slice(0, 20) %}
+                  <li><a href="{{ item.href }}" target="_blank">{{ item.name|e }}</a>{% if item.size %} ({{ item.size }}){% endif %}</li>
+                {% endfor %}
+              </ul>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{{ footer }}
