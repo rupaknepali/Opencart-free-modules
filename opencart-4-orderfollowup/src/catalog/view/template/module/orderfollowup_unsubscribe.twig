@@ -1,0 +1,16 @@
+{{ header }}
+<div id="orderfollowup-unsubscribe" class="container">
+  <ul class="breadcrumb">
+    {% for breadcrumb in breadcrumbs %}
+      <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+    {% endfor %}
+  </ul>
+  <div class="row">{{ column_left }}
+    <div id="content" class="col">{{ content_top }}
+      <h1>{{ heading_title|e }}</h1>
+      <div class="alert {{ valid ? 'alert-success' : 'alert-danger' }}">{{ message|e }}</div>
+      <div class="text-end"><a href="{{ continue }}" class="btn btn-primary">{{ button_continue|default('Continue') }}</a></div>
+    {{ content_bottom }}</div>
+    {{ column_right }}</div>
+</div>
+{{ footer }}

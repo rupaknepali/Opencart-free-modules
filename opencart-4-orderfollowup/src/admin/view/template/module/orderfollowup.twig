@@ -1,0 +1,326 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="float-end">
+        <button type="button" id="button-run-cron" class="btn btn-success"><i class="fa-solid fa-play"></i> Run Cron Now</button>
+        <button type="submit" form="form-module" data-bs-toggle="tooltip" title="{{ button_save }}" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i></button>
+        <a href="{{ back }}" data-bs-toggle="tooltip" title="{{ button_back }}" class="btn btn-light"><i class="fa-solid fa-reply"></i></a>
+      </div>
+      <h1>{{ heading_title }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    <div class="card mb-3">
+      <div class="card-body py-2">
+        <div class="row align-items-center">
+          <label for="input-store" class="col-sm-2 col-form-label fw-bold">{{ entry_store }}</label>
+          <div class="col-sm-4">
+            <select id="input-store" class="form-select">
+              {% for store in stores %}
+                <option value="{{ store.store_id }}"{% if store.store_id == store_id %} selected{% endif %}>{{ store.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-sm-6 text-end small text-muted" id="cron-run-status"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><i class="fa-solid fa-envelope-open-text"></i> {{ text_edit }}</div>
+      <div class="card-body">
+        <ul class="nav nav-tabs mb-3">
+          <li class="nav-item"><a href="#tab-templates" data-bs-toggle="tab" class="nav-link active">{{ tab_templates }}</a></li>
+          <li class="nav-item"><a href="#tab-dashboard" data-bs-toggle="tab" class="nav-link">{{ tab_dashboard }} ({{ logs|length }})</a></li>
+          <li class="nav-item"><a href="#tab-settings" data-bs-toggle="tab" class="nav-link">{{ tab_settings }}</a></li>
+        </ul>
+
+        <div class="tab-content">
+          <div id="tab-templates" class="tab-pane active">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <h5 class="mb-0">Configured Follow-Up Templates</h5>
+              <a href="{{ edit_base_url }}" class="btn btn-sm btn-outline-primary"><i class="fa-solid fa-plus"></i> New Template</a>
+            </div>
+            <table class="table table-bordered table-hover mb-4">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Template Name</th>
+                  <th>Order Status</th>
+                  <th>Delay</th>
+                  <th>Coupon</th>
+                  <th>Status</th>
+                  <th class="text-end" style="width:140px;">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% if templates %}
+                  {% for t in templates %}
+                    <tr>
+                      <td>#{{ t.template_id }}</td>
+                      <td><strong>{{ t.name|e }}</strong></td>
+                      <td>{{ t.order_status_name|default('#' ~ t.order_status_id)|e }}</td>
+                      <td>{{ t.delay_hours }}h</td>
+                      <td>{{ t.discount_type == 'none' ? 'None' : (t.discount_type == 'P' ? (t.discount + 0) ~ '%' : (t.discount + 0) ~ ' fixed') }}</td>
+                      <td>{% if t.status %}<span class="badge bg-success">Enabled</span>{% else %}<span class="badge bg-secondary">Disabled</span>{% endif %}</td>
+                      <td class="text-end">
+                        <a href="{{ edit_base_url }}&template_id={{ t.template_id }}" class="btn btn-sm btn-primary"><i class="fa-solid fa-pencil"></i></a>
+                        <button type="button" class="btn btn-sm btn-danger btn-del-tpl" data-id="{{ t.template_id }}"><i class="fa-solid fa-trash"></i></button>
+                      </td>
+                    </tr>
+                  {% endfor %}
+                {% else %}
+                  <tr><td colspan="7" class="text-center text-muted">No templates configured yet.</td></tr>
+                {% endif %}
+              </tbody>
+            </table>
+
+            <div class="border rounded p-3 bg-light-subtle">
+              <h5 class="mb-3">{{ editing.template_id ? 'Edit Template #' ~ editing.template_id : 'Add Follow-Up Template' }}</h5>
+              <form id="form-template">
+                <input type="hidden" name="store_id" value="{{ store_id }}"/>
+                <input type="hidden" name="template_id" value="{{ editing.template_id }}"/>
+
+                <div class="row g-3 mb-3">
+                  <div class="col-md-5">
+                    <label class="form-label">{{ entry_template_name }}</label>
+                    <input type="text" name="name" value="{{ editing.name|e }}" class="form-control" required/>
+                  </div>
+                  <div class="col-md-3">
+                    <label class="form-label">{{ entry_order_status }}</label>
+                    <select name="order_status_id" class="form-select">
+                      {% for os in order_statuses %}
+                        <option value="{{ os.order_status_id }}"{% if os.order_status_id == editing.order_status_id %} selected{% endif %}>{{ os.name }}</option>
+                      {% endfor %}
+                    </select>
+                  </div>
+                  <div class="col-md-2">
+                    <label class="form-label">{{ entry_delay_hours }}</label>
+                    <input type="number" min="0" name="delay_hours" value="{{ editing.delay_hours }}" class="form-control"/>
+                  </div>
+                  <div class="col-md-2">
+                    <label class="form-label">Status</label>
+                    <select name="status" class="form-select">
+                      <option value="1"{% if editing.status %} selected{% endif %}>Enabled</option>
+                      <option value="0"{% if not editing.status %} selected{% endif %}>Disabled</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="row g-3 mb-3">
+                  <div class="col-md-3">
+                    <label class="form-label">{{ entry_discount_type }}</label>
+                    <select name="discount_type" class="form-select">
+                      <option value="none"{% if editing.discount_type == 'none' %} selected{% endif %}>{{ text_no_discount }}</option>
+                      <option value="P"{% if editing.discount_type == 'P' %} selected{% endif %}>{{ text_percent }}</option>
+                      <option value="F"{% if editing.discount_type == 'F' %} selected{% endif %}>{{ text_fixed }}</option>
+                    </select>
+                  </div>
+                  <div class="col-md-3">
+                    <label class="form-label">{{ entry_discount }}</label>
+                    <input type="number" step="0.01" min="0" name="discount" value="{{ editing.discount + 0 }}" class="form-control"/>
+                  </div>
+                  <div class="col-md-3">
+                    <label class="form-label">{{ entry_min_total }}</label>
+                    <input type="number" step="0.01" min="0" name="min_total" value="{{ editing.min_total + 0 }}" class="form-control"/>
+                  </div>
+                  <div class="col-md-3">
+                    <label class="form-label">{{ entry_valid_days }}</label>
+                    <input type="number" min="1" max="365" name="valid_days" value="{{ editing.valid_days }}" class="form-control"/>
+                  </div>
+                </div>
+
+                <div class="row g-3 mb-3">
+                  <div class="col-md-6">
+                    <label class="form-label">{{ entry_customer_groups }}</label>
+                    <div class="border rounded p-2 bg-white" style="max-height:110px;overflow:auto;">
+                      {% for cg in customer_groups %}
+                        <div class="form-check">
+                          <input type="checkbox" name="customer_group_ids[]" value="{{ cg.customer_group_id }}" id="ofu-cg-{{ cg.customer_group_id }}" class="form-check-input"{% if cg.customer_group_id in editing.customer_group_ids %} checked{% endif %}/>
+                          <label for="ofu-cg-{{ cg.customer_group_id }}" class="form-check-label">{{ cg.name }}</label>
+                        </div>
+                      {% endfor %}
+                    </div>
+                    <div class="form-text">{{ help_groups }}</div>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label">{{ entry_products }}</label>
+                    <input type="text" id="input-ofu-product" data-oc-target="autocomplete-ofu-product" placeholder="Search products..." class="form-control" autocomplete="off"/>
+                    <ul id="autocomplete-ofu-product" class="dropdown-menu"></ul>
+                    <div id="ofu-products" class="form-control mt-2" style="min-height:70px;height:auto;max-height:110px;overflow:auto;">
+                      {% for p in editing.products_info %}
+                        <div id="ofu-product-{{ p.product_id }}"><i class="fa-solid fa-minus-circle text-danger cursor-pointer"></i> {{ p.name|e }}<input type="hidden" name="product_ids[]" value="{{ p.product_id }}"/></div>
+                      {% endfor %}
+                    </div>
+                    <div class="form-text">{{ help_products }}</div>
+                  </div>
+                </div>
+
+                <div class="alert alert-info py-2 small">{{ help_placeholders }}</div>
+                <ul class="nav nav-tabs mb-3">
+                  {% for language in languages %}
+                    <li class="nav-item"><a href="#ofu-lang-{{ language.language_id }}" data-bs-toggle="tab" class="nav-link{% if loop.first %} active{% endif %}">{{ language.name }}</a></li>
+                  {% endfor %}
+                </ul>
+                <div class="tab-content mb-3">
+                  {% for language in languages %}
+                    {% set d = editing.descriptions[language.language_id] %}
+                    <div id="ofu-lang-{{ language.language_id }}" class="tab-pane{% if loop.first %} active{% endif %}">
+                      <div class="mb-2">
+                        <label class="form-label">{{ entry_subject }}</label>
+                        <input type="text" name="descriptions[{{ language.language_id }}][subject]" value="{{ d.subject|e }}" class="form-control"/>
+                      </div>
+                      <div class="mb-2">
+                        <label class="form-label">{{ entry_message }}</label>
+                        <textarea rows="5" name="descriptions[{{ language.language_id }}][message]" class="form-control">{{ d.message|e }}</textarea>
+                      </div>
+                    </div>
+                  {% endfor %}
+                </div>
+
+                <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> Save Template</button>
+              </form>
+            </div>
+          </div>
+
+          <div id="tab-dashboard" class="tab-pane">
+            <table class="table table-bordered table-hover">
+              <thead>
+                <tr>
+                  <th>Order ID</th>
+                  <th>Customer Name</th>
+                  <th>Email</th>
+                  <th>Follow-Up</th>
+                  <th>Coupon</th>
+                  <th>Date Sent</th>
+                  <th>Message Preview</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% if logs %}
+                  {% for log in logs %}
+                    <tr>
+                      <td>#{{ log.order_id }}</td>
+                      <td>{{ log.customer_name|e }}</td>
+                      <td>{{ log.email|e }}</td>
+                      <td>#{{ log.template_id }} — {{ log.template_name|e }}</td>
+                      <td>{% if log.coupon_code %}<code>{{ log.coupon_code|e }}</code>{% else %}-{% endif %}</td>
+                      <td>{{ log.date_sent|e }}</td>
+                      <td class="small">
+                        <strong>{{ log.subject|e }}</strong>
+                        <div class="text-muted" style="max-width:340px;white-space:pre-line;">{{ log.message|slice(0, 180)|e }}{% if log.message|length > 180 %}...{% endif %}</div>
+                      </td>
+                    </tr>
+                  {% endfor %}
+                {% else %}
+                  <tr><td colspan="7" class="text-center text-muted py-4">No follow-up emails sent yet.</td></tr>
+                {% endif %}
+              </tbody>
+            </table>
+
+            {% if unsubscribes %}
+              <h5 class="mt-4">Unsubscribed Emails</h5>
+              <ul class="list-group">
+                {% for u in unsubscribes %}
+                  <li class="list-group-item d-flex justify-content-between"><span>{{ u.email|e }}</span><span class="text-muted small">{{ u.date_added|e }}</span></li>
+                {% endfor %}
+              </ul>
+            {% endif %}
+          </div>
+
+          <div id="tab-settings" class="tab-pane">
+            <form id="form-module" action="{{ save }}" method="post" data-oc-toggle="ajax">
+              <input type="hidden" name="store_id" value="{{ store_id }}"/>
+
+              <div class="row mb-3">
+                <label class="col-sm-2 col-form-label" for="input-status">{{ entry_status }}</label>
+                <div class="col-sm-10">
+                  <div class="form-check form-switch form-switch-lg">
+                    <input type="hidden" name="module_orderfollowup_status" value="0"/>
+                    <input type="checkbox" name="module_orderfollowup_status" value="1" id="input-status" class="form-check-input"{% if module_orderfollowup_status %} checked{% endif %}/>
+                  </div>
+                </div>
+              </div>
+
+              <div class="row mb-3">
+                <label class="col-sm-2 col-form-label">{{ entry_cron_key }}</label>
+                <div class="col-sm-10">
+                  <input type="text" name="module_orderfollowup_cron_key" value="{{ module_orderfollowup_cron_key|e }}" class="form-control font-monospace"/>
+                </div>
+              </div>
+
+              <div class="row mb-3">
+                <label class="col-sm-2 col-form-label">{{ entry_cron_url }}</label>
+                <div class="col-sm-10">
+                  <input type="text" readonly value="{{ cron_url|e }}" class="form-control font-monospace bg-light"/>
+                  <div class="form-text">Schedule this URL via cron (for example every hour) to process qualifying orders automatically.</div>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="text/javascript">
+(function() {
+  $('#input-store').on('change', function() {
+    location = '{{ store_switch_url|escape('js') }}&store_id=' + encodeURIComponent(this.value);
+  });
+
+  $('#input-ofu-product').autocomplete({
+    source: function(request, response) {
+      $.ajax({
+        url: '{{ product_autocomplete|escape('js') }}&filter_name=' + encodeURIComponent(request),
+        dataType: 'json',
+        success: function(json) {
+          response($.map(json, function(item) { return { label: item.name, value: item.product_id }; }));
+        }
+      });
+    },
+    select: function(item) {
+      $('#ofu-product-' + item.value).remove();
+      $('#ofu-products').append('<div id="ofu-product-' + item.value + '"><i class="fa-solid fa-minus-circle text-danger cursor-pointer"></i> ' + $('<div>').text(item.label).html() + '<input type="hidden" name="product_ids[]" value="' + item.value + '"/></div>');
+      $('#input-ofu-product').val('');
+    }
+  });
+  $('#ofu-products').on('click', '.fa-minus-circle', function() { $(this).parent().remove(); });
+
+  $('#form-template').on('submit', function(e) {
+    e.preventDefault();
+    $.post('{{ save_template_url|escape('js') }}', $(this).serialize(), function(json) {
+      if (json.error) { alert(json.error); return; }
+      location = '{{ edit_base_url|escape('js') }}';
+    }, 'json');
+  });
+
+  $('.btn-del-tpl').on('click', function() {
+    if (!confirm('Delete this follow-up template?')) return;
+    $.post('{{ delete_template_url|escape('js') }}', { template_id: $(this).data('id') }, function(json) {
+      if (json.error) { alert(json.error); return; }
+      location.reload();
+    }, 'json');
+  });
+
+  $('#button-run-cron').on('click', function() {
+    var statusEl = document.getElementById('cron-run-status');
+    statusEl.textContent = 'Running cron...';
+    fetch('{{ cron_url|escape('js') }}')
+      .then(function(r) { return r.json(); })
+      .then(function(json) {
+        statusEl.textContent = 'Processed: ' + (json.sent || 0) + ' sent, ' + (json.skipped || 0) + ' skipped' + (json.error ? ' (' + json.error + ')' : '');
+        if (json.sent > 0) { setTimeout(function() { location.reload(); }, 800); }
+      })
+      .catch(function() { statusEl.textContent = 'Cron request failed.'; });
+  });
+})();
+</script>
+{{ footer }}

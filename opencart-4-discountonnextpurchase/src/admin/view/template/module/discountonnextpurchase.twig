@@ -1,0 +1,293 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="float-end">
+        <button type="submit" form="form-module" data-bs-toggle="tooltip" title="{{ button_save }}" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i></button>
+        <a href="{{ back }}" data-bs-toggle="tooltip" title="{{ button_back }}" class="btn btn-light"><i class="fa-solid fa-reply"></i></a>
+      </div>
+      <h1>{{ heading_title }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    <div class="card mb-3">
+      <div class="card-body py-2">
+        <div class="row align-items-center">
+          <label for="input-store" class="col-sm-2 col-form-label fw-bold">{{ entry_store }}</label>
+          <div class="col-sm-4">
+            <select id="input-store" class="form-select">
+              {% for store in stores %}
+                <option value="{{ store.store_id }}"{% if store.store_id == store_id %} selected{% endif %}>{{ store.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><i class="fa-solid fa-tags"></i> {{ text_edit }}</div>
+      <div class="card-body">
+        <form id="form-module" action="{{ save }}" method="post" data-oc-toggle="ajax">
+          <input type="hidden" name="store_id" value="{{ store_id }}"/>
+
+          <ul class="nav nav-tabs mb-3">
+            <li class="nav-item"><a href="#tab-conditions" data-bs-toggle="tab" class="nav-link active">{{ tab_conditions }}</a></li>
+            <li class="nav-item"><a href="#tab-email" data-bs-toggle="tab" class="nav-link">{{ tab_email }}</a></li>
+            <li class="nav-item"><a href="#tab-tracker" data-bs-toggle="tab" class="nav-link">{{ tab_tracker }} ({{ summary.issued }})</a></li>
+          </ul>
+
+          <div class="tab-content">
+            <div id="tab-conditions" class="tab-pane active">
+              <div class="row mb-3">
+                <label class="col-sm-2 col-form-label" for="input-status">{{ entry_status }}</label>
+                <div class="col-sm-10">
+                  <div class="form-check form-switch form-switch-lg">
+                    <input type="hidden" name="module_discountonnextpurchase_status" value="0"/>
+                    <input type="checkbox" name="module_discountonnextpurchase_status" value="1" id="input-status" class="form-check-input"{% if module_discountonnextpurchase_status %} checked{% endif %}/>
+                  </div>
+                </div>
+              </div>
+
+              <div class="row mb-3">
+                <label class="col-sm-2 col-form-label">{{ entry_order_statuses }}</label>
+                <div class="col-sm-4">
+                  <div class="border rounded p-2" style="max-height:140px;overflow:auto;">
+                    {% for os in order_statuses %}
+                      <div class="form-check">
+                        <input type="checkbox" name="module_discountonnextpurchase_order_statuses[]" value="{{ os.order_status_id }}" id="dnp-os-{{ os.order_status_id }}" class="form-check-input"{% if os.order_status_id in module_discountonnextpurchase_order_statuses %} checked{% endif %}/>
+                        <label for="dnp-os-{{ os.order_status_id }}" class="form-check-label">{{ os.name }}</label>
+                      </div>
+                    {% endfor %}
+                  </div>
+                </div>
+                <label class="col-sm-2 col-form-label">{{ entry_customer_groups }}</label>
+                <div class="col-sm-4">
+                  <div class="border rounded p-2" style="max-height:140px;overflow:auto;">
+                    {% for cg in customer_groups %}
+                      <div class="form-check">
+                        <input type="checkbox" name="module_discountonnextpurchase_customer_groups[]" value="{{ cg.customer_group_id }}" id="dnp-cg-{{ cg.customer_group_id }}" class="form-check-input"{% if cg.customer_group_id in module_discountonnextpurchase_customer_groups %} checked{% endif %}/>
+                        <label for="dnp-cg-{{ cg.customer_group_id }}" class="form-check-label">{{ cg.name }}</label>
+                      </div>
+                    {% endfor %}
+                  </div>
+                  <div class="form-text">{{ help_customer_groups }}</div>
+                </div>
+              </div>
+
+              <div class="row mb-3">
+                <label class="col-sm-2 col-form-label">{{ entry_min_order_total }}</label>
+                <div class="col-sm-4">
+                  <input type="number" step="0.01" min="0" name="module_discountonnextpurchase_min_order_total" value="{{ module_discountonnextpurchase_min_order_total }}" class="form-control"/>
+                  <div class="form-text">{{ help_min_order_total }}</div>
+                </div>
+                <label class="col-sm-2 col-form-label">{{ entry_frequency }}</label>
+                <div class="col-sm-4">
+                  <select name="module_discountonnextpurchase_frequency" class="form-select">
+                    <option value="every_order"{% if module_discountonnextpurchase_frequency == 'every_order' %} selected{% endif %}>{{ text_every_order }}</option>
+                    <option value="once_per_customer"{% if module_discountonnextpurchase_frequency == 'once_per_customer' %} selected{% endif %}>{{ text_once_per_customer }}</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="row mb-3">
+                <label class="col-sm-2 col-form-label">{{ entry_discount_type }}</label>
+                <div class="col-sm-4">
+                  <select name="module_discountonnextpurchase_discount_type" class="form-select">
+                    <option value="P"{% if module_discountonnextpurchase_discount_type == 'P' %} selected{% endif %}>{{ text_percent }}</option>
+                    <option value="F"{% if module_discountonnextpurchase_discount_type == 'F' %} selected{% endif %}>{{ text_fixed }} ({{ currency }})</option>
+                  </select>
+                </div>
+                <label class="col-sm-2 col-form-label">{{ entry_discount }}</label>
+                <div class="col-sm-4">
+                  <input type="number" step="0.01" min="0.01" name="module_discountonnextpurchase_discount" value="{{ module_discountonnextpurchase_discount }}" class="form-control"/>
+                </div>
+              </div>
+
+              <div class="row mb-3">
+                <label class="col-sm-2 col-form-label">{{ entry_min_cart_total }}</label>
+                <div class="col-sm-4">
+                  <input type="number" step="0.01" min="0" name="module_discountonnextpurchase_min_cart_total" value="{{ module_discountonnextpurchase_min_cart_total }}" class="form-control"/>
+                </div>
+                <label class="col-sm-2 col-form-label">{{ entry_valid_days }}</label>
+                <div class="col-sm-4">
+                  <input type="number" min="1" max="365" name="module_discountonnextpurchase_valid_days" value="{{ module_discountonnextpurchase_valid_days }}" class="form-control"/>
+                </div>
+              </div>
+
+              <div class="row mb-3">
+                <label class="col-sm-2 col-form-label">{{ entry_logged_only }}</label>
+                <div class="col-sm-2">
+                  <div class="form-check form-switch form-switch-lg">
+                    <input type="hidden" name="module_discountonnextpurchase_logged_only" value="0"/>
+                    <input type="checkbox" name="module_discountonnextpurchase_logged_only" value="1" class="form-check-input"{% if module_discountonnextpurchase_logged_only %} checked{% endif %}/>
+                  </div>
+                </div>
+                <label class="col-sm-2 col-form-label">{{ entry_free_shipping }}</label>
+                <div class="col-sm-2">
+                  <div class="form-check form-switch form-switch-lg">
+                    <input type="hidden" name="module_discountonnextpurchase_free_shipping" value="0"/>
+                    <input type="checkbox" name="module_discountonnextpurchase_free_shipping" value="1" class="form-check-input"{% if module_discountonnextpurchase_free_shipping %} checked{% endif %}/>
+                  </div>
+                </div>
+                <label class="col-sm-2 col-form-label">{{ entry_prefix }}</label>
+                <div class="col-sm-2">
+                  <input type="text" maxlength="10" name="module_discountonnextpurchase_prefix" value="{{ module_discountonnextpurchase_prefix|e }}" class="form-control"/>
+                </div>
+              </div>
+
+              <div class="row mb-3">
+                <label class="col-sm-2 col-form-label">{{ entry_products }}</label>
+                <div class="col-sm-10">
+                  <input type="text" id="input-dnp-product" data-oc-target="autocomplete-dnp-product" placeholder="Search products..." class="form-control" autocomplete="off"/>
+                  <ul id="autocomplete-dnp-product" class="dropdown-menu"></ul>
+                  <div id="dnp-products" class="form-control mt-2" style="min-height:80px;height:auto;max-height:150px;overflow:auto;">
+                    {% for p in selected_products %}
+                      <div id="dnp-product-{{ p.product_id }}"><i class="fa-solid fa-minus-circle text-danger cursor-pointer"></i> {{ p.name|e }}<input type="hidden" name="module_discountonnextpurchase_products[]" value="{{ p.product_id }}"/></div>
+                    {% endfor %}
+                  </div>
+                </div>
+              </div>
+
+              <div class="row mb-3">
+                <label class="col-sm-2 col-form-label">{{ entry_categories }}</label>
+                <div class="col-sm-10">
+                  <input type="text" id="input-dnp-category" data-oc-target="autocomplete-dnp-category" placeholder="Search categories..." class="form-control" autocomplete="off"/>
+                  <ul id="autocomplete-dnp-category" class="dropdown-menu"></ul>
+                  <div id="dnp-categories" class="form-control mt-2" style="min-height:80px;height:auto;max-height:150px;overflow:auto;">
+                    {% for c in selected_categories %}
+                      <div id="dnp-category-{{ c.category_id }}"><i class="fa-solid fa-minus-circle text-danger cursor-pointer"></i> {{ c.name|e }}<input type="hidden" name="module_discountonnextpurchase_categories[]" value="{{ c.category_id }}"/></div>
+                    {% endfor %}
+                  </div>
+                  <div class="form-text">{{ help_scope }}</div>
+                </div>
+              </div>
+            </div>
+
+            <div id="tab-email" class="tab-pane">
+              <div class="alert alert-info py-2 small">{{ help_placeholders }}</div>
+              <ul class="nav nav-tabs mb-3">
+                {% for language in languages %}
+                  <li class="nav-item"><a href="#dnp-lang-{{ language.language_id }}" data-bs-toggle="tab" class="nav-link{% if loop.first %} active{% endif %}">{{ language.name }}</a></li>
+                {% endfor %}
+              </ul>
+              <div class="tab-content">
+                {% for language in languages %}
+                  {% set t = module_discountonnextpurchase_text[language.language_id] %}
+                  <div id="dnp-lang-{{ language.language_id }}" class="tab-pane{% if loop.first %} active{% endif %}">
+                    <div class="row mb-2">
+                      <label class="col-sm-2 col-form-label">{{ entry_email_subject }}</label>
+                      <div class="col-sm-10"><input type="text" name="module_discountonnextpurchase_text[{{ language.language_id }}][email_subject]" value="{{ t.email_subject|e }}" class="form-control"/></div>
+                    </div>
+                    <div class="row mb-2">
+                      <label class="col-sm-2 col-form-label">{{ entry_email_body }}</label>
+                      <div class="col-sm-10"><textarea rows="7" name="module_discountonnextpurchase_text[{{ language.language_id }}][email_body]" class="form-control">{{ t.email_body|e }}</textarea></div>
+                    </div>
+                  </div>
+                {% endfor %}
+              </div>
+            </div>
+
+            <div id="tab-tracker" class="tab-pane">
+              <div class="row g-3 mb-3">
+                <div class="col-sm-4"><div class="border rounded p-3 text-center"><div class="text-muted small">Coupons Sent</div><div class="fs-4 fw-bold">{{ summary.issued }}</div></div></div>
+                <div class="col-sm-4"><div class="border rounded p-3 text-center"><div class="text-muted small">Coupons Used</div><div class="fs-4 fw-bold text-success">{{ summary.redeemed }}</div></div></div>
+                <div class="col-sm-4"><div class="border rounded p-3 text-center"><div class="text-muted small">Redemption Rate</div><div class="fs-4 fw-bold text-primary">{{ summary.rate }}%</div></div></div>
+              </div>
+
+              <table class="table table-bordered table-hover">
+                <thead>
+                  <tr>
+                    <th>Trigger Order</th>
+                    <th>Customer</th>
+                    <th>Order Total</th>
+                    <th>Coupon Code</th>
+                    <th>Discount</th>
+                    <th>Status</th>
+                    <th>Issued</th>
+                    <th>Expires</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% if logs %}
+                    {% for log in logs %}
+                      <tr>
+                        <td><a href="{{ log.order_href }}">#{{ log.order_id }}</a></td>
+                        <td>{{ log.customer_name|e }}<div class="small text-muted">{{ log.email|e }}</div></td>
+                        <td>{{ log.order_total|e }}</td>
+                        <td><code>{{ log.code|e }}</code></td>
+                        <td>{{ log.discount_text|e }}</td>
+                        <td>
+                          {% if log.used_count > 0 %}
+                            <span class="badge bg-success">Used ({{ log.used_count }})</span>
+                            {% if log.used_orders %}<div class="small text-muted">Order #{{ log.used_orders|e }}</div>{% endif %}
+                          {% else %}
+                            <span class="badge bg-secondary">Unused</span>
+                          {% endif %}
+                        </td>
+                        <td>{{ log.date_added|e }}</td>
+                        <td>{{ log.date_end|e }}</td>
+                      </tr>
+                    {% endfor %}
+                  {% else %}
+                    <tr><td colspan="8" class="text-center text-muted py-4">No next-purchase coupons sent yet for this store.</td></tr>
+                  {% endif %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="text/javascript">
+(function() {
+  $('#input-store').on('change', function() {
+    location = '{{ store_switch_url|escape('js') }}&store_id=' + encodeURIComponent(this.value);
+  });
+
+  $('#input-dnp-product').autocomplete({
+    source: function(request, response) {
+      $.ajax({
+        url: '{{ product_autocomplete|escape('js') }}&filter_name=' + encodeURIComponent(request),
+        dataType: 'json',
+        success: function(json) {
+          response($.map(json, function(item) { return { label: item.name, value: item.product_id }; }));
+        }
+      });
+    },
+    select: function(item) {
+      $('#dnp-product-' + item.value).remove();
+      $('#dnp-products').append('<div id="dnp-product-' + item.value + '"><i class="fa-solid fa-minus-circle text-danger cursor-pointer"></i> ' + $('<div>').text(item.label).html() + '<input type="hidden" name="module_discountonnextpurchase_products[]" value="' + item.value + '"/></div>');
+      $('#input-dnp-product').val('');
+    }
+  });
+  $('#dnp-products').on('click', '.fa-minus-circle', function() { $(this).parent().remove(); });
+
+  $('#input-dnp-category').autocomplete({
+    source: function(request, response) {
+      $.ajax({
+        url: '{{ category_autocomplete|escape('js') }}&filter_name=' + encodeURIComponent(request),
+        dataType: 'json',
+        success: function(json) {
+          response($.map(json, function(item) { return { label: item.name, value: item.category_id }; }));
+        }
+      });
+    },
+    select: function(item) {
+      $('#dnp-category-' + item.value).remove();
+      $('#dnp-categories').append('<div id="dnp-category-' + item.value + '"><i class="fa-solid fa-minus-circle text-danger cursor-pointer"></i> ' + $('<div>').text(item.label).html() + '<input type="hidden" name="module_discountonnextpurchase_categories[]" value="' + item.value + '"/></div>');
+      $('#input-dnp-category').val('');
+    }
+  });
+  $('#dnp-categories').on('click', '.fa-minus-circle', function() { $(this).parent().remove(); });
+})();
+</script>
+{{ footer }}
