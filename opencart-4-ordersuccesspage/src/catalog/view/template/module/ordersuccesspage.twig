@@ -1,0 +1,201 @@
+<style>
+.osp-wrap { margin: 12px 0 24px; }
+.osp-hero {
+  background: linear-gradient(135deg, #f0fdf4 0%, #ffffff 100%);
+  border: 1px solid #bbf7d0;
+  border-radius: 10px;
+  padding: 20px 24px;
+  margin-bottom: 20px;
+}
+.osp-hero h1 { font-size: 24px; margin: 0 0 8px; color: #14532d; }
+.osp-coupon-box {
+  background: #fff7ed;
+  border: 2px dashed #f97316;
+  border-radius: 10px;
+  padding: 16px 20px;
+  margin-bottom: 20px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.osp-coupon-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 18px;
+  font-weight: 700;
+  background: #ffffff;
+  border: 1px solid #fed7aa;
+  padding: 6px 14px;
+  border-radius: 6px;
+  letter-spacing: 1px;
+}
+.osp-card {
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  background: #ffffff;
+  margin-bottom: 20px;
+  overflow: hidden;
+}
+.osp-card-head {
+  background: #f8fafc;
+  border-bottom: 1px solid #e5e7eb;
+  padding: 10px 16px;
+  font-weight: 700;
+}
+.osp-card-body { padding: 16px; }
+{{ custom_css }}
+</style>
+
+<div class="osp-wrap">
+  <div class="osp-hero">
+    <h1>{{ custom_heading|e }}</h1>
+    {% if custom_intro %}<p class="mb-0 text-muted">{{ custom_intro|e }}</p>{% endif %}
+  </div>
+
+  {% if coupon %}
+    <div class="osp-coupon-box">
+      <div>{{ coupon.title|e }}</div>
+      <div class="d-flex align-items-center gap-2">
+        <span class="osp-coupon-code" id="osp-code">{{ coupon.code|e }}</span>
+        <button type="button" class="btn btn-sm btn-warning" id="osp-copy-btn">{{ text_copy|e }}</button>
+      </div>
+    </div>
+  {% endif %}
+
+  {% if show_order_info %}
+    <div class="osp-card">
+      <div class="osp-card-head">Order Details</div>
+      <div class="osp-card-body">
+        <div class="row g-3">
+          <div class="col-sm-3"><strong>Order ID:</strong><br/>#{{ order_id }}</div>
+          <div class="col-sm-3"><strong>Date:</strong><br/>{{ date_added|e }}</div>
+          <div class="col-sm-3"><strong>Status:</strong><br/>{{ order_status|e }}</div>
+          <div class="col-sm-3"><strong>Payment:</strong><br/>{{ payment_method|e }}</div>
+          {% if shipping_method %}
+            <div class="col-sm-6"><strong>Shipping Method:</strong> {{ shipping_method|e }}</div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  {% endif %}
+
+  {% if show_addresses %}
+    <div class="row g-3 mb-3">
+      <div class="col-md-6">
+        <div class="osp-card h-100 mb-0">
+          <div class="osp-card-head">Payment Address</div>
+          <div class="osp-card-body">{{ payment_address|raw }}</div>
+        </div>
+      </div>
+      {% if shipping_address %}
+        <div class="col-md-6">
+          <div class="osp-card h-100 mb-0">
+            <div class="osp-card-head">Shipping Address</div>
+            <div class="osp-card-body">{{ shipping_address|raw }}</div>
+          </div>
+        </div>
+      {% endif %}
+    </div>
+  {% endif %}
+
+  {% if show_products %}
+    <div class="osp-card">
+      <div class="osp-card-head">Ordered Items</div>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead>
+            <tr>
+              {% if show_images %}<th style="width:76px;"></th>{% endif %}
+              <th>Product</th>
+              <th>Model</th>
+              <th class="text-end">Qty</th>
+              <th class="text-end">Price</th>
+              <th class="text-end">Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for p in products %}
+              <tr>
+                {% if show_images %}
+                  <td>{% if p.thumb %}<img src="{{ p.thumb|e }}" alt="{{ p.name|e }}" class="rounded border" width="52" height="52"/>{% endif %}</td>
+                {% endif %}
+                <td>
+                  <a href="{{ p.href|e }}">{{ p.name|e }}</a>
+                  {% for opt in p.options %}
+                    <div class="small text-muted">- {{ opt.name|e }}: {{ opt.value|e }}</div>
+                  {% endfor %}
+                </td>
+                <td>{{ p.model|e }}</td>
+                <td class="text-end">{{ p.quantity }}</td>
+                <td class="text-end">{{ p.price|e }}</td>
+                <td class="text-end">{{ p.total|e }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+          <tfoot>
+            {% for t in totals %}
+              <tr>
+                <td colspan="{{ show_images ? 5 : 4 }}" class="text-end"><strong>{{ t.title|e }}:</strong></td>
+                <td class="text-end">{{ t.text|e }}</td>
+              </tr>
+            {% endfor %}
+          </tfoot>
+        </table>
+      </div>
+    </div>
+  {% endif %}
+
+  {% if show_comment %}
+    <div class="osp-card">
+      <div class="osp-card-head">Order Comments</div>
+      <div class="osp-card-body">{{ comment|raw }}</div>
+    </div>
+  {% endif %}
+
+  {% if footer_note %}
+    <div class="alert alert-light border">{{ footer_note|e }}</div>
+  {% endif %}
+
+  {% if promoted %}
+    <div class="mt-4">
+      <h3 class="h5 mb-3">{{ promoted_title|e }}</h3>
+      <div class="row row-cols-2 row-cols-md-4 g-3">
+        {% for item in promoted %}
+          <div class="col">
+            <div class="card h-100">
+              <a href="{{ item.href|e }}"><img src="{{ item.thumb|e }}" alt="{{ item.name|e }}" class="card-img-top p-2"/></a>
+              <div class="card-body p-2 text-center">
+                <a href="{{ item.href|e }}" class="text-decoration-none fw-semibold d-block mb-1">{{ item.name|e }}</a>
+                {% if item.special %}
+                  <span class="text-danger fw-bold">{{ item.special|e }}</span> <del class="text-muted small">{{ item.price|e }}</del>
+                {% else %}
+                  <span class="fw-bold">{{ item.price|e }}</span>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  {% endif %}
+
+  <div class="text-end mt-4">
+    <a href="{{ continue_href|e }}" class="btn btn-primary">{{ text_continue|e }}</a>
+  </div>
+</div>
+
+<script type="text/javascript">
+(function() {
+  var btn = document.getElementById('osp-copy-btn');
+  if (!btn) return;
+  btn.addEventListener('click', function() {
+    var code = document.getElementById('osp-code').textContent;
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(code);
+    }
+    btn.textContent = '{{ text_copied|escape('js') }}';
+    setTimeout(function() { btn.textContent = '{{ text_copy|escape('js') }}'; }, 1600);
+  });
+})();
+</script>

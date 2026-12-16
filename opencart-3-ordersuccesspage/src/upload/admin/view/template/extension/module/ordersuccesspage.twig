@@ -1,0 +1,271 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="pull-right">
+        <button type="submit" form="form-module" data-toggle="tooltip" title="{{ button_save }}" class="btn btn-primary"><i class="fa fa-save"></i></button>
+        <a href="{{ cancel }}" data-toggle="tooltip" title="{{ button_cancel }}" class="btn btn-default"><i class="fa fa-reply"></i></a>
+      </div>
+      <h1>{{ heading_title }}</h1>
+      <ul class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+        <li><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+  <div class="container-fluid">
+    {% if error_warning %}
+    <div class="alert alert-danger alert-dismissible"><i class="fa fa-exclamation-circle"></i> {{ error_warning }}
+      <button type="button" class="close" data-dismiss="alert">&times;</button>
+    </div>
+    {% endif %}
+    {% if success %}
+    <div class="alert alert-success alert-dismissible"><i class="fa fa-check-circle"></i> {{ success }}
+      <button type="button" class="close" data-dismiss="alert">&times;</button>
+    </div>
+    {% endif %}
+
+    <div class="panel panel-default">
+      <div class="panel-body">
+        <div class="form-horizontal">
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="col-sm-2 control-label" for="input-store">{{ entry_store }}</label>
+            <div class="col-sm-4">
+              <select id="input-store" class="form-control">
+                {% for store in stores %}
+                <option value="{{ store.store_id }}"{% if store.store_id == store_id %} selected="selected"{% endif %}>{{ store.name }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel panel-default">
+      <div class="panel-heading"><h3 class="panel-title"><i class="fa fa-check-square-o"></i> {{ text_edit }}</h3></div>
+      <div class="panel-body">
+        <form action="{{ action }}" method="post" enctype="multipart/form-data" id="form-module" class="form-horizontal">
+          <input type="hidden" name="store_id" value="{{ store_id }}" />
+
+          <ul class="nav nav-tabs">
+            <li class="active"><a href="#tab-sections" data-toggle="tab">{{ tab_sections }}</a></li>
+            <li><a href="#tab-coupon-promo" data-toggle="tab">{{ tab_coupon_promo }}</a></li>
+            <li><a href="#tab-text" data-toggle="tab">{{ tab_text }}</a></li>
+          </ul>
+
+          <div class="tab-content" style="padding-top:15px;">
+            <div id="tab-sections" class="tab-pane active">
+              <div class="form-group">
+                <label class="col-sm-2 control-label" for="input-status">{{ entry_status }}</label>
+                <div class="col-sm-10">
+                  <select name="module_ordersuccesspage_status" id="input-status" class="form-control">
+                    <option value="1"{% if module_ordersuccesspage_status %} selected="selected"{% endif %}>{{ text_enabled }}</option>
+                    <option value="0"{% if not module_ordersuccesspage_status %} selected="selected"{% endif %}>{{ text_disabled }}</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="col-sm-2 control-label">{{ entry_show_order_info }}</label>
+                <div class="col-sm-10">
+                  <select name="module_ordersuccesspage_show_order_info" class="form-control">
+                    <option value="1"{% if module_ordersuccesspage_show_order_info %} selected="selected"{% endif %}>{{ text_yes }}</option>
+                    <option value="0"{% if not module_ordersuccesspage_show_order_info %} selected="selected"{% endif %}>{{ text_no }}</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="col-sm-2 control-label">{{ entry_show_addresses }}</label>
+                <div class="col-sm-10">
+                  <select name="module_ordersuccesspage_show_addresses" class="form-control">
+                    <option value="1"{% if module_ordersuccesspage_show_addresses %} selected="selected"{% endif %}>{{ text_yes }}</option>
+                    <option value="0"{% if not module_ordersuccesspage_show_addresses %} selected="selected"{% endif %}>{{ text_no }}</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="col-sm-2 control-label">{{ entry_show_products }}</label>
+                <div class="col-sm-10">
+                  <select name="module_ordersuccesspage_show_products" class="form-control">
+                    <option value="1"{% if module_ordersuccesspage_show_products %} selected="selected"{% endif %}>{{ text_yes }}</option>
+                    <option value="0"{% if not module_ordersuccesspage_show_products %} selected="selected"{% endif %}>{{ text_no }}</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="col-sm-2 control-label">{{ entry_show_images }}</label>
+                <div class="col-sm-10">
+                  <select name="module_ordersuccesspage_show_images" class="form-control">
+                    <option value="1"{% if module_ordersuccesspage_show_images %} selected="selected"{% endif %}>{{ text_yes }}</option>
+                    <option value="0"{% if not module_ordersuccesspage_show_images %} selected="selected"{% endif %}>{{ text_no }}</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="col-sm-2 control-label">{{ entry_show_comment }}</label>
+                <div class="col-sm-10">
+                  <select name="module_ordersuccesspage_show_comment" class="form-control">
+                    <option value="1"{% if module_ordersuccesspage_show_comment %} selected="selected"{% endif %}>{{ text_yes }}</option>
+                    <option value="0"{% if not module_ordersuccesspage_show_comment %} selected="selected"{% endif %}>{{ text_no }}</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="col-sm-2 control-label">{{ entry_date_format }}</label>
+                <div class="col-sm-4">
+                  <select name="module_ordersuccesspage_date_format" class="form-control">
+                    {% for fmt, label in date_formats %}
+                    <option value="{{ fmt }}"{% if module_ordersuccesspage_date_format == fmt %} selected="selected"{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="col-sm-2 control-label">{{ entry_custom_css }}</label>
+                <div class="col-sm-10">
+                  <textarea rows="5" name="module_ordersuccesspage_custom_css" class="form-control" style="font-family:monospace;" placeholder=".osp-wrap { max-width: 960px; }">{{ module_ordersuccesspage_custom_css|e }}</textarea>
+                  <p class="help-block">{{ help_custom_css }}</p>
+                </div>
+              </div>
+            </div>
+
+            <div id="tab-coupon-promo" class="tab-pane">
+              <div class="form-group">
+                <label class="col-sm-2 control-label">{{ entry_coupon_status }}</label>
+                <div class="col-sm-10">
+                  <select name="module_ordersuccesspage_coupon_status" class="form-control">
+                    <option value="1"{% if module_ordersuccesspage_coupon_status %} selected="selected"{% endif %}>{{ text_yes }}</option>
+                    <option value="0"{% if not module_ordersuccesspage_coupon_status %} selected="selected"{% endif %}>{{ text_no }}</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="col-sm-2 control-label">{{ entry_coupon_type }}</label>
+                <div class="col-sm-4">
+                  <select name="module_ordersuccesspage_coupon_type" class="form-control">
+                    <option value="P"{% if module_ordersuccesspage_coupon_type == 'P' %} selected="selected"{% endif %}>{{ text_percent }}</option>
+                    <option value="F"{% if module_ordersuccesspage_coupon_type == 'F' %} selected="selected"{% endif %}>{{ text_fixed }} ({{ currency }})</option>
+                  </select>
+                </div>
+                <label class="col-sm-2 control-label">{{ entry_coupon_discount }}</label>
+                <div class="col-sm-4">
+                  <input type="number" step="0.01" min="0.01" name="module_ordersuccesspage_coupon_discount" value="{{ module_ordersuccesspage_coupon_discount }}" class="form-control" />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="col-sm-2 control-label">{{ entry_coupon_min_total }}</label>
+                <div class="col-sm-4">
+                  <input type="number" step="0.01" min="0" name="module_ordersuccesspage_coupon_min_total" value="{{ module_ordersuccesspage_coupon_min_total }}" class="form-control" />
+                </div>
+                <label class="col-sm-2 control-label">{{ entry_coupon_days }}</label>
+                <div class="col-sm-4">
+                  <input type="number" min="1" max="365" name="module_ordersuccesspage_coupon_days" value="{{ module_ordersuccesspage_coupon_days }}" class="form-control" />
+                </div>
+              </div>
+
+              <hr />
+              <div class="form-group">
+                <label class="col-sm-2 control-label">{{ entry_show_related }}</label>
+                <div class="col-sm-4">
+                  <select name="module_ordersuccesspage_show_related" class="form-control">
+                    <option value="1"{% if module_ordersuccesspage_show_related %} selected="selected"{% endif %}>{{ text_yes }}</option>
+                    <option value="0"{% if not module_ordersuccesspage_show_related %} selected="selected"{% endif %}>{{ text_no }}</option>
+                  </select>
+                </div>
+                <label class="col-sm-2 control-label">{{ entry_promoted_limit }}</label>
+                <div class="col-sm-4">
+                  <input type="number" min="1" max="12" name="module_ordersuccesspage_promoted_limit" value="{{ module_ordersuccesspage_promoted_limit }}" class="form-control" />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="col-sm-2 control-label">{{ entry_promoted }}</label>
+                <div class="col-sm-10">
+                  <input type="text" id="input-osp-product" placeholder="Search promoted products..." class="form-control" />
+                  <div id="osp-products" class="well well-sm" style="height:120px;overflow:auto;margin-top:8px;">
+                    {% for p in promoted_products %}
+                    <div id="osp-product-{{ p.product_id }}"><i class="fa fa-minus-circle text-danger" style="cursor:pointer;"></i> {{ p.name|e }}<input type="hidden" name="module_ordersuccesspage_promoted[]" value="{{ p.product_id }}" /></div>
+                    {% endfor %}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div id="tab-text" class="tab-pane">
+              <div class="alert alert-info">{{ help_placeholders }}</div>
+              <ul class="nav nav-tabs">
+                {% for language in languages %}
+                <li{% if loop.first %} class="active"{% endif %}><a href="#osp-lang-{{ language.language_id }}" data-toggle="tab">{{ language.name }}</a></li>
+                {% endfor %}
+              </ul>
+              <div class="tab-content" style="padding-top:12px;">
+                {% for language in languages %}
+                  {% set t = module_ordersuccesspage_text[language.language_id] %}
+                  <div id="osp-lang-{{ language.language_id }}" class="tab-pane{% if loop.first %} active{% endif %}">
+                    <div class="form-group">
+                      <label class="col-sm-2 control-label">{{ entry_heading }}</label>
+                      <div class="col-sm-10"><input type="text" name="module_ordersuccesspage_text[{{ language.language_id }}][heading]" value="{{ t.heading|e }}" class="form-control" /></div>
+                    </div>
+                    <div class="form-group">
+                      <label class="col-sm-2 control-label">{{ entry_intro }}</label>
+                      <div class="col-sm-10"><textarea rows="3" name="module_ordersuccesspage_text[{{ language.language_id }}][intro]" class="form-control">{{ t.intro|e }}</textarea></div>
+                    </div>
+                    <div class="form-group">
+                      <label class="col-sm-2 control-label">{{ entry_coupon_text }}</label>
+                      <div class="col-sm-10"><input type="text" name="module_ordersuccesspage_text[{{ language.language_id }}][coupon_text]" value="{{ t.coupon_text|e }}" class="form-control" /></div>
+                    </div>
+                    <div class="form-group">
+                      <label class="col-sm-2 control-label">{{ entry_promo_title }}</label>
+                      <div class="col-sm-10"><input type="text" name="module_ordersuccesspage_text[{{ language.language_id }}][promo_title]" value="{{ t.promo_title|e }}" class="form-control" /></div>
+                    </div>
+                    <div class="form-group">
+                      <label class="col-sm-2 control-label">{{ entry_footer_note }}</label>
+                      <div class="col-sm-10"><textarea rows="3" name="module_ordersuccesspage_text[{{ language.language_id }}][footer_note]" class="form-control">{{ t.footer_note|e }}</textarea></div>
+                    </div>
+                  </div>
+                {% endfor %}
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="text/javascript">
+(function() {
+  $('#input-store').on('change', function() {
+    location = '{{ store_switch_url|escape('js') }}&store_id=' + encodeURIComponent(this.value);
+  });
+
+  $('#input-osp-product').autocomplete({
+    source: function(request, response) {
+      $.ajax({
+        url: '{{ product_autocomplete|escape('js') }}&filter_name=' + encodeURIComponent(request),
+        dataType: 'json',
+        success: function(json) {
+          response($.map(json, function(item) { return { label: item['name'], value: item['product_id'] }; }));
+        }
+      });
+    },
+    select: function(item) {
+      $('#osp-product-' + item['value']).remove();
+      $('#osp-products').append('<div id="osp-product-' + item['value'] + '"><i class="fa fa-minus-circle text-danger" style="cursor:pointer;"></i> ' + $('<div>').text(item['label']).html() + '<input type="hidden" name="module_ordersuccesspage_promoted[]" value="' + item['value'] + '" /></div>');
+      $('#input-osp-product').val('');
+    }
+  });
+  $('#osp-products').on('click', '.fa-minus-circle', function() { $(this).parent().remove(); });
+})();
+</script>
+{{ footer }}

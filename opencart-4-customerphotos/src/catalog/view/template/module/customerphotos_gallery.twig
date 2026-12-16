@@ -1,0 +1,55 @@
+{{ header }}
+<div id="customerphotos-gallery" class="container">
+  <ul class="breadcrumb">
+    {% for breadcrumb in breadcrumbs %}
+      <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+    {% endfor %}
+  </ul>
+  <div class="row">{{ column_left }}
+    <div id="content" class="col">{{ content_top }}
+      <h1>{{ heading_title|e }}</h1>
+
+      {% if tags %}
+        <div class="d-flex flex-wrap gap-2 mb-4">
+          <a href="{{ all_gallery_href|e }}" class="btn btn-sm {{ active_tag == '' ? 'btn-dark' : 'btn-outline-secondary' }}">All Tags</a>
+          {% for tag in tags %}
+            <a href="{{ tag.href|e }}" class="btn btn-sm {{ active_tag == tag.name ? 'btn-dark' : 'btn-outline-secondary' }}">#{{ tag.name|e }}</a>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      {% if photos %}
+        <div class="row row-cols-2 row-cols-md-4 g-3">
+          {% for p in photos %}
+            <div class="col">
+              <div class="card h-100 shadow-sm">
+                {% if p.thumb %}
+                  <a href="{{ p.full|e }}" target="_blank"><img src="{{ p.thumb|e }}" alt="{{ p.caption|default(p.author_name)|e }}" class="card-img-top" style="height:200px;object-fit:cover;"/></a>
+                {% elseif p.external_url %}
+                  <div class="card-body d-flex align-items-center justify-content-center bg-light" style="height:200px;">
+                    <a href="{{ p.external_url|e }}" target="_blank" class="btn btn-sm btn-outline-primary">View {{ p.source_type|capitalize|e }} Photo</a>
+                  </div>
+                {% endif %}
+                <div class="card-body p-2">
+                  <div class="fw-semibold small">{{ p.author_name|e }} <span class="badge bg-secondary">{{ p.source_type|e }}</span></div>
+                  {% if p.product_name %}<div class="small"><a href="{{ p.product_href|e }}">{{ p.product_name|e }}</a></div>{% endif %}
+                  {% if p.caption %}<div class="small text-muted mt-1">{{ p.caption|e }}</div>{% endif %}
+                  {% if p.tags %}
+                    <div class="mt-1">
+                      {% for t in p.tags %}
+                        <a href="{{ t.href|e }}" class="badge bg-light text-dark border text-decoration-none">#{{ t.name|e }}</a>
+                      {% endfor %}
+                    </div>
+                  {% endif %}
+                </div>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="alert alert-light border">{{ text_no_photos|e }}</div>
+      {% endif %}
+    {{ content_bottom }}</div>
+    {{ column_right }}</div>
+</div>
+{{ footer }}

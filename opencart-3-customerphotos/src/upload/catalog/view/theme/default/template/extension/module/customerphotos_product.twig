@@ -1,0 +1,104 @@
+<div class="well well-sm" style="margin-top:12px;">
+  <div class="clearfix" style="margin-bottom:12px;">
+    <div class="pull-left">
+      <h4 style="margin:0 0 4px;">{{ tab_title|e }}</h4>
+      {% if tags %}
+      <p class="small text-muted" style="margin:0;">
+        {{ tag_prompt|e }}
+        {% for tag in tags %}
+        <a href="{{ tag.href|e }}" class="label label-default" style="margin-right:4px;">{{ tag.name|e }}</a>
+        {% endfor %}
+      </p>
+      {% endif %}
+    </div>
+    <a href="{{ gallery_url|e }}" class="btn btn-default btn-xs pull-right">{{ text_view_all|e }}</a>
+  </div>
+
+  {% if photos %}
+  <div class="row">
+    {% for p in photos %}
+    <div class="col-xs-6 col-sm-3" style="margin-bottom:12px;">
+      <div class="thumbnail" style="margin-bottom:0;">
+        {% if p.thumb %}
+        <a href="{{ p.full|e }}" target="_blank"><img src="{{ p.thumb|e }}" alt="{{ p.caption|default(p.author_name)|e }}" style="height:160px;width:100%;object-fit:cover;" /></a>
+        {% elseif p.external_url %}
+        <div style="height:160px;display:flex;align-items:center;justify-content:center;background:#f8fafc;">
+          <a href="{{ p.external_url|e }}" target="_blank" class="btn btn-xs btn-primary">View {{ p.source_type|capitalize|e }} Post</a>
+        </div>
+        {% endif %}
+        <div class="caption">
+          <div class="small"><strong>{{ p.author_name|e }}</strong> <span class="label label-default">{{ p.source_type|e }}</span></div>
+          {% if p.caption %}<p class="small text-muted" style="margin:4px 0 0;">{{ p.caption|e }}</p>{% endif %}
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="text-muted">{{ text_no_photos|e }}</p>
+  {% endif %}
+
+  <form id="form-customerphotos" enctype="multipart/form-data" style="border-top:1px solid #ddd;padding-top:12px;margin-top:8px;">
+    <input type="hidden" name="product_id" value="{{ product_id }}" />
+    <div class="row">
+      <div class="col-sm-4 form-group">
+        <input type="text" name="author_name" value="{{ customer_name|e }}" placeholder="Your Name *" class="form-control input-sm" required="required" />
+      </div>
+      <div class="col-sm-4 form-group">
+        <select name="source_type" class="form-control input-sm">
+          <option value="upload">Upload Photo (max {{ max_size_mb }} MB)</option>
+          <option value="instagram">Instagram Photo URL</option>
+          <option value="twitter">Twitter / X Photo URL</option>
+        </select>
+      </div>
+      <div class="col-sm-4 form-group">
+        <input type="text" name="tags" value="{{ default_tags|e }}" placeholder="Tags" class="form-control input-sm" />
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-sm-6 form-group">
+        <input type="file" name="photo" accept="image/jpeg,image/png,image/webp" class="form-control input-sm" />
+      </div>
+      <div class="col-sm-6 form-group">
+        <input type="url" name="external_url" placeholder="Or paste Twitter/Instagram/Image URL (https://...)" class="form-control input-sm" />
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-sm-9 form-group">
+        <input type="text" name="caption" placeholder="Short caption (how you use this product)" class="form-control input-sm" />
+      </div>
+      <div class="col-sm-3 form-group">
+        <button type="submit" class="btn btn-primary btn-sm btn-block">{{ submit_btn|e }}</button>
+      </div>
+    </div>
+    <div id="cp-upload-alert"></div>
+  </form>
+</div>
+
+<script type="text/javascript">
+(function() {
+  var form = document.getElementById('form-customerphotos');
+  if (!form) return;
+  form.addEventListener('submit', function(e) {
+    e.preventDefault();
+    var alertBox = document.getElementById('cp-upload-alert');
+    var fd = new FormData(form);
+    fetch('{{ upload_url|escape('js') }}', { method: 'POST', body: fd })
+      .then(function(r) { return r.json(); })
+      .then(function(json) {
+        if (json.error) {
+          alertBox.innerHTML = '<div class="alert alert-danger" style="margin-bottom:0;">' + json.error + '</div>';
+          return;
+        }
+        alertBox.innerHTML = '<div class="alert alert-success" style="margin-bottom:0;">' + json.success + '</div>';
+        form.reset();
+        if (json.reload) {
+          setTimeout(function() { location.reload(); }, 900);
+        }
+      })
+      .catch(function() {
+        alertBox.innerHTML = '<div class="alert alert-danger" style="margin-bottom:0;">Upload failed. Please try again.</div>';
+      });
+  });
+})();
+</script>

@@ -1,0 +1,40 @@
+<div class="cp-widget {% if wrap_widget %}card mb-4{% else %}mb-4{% endif %}">
+  {% if wrap_widget %}
+    <div class="card-header d-flex justify-content-between align-items-center">
+      <strong>{{ heading_title|e }}</strong>
+      <a href="{{ gallery_href|e }}" class="small text-decoration-none">{{ text_view_all|e }}</a>
+    </div>
+    <div class="card-body">
+  {% else %}
+    <div class="d-flex justify-content-between align-items-center mb-2">
+      <h3 class="h5 mb-0">{{ heading_title|e }}</h3>
+      <a href="{{ gallery_href|e }}" class="small text-decoration-none">{{ text_view_all|e }}</a>
+    </div>
+  {% endif %}
+
+  <div class="row row-cols-2 row-cols-md-4 g-2">
+    {% for p in photos %}
+      <div class="col">
+        <div class="border rounded overflow-hidden h-100 bg-white">
+          {% if p.thumb %}
+            <a href="{{ p.product_href|default(p.full)|e }}">
+              <img src="{{ p.thumb|e }}" alt="{{ p.caption|default(p.author_name)|e }}" class="w-100" style="height:150px;object-fit:cover;"/>
+            </a>
+          {% elseif p.external_url %}
+            <div class="p-3 text-center bg-light" style="height:150px;display:flex;align-items:center;justify-content:center;">
+              <a href="{{ p.external_url|e }}" target="_blank" class="btn btn-sm btn-outline-primary">{{ p.source_type|capitalize|e }}</a>
+            </div>
+          {% endif %}
+          <div class="p-2 small">
+            <div class="fw-semibold text-truncate">{{ p.author_name|e }}</div>
+            {% if p.product_name %}<div class="text-muted text-truncate">{{ p.product_name|e }}</div>{% endif %}
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+
+  {% if wrap_widget %}
+    </div>
+  {% endif %}
+</div>

@@ -1,0 +1,256 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="float-end">
+        <button type="submit" form="form-module" data-bs-toggle="tooltip" title="{{ button_save }}" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i></button>
+        <a href="{{ back }}" data-bs-toggle="tooltip" title="{{ button_back }}" class="btn btn-light"><i class="fa-solid fa-reply"></i></a>
+      </div>
+      <h1>{{ heading_title }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    <div class="card mb-3">
+      <div class="card-body py-2">
+        <div class="row align-items-center">
+          <label for="input-store" class="col-sm-2 col-form-label fw-bold">{{ entry_store }}</label>
+          <div class="col-sm-4">
+            <select id="input-store" class="form-select">
+              {% for store in stores %}
+                <option value="{{ store.store_id }}"{% if store.store_id == store_id %} selected{% endif %}>{{ store.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><i class="fa-solid fa-ticket"></i> {{ text_edit }}</div>
+      <div class="card-body">
+        <form id="form-module" action="{{ save }}" method="post" data-oc-toggle="ajax">
+          <input type="hidden" name="store_id" value="{{ store_id }}"/>
+
+          <ul class="nav nav-tabs mb-3">
+            <li class="nav-item"><a href="#tab-coupon" data-bs-toggle="tab" class="nav-link active">{{ tab_coupon }}</a></li>
+            <li class="nav-item"><a href="#tab-banner-email" data-bs-toggle="tab" class="nav-link">{{ tab_banner_email }}</a></li>
+            <li class="nav-item"><a href="#tab-logs" data-bs-toggle="tab" class="nav-link">{{ tab_logs }}</a></li>
+          </ul>
+
+          <div class="tab-content">
+            <div id="tab-coupon" class="tab-pane active">
+              <div class="row mb-3">
+                <label class="col-sm-2 col-form-label" for="input-status">{{ entry_status }}</label>
+                <div class="col-sm-10">
+                  <div class="form-check form-switch form-switch-lg">
+                    <input type="hidden" name="module_signupcoupons_status" value="0"/>
+                    <input type="checkbox" name="module_signupcoupons_status" value="1" id="input-status" class="form-check-input"{% if module_signupcoupons_status %} checked{% endif %}/>
+                  </div>
+                </div>
+              </div>
+
+              <div class="row mb-3">
+                <label class="col-sm-2 col-form-label">{{ entry_discount_type }}</label>
+                <div class="col-sm-4">
+                  <select name="module_signupcoupons_discount_type" class="form-select">
+                    <option value="P"{% if module_signupcoupons_discount_type == 'P' %} selected{% endif %}>{{ text_percent }}</option>
+                    <option value="F"{% if module_signupcoupons_discount_type == 'F' %} selected{% endif %}>{{ text_fixed }} ({{ currency }})</option>
+                  </select>
+                </div>
+                <label class="col-sm-2 col-form-label">{{ entry_discount }}</label>
+                <div class="col-sm-4">
+                  <input type="number" step="0.01" min="0.01" name="module_signupcoupons_discount" value="{{ module_signupcoupons_discount }}" class="form-control"/>
+                </div>
+              </div>
+
+              <div class="row mb-3">
+                <label class="col-sm-2 col-form-label">{{ entry_min_total }}</label>
+                <div class="col-sm-4">
+                  <input type="number" step="0.01" min="0" name="module_signupcoupons_min_total" value="{{ module_signupcoupons_min_total }}" class="form-control"/>
+                </div>
+                <label class="col-sm-2 col-form-label">{{ entry_valid_days }}</label>
+                <div class="col-sm-4">
+                  <input type="number" min="1" max="365" name="module_signupcoupons_valid_days" value="{{ module_signupcoupons_valid_days }}" class="form-control"/>
+                </div>
+              </div>
+
+              <div class="row mb-3">
+                <label class="col-sm-2 col-form-label">{{ entry_prefix }}</label>
+                <div class="col-sm-4">
+                  <input type="text" maxlength="10" name="module_signupcoupons_prefix" value="{{ module_signupcoupons_prefix|e }}" class="form-control"/>
+                </div>
+                <label class="col-sm-2 col-form-label">{{ entry_auto_apply }}</label>
+                <div class="col-sm-4">
+                  <div class="form-check form-switch form-switch-lg">
+                    <input type="hidden" name="module_signupcoupons_auto_apply" value="0"/>
+                    <input type="checkbox" name="module_signupcoupons_auto_apply" value="1" class="form-check-input"{% if module_signupcoupons_auto_apply %} checked{% endif %}/>
+                  </div>
+                </div>
+              </div>
+
+              <div class="row mb-3">
+                <label class="col-sm-2 col-form-label">{{ entry_products }}</label>
+                <div class="col-sm-10">
+                  <input type="text" id="input-sc-product" data-oc-target="autocomplete-sc-product" placeholder="Search products..." class="form-control" autocomplete="off"/>
+                  <ul id="autocomplete-sc-product" class="dropdown-menu"></ul>
+                  <div id="sc-products" class="form-control mt-2" style="min-height:80px;height:auto;max-height:160px;overflow:auto;">
+                    {% for p in selected_products %}
+                      <div id="sc-product-{{ p.product_id }}"><i class="fa-solid fa-minus-circle text-danger cursor-pointer"></i> {{ p.name|e }}<input type="hidden" name="module_signupcoupons_products[]" value="{{ p.product_id }}"/></div>
+                    {% endfor %}
+                  </div>
+                </div>
+              </div>
+
+              <div class="row mb-3">
+                <label class="col-sm-2 col-form-label">{{ entry_categories }}</label>
+                <div class="col-sm-10">
+                  <input type="text" id="input-sc-category" data-oc-target="autocomplete-sc-category" placeholder="Search categories..." class="form-control" autocomplete="off"/>
+                  <ul id="autocomplete-sc-category" class="dropdown-menu"></ul>
+                  <div id="sc-categories" class="form-control mt-2" style="min-height:80px;height:auto;max-height:160px;overflow:auto;">
+                    {% for c in selected_categories %}
+                      <div id="sc-category-{{ c.category_id }}"><i class="fa-solid fa-minus-circle text-danger cursor-pointer"></i> {{ c.name|e }}<input type="hidden" name="module_signupcoupons_categories[]" value="{{ c.category_id }}"/></div>
+                    {% endfor %}
+                  </div>
+                  <div class="form-text">{{ help_scope }}</div>
+                </div>
+              </div>
+            </div>
+
+            <div id="tab-banner-email" class="tab-pane">
+              <div class="row mb-3">
+                <label class="col-sm-2 col-form-label">{{ entry_bar_status }}</label>
+                <div class="col-sm-4">
+                  <div class="form-check form-switch form-switch-lg">
+                    <input type="hidden" name="module_signupcoupons_bar_status" value="0"/>
+                    <input type="checkbox" name="module_signupcoupons_bar_status" value="1" class="form-check-input"{% if module_signupcoupons_bar_status %} checked{% endif %}/>
+                  </div>
+                </div>
+                <label class="col-sm-2 col-form-label">{{ entry_bar_hide_auth }}</label>
+                <div class="col-sm-4">
+                  <div class="form-check form-switch form-switch-lg">
+                    <input type="hidden" name="module_signupcoupons_bar_hide_auth" value="0"/>
+                    <input type="checkbox" name="module_signupcoupons_bar_hide_auth" value="1" class="form-check-input"{% if module_signupcoupons_bar_hide_auth %} checked{% endif %}/>
+                  </div>
+                </div>
+              </div>
+
+              <div class="row mb-3">
+                <label class="col-sm-2 col-form-label">{{ entry_bar_bg }}</label>
+                <div class="col-sm-2"><input type="color" name="module_signupcoupons_bar_bg" value="{{ module_signupcoupons_bar_bg }}" class="form-control form-control-color w-100"/></div>
+                <label class="col-sm-2 col-form-label">{{ entry_bar_color }}</label>
+                <div class="col-sm-2"><input type="color" name="module_signupcoupons_bar_color" value="{{ module_signupcoupons_bar_color }}" class="form-control form-control-color w-100"/></div>
+                <label class="col-sm-2 col-form-label">{{ entry_bar_border }}</label>
+                <div class="col-sm-2"><input type="color" name="module_signupcoupons_bar_border" value="{{ module_signupcoupons_bar_border }}" class="form-control form-control-color w-100"/></div>
+              </div>
+
+              <hr/>
+              <div class="alert alert-info py-2 small">{{ help_placeholders }}</div>
+              <ul class="nav nav-tabs mb-3">
+                {% for language in languages %}
+                  <li class="nav-item"><a href="#sc-lang-{{ language.language_id }}" data-bs-toggle="tab" class="nav-link{% if loop.first %} active{% endif %}">{{ language.name }}</a></li>
+                {% endfor %}
+              </ul>
+              <div class="tab-content">
+                {% for language in languages %}
+                  {% set t = module_signupcoupons_text[language.language_id] %}
+                  <div id="sc-lang-{{ language.language_id }}" class="tab-pane{% if loop.first %} active{% endif %}">
+                    <div class="row mb-2">
+                      <label class="col-sm-2 col-form-label">{{ entry_bar_text }}</label>
+                      <div class="col-sm-10"><input type="text" name="module_signupcoupons_text[{{ language.language_id }}][bar_text]" value="{{ t.bar_text|e }}" class="form-control"/></div>
+                    </div>
+                    <div class="row mb-2">
+                      <label class="col-sm-2 col-form-label">{{ entry_bar_btn }}</label>
+                      <div class="col-sm-10"><input type="text" name="module_signupcoupons_text[{{ language.language_id }}][bar_btn]" value="{{ t.bar_btn|e }}" class="form-control"/></div>
+                    </div>
+                    <div class="row mb-2">
+                      <label class="col-sm-2 col-form-label">{{ entry_email_subject }}</label>
+                      <div class="col-sm-10"><input type="text" name="module_signupcoupons_text[{{ language.language_id }}][email_subject]" value="{{ t.email_subject|e }}" class="form-control"/></div>
+                    </div>
+                    <div class="row mb-2">
+                      <label class="col-sm-2 col-form-label">{{ entry_email_body }}</label>
+                      <div class="col-sm-10"><textarea rows="6" name="module_signupcoupons_text[{{ language.language_id }}][email_body]" class="form-control">{{ t.email_body|e }}</textarea></div>
+                    </div>
+                  </div>
+                {% endfor %}
+              </div>
+            </div>
+
+            <div id="tab-logs" class="tab-pane">
+              <table class="table table-bordered table-hover">
+                <thead>
+                  <tr><th>Customer</th><th>Email</th><th>Coupon Code</th><th>Used</th><th>Created</th><th>Expires</th></tr>
+                </thead>
+                <tbody>
+                  {% if logs %}
+                    {% for log in logs %}
+                      <tr>
+                        <td><a href="{{ log.customer_href }}">{{ log.customer_name|e }}</a></td>
+                        <td>{{ log.email|e }}</td>
+                        <td><code>{{ log.code|e }}</code></td>
+                        <td>{{ log.used }}</td>
+                        <td>{{ log.date_added|e }}</td>
+                        <td>{{ log.date_end|e }}</td>
+                      </tr>
+                    {% endfor %}
+                  {% else %}
+                    <tr><td colspan="6" class="text-center text-muted py-4">No signup coupons issued yet for this store.</td></tr>
+                  {% endif %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="text/javascript">
+(function() {
+  $('#input-store').on('change', function() {
+    location = '{{ store_switch_url|escape('js') }}&store_id=' + encodeURIComponent(this.value);
+  });
+
+  $('#input-sc-product').autocomplete({
+    source: function(request, response) {
+      $.ajax({
+        url: '{{ product_autocomplete|escape('js') }}&filter_name=' + encodeURIComponent(request),
+        dataType: 'json',
+        success: function(json) {
+          response($.map(json, function(item) { return { label: item.name, value: item.product_id }; }));
+        }
+      });
+    },
+    select: function(item) {
+      $('#sc-product-' + item.value).remove();
+      $('#sc-products').append('<div id="sc-product-' + item.value + '"><i class="fa-solid fa-minus-circle text-danger cursor-pointer"></i> ' + $('<div>').text(item.label).html() + '<input type="hidden" name="module_signupcoupons_products[]" value="' + item.value + '"/></div>');
+      $('#input-sc-product').val('');
+    }
+  });
+  $('#sc-products').on('click', '.fa-minus-circle', function() { $(this).parent().remove(); });
+
+  $('#input-sc-category').autocomplete({
+    source: function(request, response) {
+      $.ajax({
+        url: '{{ category_autocomplete|escape('js') }}&filter_name=' + encodeURIComponent(request),
+        dataType: 'json',
+        success: function(json) {
+          response($.map(json, function(item) { return { label: item.name, value: item.category_id }; }));
+        }
+      });
+    },
+    select: function(item) {
+      $('#sc-category-' + item.value).remove();
+      $('#sc-categories').append('<div id="sc-category-' + item.value + '"><i class="fa-solid fa-minus-circle text-danger cursor-pointer"></i> ' + $('<div>').text(item.label).html() + '<input type="hidden" name="module_signupcoupons_categories[]" value="' + item.value + '"/></div>');
+      $('#input-sc-category').val('');
+    }
+  });
+  $('#sc-categories').on('click', '.fa-minus-circle', function() { $(this).parent().remove(); });
+})();
+</script>
+{{ footer }}

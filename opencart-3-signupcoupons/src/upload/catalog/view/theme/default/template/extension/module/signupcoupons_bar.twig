@@ -1,0 +1,22 @@
+<div id="signupcoupons-bar" style="background:{{ bg|e }};color:{{ color|e }};border-bottom:3px solid {{ border|e }};padding:10px 16px;font-size:14px;display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;position:relative;z-index:1030;">
+  <span>{{ message|e }}</span>
+  {% if btn_text and btn_href %}
+    <a href="{{ btn_href|e }}" style="background:{{ border|e }};color:{{ bg|e }};padding:5px 14px;border-radius:999px;font-weight:700;text-decoration:none;font-size:13px;">{{ btn_text|e }}</a>
+  {% endif %}
+  {% if not is_welcome %}
+    <button type="button" id="signupcoupons-close" aria-label="Close" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:0;color:{{ color|e }};font-size:18px;line-height:1;cursor:pointer;opacity:0.8;">&times;</button>
+  {% endif %}
+</div>
+{% if not is_welcome %}
+<script type="text/javascript">
+(function() {
+  var btn = document.getElementById('signupcoupons-close');
+  if (!btn) return;
+  btn.addEventListener('click', function() {
+    var bar = document.getElementById('signupcoupons-bar');
+    if (bar) bar.parentNode.removeChild(bar);
+    document.cookie = 'oc_signupcoupons_hide=1; path=/; max-age=86400; SameSite=Lax';
+  });
+})();
+</script>
+{% endif %}

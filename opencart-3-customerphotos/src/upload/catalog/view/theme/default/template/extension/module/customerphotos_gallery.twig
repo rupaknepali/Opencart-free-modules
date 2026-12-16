@@ -1,0 +1,62 @@
+{{ header }}
+<div id="customerphotos-gallery" class="container">
+  <ul class="breadcrumb">
+    {% for breadcrumb in breadcrumbs %}
+    <li><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+    {% endfor %}
+  </ul>
+  <div class="row">{{ column_left }}
+    {% if column_left and column_right %}
+    {% set class = 'col-sm-6' %}
+    {% elseif column_left or column_right %}
+    {% set class = 'col-sm-9' %}
+    {% else %}
+    {% set class = 'col-sm-12' %}
+    {% endif %}
+    <div id="content" class="{{ class }}">{{ content_top }}
+      <h1>{{ heading_title|e }}</h1>
+
+      {% if tags %}
+      <div style="margin-bottom:15px;">
+        <a href="{{ all_gallery_href|e }}" class="btn btn-sm {{ active_tag == '' ? 'btn-primary' : 'btn-default' }}">All Tags</a>
+        {% for tag in tags %}
+        <a href="{{ tag.href|e }}" class="btn btn-sm {{ active_tag == tag.name ? 'btn-primary' : 'btn-default' }}">#{{ tag.name|e }}</a>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      {% if photos %}
+      <div class="row">
+        {% for p in photos %}
+        <div class="col-xs-6 col-sm-3" style="margin-bottom:16px;">
+          <div class="thumbnail" style="margin-bottom:0;">
+            {% if p.thumb %}
+            <a href="{{ p.full|e }}" target="_blank"><img src="{{ p.thumb|e }}" alt="{{ p.caption|default(p.author_name)|e }}" style="height:190px;width:100%;object-fit:cover;" /></a>
+            {% elseif p.external_url %}
+            <div style="height:190px;display:flex;align-items:center;justify-content:center;background:#f8fafc;">
+              <a href="{{ p.external_url|e }}" target="_blank" class="btn btn-sm btn-primary">View {{ p.source_type|capitalize|e }} Photo</a>
+            </div>
+            {% endif %}
+            <div class="caption">
+              <div class="small"><strong>{{ p.author_name|e }}</strong> <span class="label label-default">{{ p.source_type|e }}</span></div>
+              {% if p.product_name %}<div class="small"><a href="{{ p.product_href|e }}">{{ p.product_name|e }}</a></div>{% endif %}
+              {% if p.caption %}<p class="small text-muted" style="margin:4px 0 0;">{{ p.caption|e }}</p>{% endif %}
+              {% if p.tags %}
+              <div style="margin-top:6px;">
+                {% for t in p.tags %}
+                <a href="{{ t.href|e }}" class="label label-info" style="margin-right:3px;">#{{ t.name|e }}</a>
+                {% endfor %}
+              </div>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="alert alert-info">{{ text_no_photos|e }}</div>
+      {% endif %}
+    {{ content_bottom }}</div>
+    {{ column_right }}</div>
+</div>
+{{ footer }}

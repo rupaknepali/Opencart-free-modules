@@ -1,0 +1,197 @@
+<style>
+.pnp-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 10px 0 14px;
+  position: relative;
+  z-index: 20;
+}
+.pnp-nav-meta {
+  font-size: 12px;
+  color: #6b7280;
+  font-weight: 500;
+}
+.pnp-btn-wrap {
+  position: relative;
+  display: inline-flex;
+}
+.pnp-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none !important;
+  font-weight: 600;
+  font-size: 13px;
+  line-height: 1.2;
+  transition: all 0.18s ease;
+}
+.pnp-btn.is-disabled {
+  opacity: 0.38;
+  pointer-events: none;
+}
+.pnp-skin-classic {
+  padding: 8px 12px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+}
+.pnp-skin-classic .pnp-btn {
+  padding: 6px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 4px;
+  background: #ffffff;
+  color: #1e293b;
+}
+.pnp-skin-classic .pnp-btn:hover {
+  border-color: #229ac8;
+  color: #229ac8;
+}
+.pnp-skin-modern .pnp-btn {
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #111827;
+  border: 1px solid #e5e7eb;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+}
+.pnp-skin-modern .pnp-btn:hover {
+  background: #111827;
+  color: #ffffff;
+  border-color: #111827;
+}
+.pnp-skin-minimal {
+  border-bottom: 1px solid #e5e7eb;
+  padding-bottom: 8px;
+}
+.pnp-skin-minimal .pnp-btn {
+  padding: 4px 6px;
+  color: #374151;
+}
+.pnp-skin-minimal .pnp-btn:hover {
+  color: #229ac8;
+}
+.pnp-pos-floating .pnp-btn-wrap {
+  position: fixed;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 1040;
+}
+.pnp-pos-floating .pnp-btn-wrap.pnp-prev { left: 16px; }
+.pnp-pos-floating .pnp-btn-wrap.pnp-next { right: 16px; }
+.pnp-pos-floating .pnp-nav-meta { display: none; }
+.pnp-tooltip {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 0;
+  width: 240px;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 10px;
+  box-shadow: 0 14px 30px rgba(15, 23, 42, 0.16);
+  display: none;
+  align-items: center;
+  gap: 10px;
+  z-index: 1050;
+  pointer-events: none;
+}
+.pnp-next .pnp-tooltip {
+  left: auto;
+  right: 0;
+}
+.pnp-pos-floating .pnp-tooltip {
+  bottom: auto;
+  top: 50%;
+  transform: translateY(-50%);
+  left: calc(100% + 10px);
+}
+.pnp-pos-floating .pnp-next .pnp-tooltip {
+  left: auto;
+  right: calc(100% + 10px);
+}
+.pnp-btn-wrap:hover .pnp-tooltip,
+.pnp-btn-wrap:focus-within .pnp-tooltip {
+  display: flex;
+}
+.pnp-tooltip-img {
+  flex: none;
+  border-radius: 6px;
+  object-fit: cover;
+  border: 1px solid #f1f5f9;
+}
+.pnp-tooltip-info { min-width: 0; }
+.pnp-tooltip-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: #111827;
+  line-height: 1.3;
+  overflow: hidden;
+}
+.pnp-tooltip-price {
+  font-size: 12px;
+  font-weight: 700;
+  color: #229ac8;
+  margin-top: 4px;
+}
+@media (max-width: 767px) {
+  .pnp-pos-floating .pnp-btn-wrap { position: static; transform: none; }
+  .pnp-tooltip { display: none !important; }
+}
+{{ custom_css }}
+</style>
+
+<nav class="pnp-nav pnp-skin-{{ skin|e }} pnp-pos-{{ position|e }}" aria-label="Product navigation">
+  <div class="pnp-btn-wrap pnp-prev">
+    {% if prev %}
+      <a href="{{ prev.href|e }}" class="pnp-btn">
+        <span aria-hidden="true">&larr;</span>
+        <span>{{ text_prev|e }}</span>
+      </a>
+      {% if tooltip %}
+        <div class="pnp-tooltip" role="tooltip">
+          {% if show_image and prev.thumb %}
+            <img src="{{ prev.thumb|e }}" alt="{{ prev.name|e }}" width="{{ image_width }}" height="{{ image_height }}" class="pnp-tooltip-img" />
+          {% endif %}
+          <div class="pnp-tooltip-info">
+            <div class="pnp-tooltip-name">{{ prev.name|e }}</div>
+            {% if prev.price %}<div class="pnp-tooltip-price">{{ prev.price|e }}</div>{% endif %}
+          </div>
+        </div>
+      {% endif %}
+    {% else %}
+      <span class="pnp-btn is-disabled" aria-disabled="true">
+        <span aria-hidden="true">&larr;</span>
+        <span>{{ text_prev|e }}</span>
+      </span>
+    {% endif %}
+  </div>
+
+  <div class="pnp-nav-meta">{{ index_label|e }}</div>
+
+  <div class="pnp-btn-wrap pnp-next">
+    {% if next %}
+      <a href="{{ next.href|e }}" class="pnp-btn">
+        <span>{{ text_next|e }}</span>
+        <span aria-hidden="true">&rarr;</span>
+      </a>
+      {% if tooltip %}
+        <div class="pnp-tooltip" role="tooltip">
+          {% if show_image and next.thumb %}
+            <img src="{{ next.thumb|e }}" alt="{{ next.name|e }}" width="{{ image_width }}" height="{{ image_height }}" class="pnp-tooltip-img" />
+          {% endif %}
+          <div class="pnp-tooltip-info">
+            <div class="pnp-tooltip-name">{{ next.name|e }}</div>
+            {% if next.price %}<div class="pnp-tooltip-price">{{ next.price|e }}</div>{% endif %}
+          </div>
+        </div>
+      {% endif %}
+    {% else %}
+      <span class="pnp-btn is-disabled" aria-disabled="true">
+        <span>{{ text_next|e }}</span>
+        <span aria-hidden="true">&rarr;</span>
+      </span>
+    {% endif %}
+  </div>
+</nav>

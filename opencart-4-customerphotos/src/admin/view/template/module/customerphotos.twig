@@ -1,0 +1,338 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="float-end">
+        <a href="{{ catalog_gallery_url }}" target="_blank" class="btn btn-info"><i class="fa-solid fa-images"></i> View Tag Gallery</a>
+        <button type="submit" form="form-module" data-bs-toggle="tooltip" title="{{ button_save }}" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i></button>
+        <a href="{{ back }}" data-bs-toggle="tooltip" title="{{ button_back }}" class="btn btn-light"><i class="fa-solid fa-reply"></i></a>
+      </div>
+      <h1>{{ heading_title }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    <div class="card mb-3">
+      <div class="card-body py-2">
+        <div class="row align-items-center">
+          <label for="input-store" class="col-sm-2 col-form-label fw-bold">{{ entry_store }}</label>
+          <div class="col-sm-4">
+            <select id="input-store" class="form-select">
+              {% for store in stores %}
+                <option value="{{ store.store_id }}"{% if store.store_id == store_id %} selected{% endif %}>{{ store.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><i class="fa-solid fa-camera"></i> {{ text_edit }}</div>
+      <div class="card-body">
+        <ul class="nav nav-tabs mb-3">
+          <li class="nav-item"><a href="#tab-moderation" data-bs-toggle="tab" class="nav-link active">{{ tab_moderation }}</a></li>
+          <li class="nav-item"><a href="#tab-settings" data-bs-toggle="tab" class="nav-link">{{ tab_settings }}</a></li>
+        </ul>
+
+        <div class="tab-content">
+          <div id="tab-moderation" class="tab-pane active">
+            <div class="border rounded p-3 mb-4 bg-light-subtle">
+              <h5 class="mb-3">Add Customer / Social Photo Manually</h5>
+              <form id="form-add-photo" enctype="multipart/form-data">
+                <div class="row g-2">
+                  <div class="col-md-3">
+                    <label class="form-label small">Product</label>
+                    <input type="text" id="input-cp-product-name" data-oc-target="autocomplete-cp-product" class="form-control form-control-sm" placeholder="Type product name (optional)" autocomplete="off"/>
+                    <ul id="autocomplete-cp-product" class="dropdown-menu"></ul>
+                    <input type="hidden" name="product_id" id="input-cp-product-id" value="0"/>
+                  </div>
+                  <div class="col-md-2">
+                    <label class="form-label small">Source</label>
+                    <select name="source_type" class="form-select form-select-sm">
+                      <option value="upload">Direct Upload</option>
+                      <option value="instagram">Instagram</option>
+                      <option value="twitter">Twitter / X</option>
+                    </select>
+                  </div>
+                  <div class="col-md-3">
+                    <label class="form-label small">Upload Image</label>
+                    <input type="file" name="photo" accept="image/jpeg,image/png,image/webp" class="form-control form-control-sm"/>
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label small">Or Image / Social Post URL</label>
+                    <input type="url" name="external_url" class="form-control form-control-sm" placeholder="https://..."/>
+                  </div>
+                  <div class="col-md-3">
+                    <label class="form-label small">Author</label>
+                    <input type="text" name="author_name" class="form-control form-control-sm" placeholder="Customer name"/>
+                  </div>
+                  <div class="col-md-3">
+                    <label class="form-label small">Tags (comma-separated)</label>
+                    <input type="text" name="tags" class="form-control form-control-sm" placeholder="iphone, myshop"/>
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label small">Caption</label>
+                    <input type="text" name="caption" class="form-control form-control-sm" placeholder="Short caption"/>
+                  </div>
+                  <div class="col-md-2 d-flex align-items-end">
+                    <button type="submit" class="btn btn-sm btn-primary w-100"><i class="fa-solid fa-plus"></i> Add Photo</button>
+                  </div>
+                </div>
+              </form>
+            </div>
+
+            <div class="mb-2 d-flex gap-2">
+              <a href="{{ store_switch_url }}&store_id={{ store_id }}" class="btn btn-sm {{ filter_status is null ? 'btn-dark' : 'btn-outline-secondary' }}">All</a>
+              <a href="{{ store_switch_url }}&store_id={{ store_id }}&filter_status=0" class="btn btn-sm {{ filter_status == 0 and filter_status is not null ? 'btn-warning' : 'btn-outline-secondary' }}">Pending</a>
+              <a href="{{ store_switch_url }}&store_id={{ store_id }}&filter_status=1" class="btn btn-sm {{ filter_status == 1 ? 'btn-success' : 'btn-outline-secondary' }}">Approved</a>
+              <a href="{{ store_switch_url }}&store_id={{ store_id }}&filter_status=2" class="btn btn-sm {{ filter_status == 2 ? 'btn-danger' : 'btn-outline-secondary' }}">Excluded</a>
+            </div>
+
+            <table class="table table-bordered table-hover align-middle">
+              <thead>
+                <tr>
+                  <th style="width:90px;">Photo</th>
+                  <th>Product &amp; Caption</th>
+                  <th>Author / Source</th>
+                  <th>Tags</th>
+                  <th>Status</th>
+                  <th style="width:230px;" class="text-end">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% if photos %}
+                  {% for p in photos %}
+                    <tr>
+                      <td>
+                        {% if p.thumb %}
+                          <img src="{{ p.thumb }}" alt="" class="img-thumbnail" style="width:72px;height:72px;object-fit:cover;"/>
+                        {% elseif p.external_url %}
+                          <a href="{{ p.external_url|e }}" target="_blank" class="btn btn-sm btn-outline-primary">Link</a>
+                        {% endif %}
+                      </td>
+                      <td>
+                        <strong>{{ p.product_name|e }}</strong>
+                        {% if p.caption %}<div class="small text-muted">{{ p.caption|e }}</div>{% endif %}
+                        {% if p.external_url %}<div class="small"><a href="{{ p.external_url|e }}" target="_blank">{{ p.external_url|e }}</a></div>{% endif %}
+                      </td>
+                      <td>
+                        <div>{{ p.author_name|e }}</div>
+                        <span class="badge bg-secondary">{{ p.source_type|e }}</span>
+                      </td>
+                      <td><span class="small font-monospace">{{ p.tags|e }}</span></td>
+                      <td>
+                        {% if p.status == 1 %}
+                          <span class="badge bg-success">{{ text_approved }}</span>
+                        {% elseif p.status == 2 %}
+                          <span class="badge bg-danger">{{ text_excluded }}</span>
+                        {% else %}
+                          <span class="badge bg-warning text-dark">{{ text_pending }}</span>
+                        {% endif %}
+                        <div class="small mt-1">{{ p.layout_visible ? 'In Layouts' : 'Hidden from Layouts' }}</div>
+                      </td>
+                      <td class="text-end">
+                        <div class="btn-group btn-group-sm">
+                          <button type="button" class="btn btn-success btn-mod" data-id="{{ p.photo_id }}" data-action="approve" title="Approve"><i class="fa-solid fa-check"></i></button>
+                          <button type="button" class="btn btn-warning btn-mod" data-id="{{ p.photo_id }}" data-action="exclude" title="Exclude"><i class="fa-solid fa-ban"></i></button>
+                          <button type="button" class="btn btn-info btn-mod" data-id="{{ p.photo_id }}" data-action="toggle_layout" title="Toggle Layout Visibility"><i class="fa-solid fa-table-cells"></i></button>
+                          <button type="button" class="btn btn-danger btn-mod" data-id="{{ p.photo_id }}" data-action="delete" title="Delete"><i class="fa-solid fa-trash"></i></button>
+                        </div>
+                      </td>
+                    </tr>
+                  {% endfor %}
+                {% else %}
+                  <tr><td colspan="6" class="text-center text-muted py-4">No photos found for this filter.</td></tr>
+                {% endif %}
+              </tbody>
+            </table>
+          </div>
+
+          <div id="tab-settings" class="tab-pane">
+            <form id="form-module" action="{{ save }}" method="post" data-oc-toggle="ajax">
+              <input type="hidden" name="store_id" value="{{ store_id }}"/>
+
+              <div class="row mb-3">
+                <label class="col-sm-2 col-form-label" for="input-status">{{ entry_status }}</label>
+                <div class="col-sm-10">
+                  <div class="form-check form-switch form-switch-lg">
+                    <input type="hidden" name="module_customerphotos_status" value="0"/>
+                    <input type="checkbox" name="module_customerphotos_status" value="1" id="input-status" class="form-check-input"{% if module_customerphotos_status %} checked{% endif %}/>
+                  </div>
+                </div>
+              </div>
+
+              <div class="row mb-3">
+                <label class="col-sm-2 col-form-label">{{ entry_auto_approve }}</label>
+                <div class="col-sm-10">
+                  <div class="form-check form-switch form-switch-lg">
+                    <input type="hidden" name="module_customerphotos_auto_approve" value="0"/>
+                    <input type="checkbox" name="module_customerphotos_auto_approve" value="1" class="form-check-input"{% if module_customerphotos_auto_approve %} checked{% endif %}/>
+                  </div>
+                </div>
+              </div>
+
+              <div class="row mb-3">
+                <label class="col-sm-2 col-form-label">{{ entry_auto_tag_source }}</label>
+                <div class="col-sm-10">
+                  <select name="module_customerphotos_auto_tag_source" class="form-select">
+                    <option value="name"{% if module_customerphotos_auto_tag_source == 'name' %} selected{% endif %}>{{ text_tag_name }}</option>
+                    <option value="model"{% if module_customerphotos_auto_tag_source == 'model' %} selected{% endif %}>{{ text_tag_model }}</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="row mb-3">
+                <label class="col-sm-2 col-form-label">{{ entry_short_tag_status }}</label>
+                <div class="col-sm-10">
+                  <div class="form-check form-switch form-switch-lg">
+                    <input type="hidden" name="module_customerphotos_short_tag_status" value="0"/>
+                    <input type="checkbox" name="module_customerphotos_short_tag_status" value="1" class="form-check-input"{% if module_customerphotos_short_tag_status %} checked{% endif %}/>
+                  </div>
+                </div>
+              </div>
+
+              <div class="row mb-3">
+                <label class="col-sm-2 col-form-label">{{ entry_short_tag }}</label>
+                <div class="col-sm-10">
+                  <input type="text" name="module_customerphotos_short_tag" value="{{ module_customerphotos_short_tag|e }}" class="form-control" placeholder="myshop"/>
+                </div>
+              </div>
+
+              <div class="row mb-3">
+                <label class="col-sm-2 col-form-label">{{ entry_display_mode }}</label>
+                <div class="col-sm-10">
+                  <select name="module_customerphotos_display_mode" class="form-select">
+                    <option value="tab"{% if module_customerphotos_display_mode == 'tab' %} selected{% endif %}>{{ text_mode_tab }}</option>
+                    <option value="standalone"{% if module_customerphotos_display_mode == 'standalone' %} selected{% endif %}>{{ text_mode_standalone }}</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="row mb-3">
+                <label class="col-sm-2 col-form-label">{{ entry_max_size_mb }}</label>
+                <div class="col-sm-10">
+                  <input type="number" min="1" max="20" name="module_customerphotos_max_size_mb" value="{{ module_customerphotos_max_size_mb }}" class="form-control"/>
+                </div>
+              </div>
+
+              <hr/>
+              <h5>Layout Widget Settings (Design &gt; Layouts)</h5>
+              <div class="row mb-3">
+                <label class="col-sm-2 col-form-label">{{ entry_widget_title }}</label>
+                <div class="col-sm-10"><input type="text" name="module_customerphotos_widget_title" value="{{ module_customerphotos_widget_title|e }}" class="form-control"/></div>
+              </div>
+              <div class="row mb-3">
+                <label class="col-sm-2 col-form-label">{{ entry_widget_limit }}</label>
+                <div class="col-sm-10"><input type="number" min="1" max="48" name="module_customerphotos_widget_limit" value="{{ module_customerphotos_widget_limit }}" class="form-control"/></div>
+              </div>
+              <div class="row mb-3">
+                <label class="col-sm-2 col-form-label">{{ entry_widget_tag }}</label>
+                <div class="col-sm-10">
+                  <input type="text" name="module_customerphotos_widget_tag" value="{{ module_customerphotos_widget_tag|e }}" class="form-control" placeholder="Optional tag filter"/>
+                  <div class="form-text">{{ help_widget_tag }}</div>
+                </div>
+              </div>
+              <div class="row mb-3">
+                <label class="col-sm-2 col-form-label">{{ entry_widget_wrap }}</label>
+                <div class="col-sm-10">
+                  <div class="form-check form-switch form-switch-lg">
+                    <input type="hidden" name="module_customerphotos_widget_wrap" value="0"/>
+                    <input type="checkbox" name="module_customerphotos_widget_wrap" value="1" class="form-check-input"{% if module_customerphotos_widget_wrap %} checked{% endif %}/>
+                  </div>
+                </div>
+              </div>
+              <div class="row mb-3">
+                <label class="col-sm-2 col-form-label">{{ entry_thumb_size }}</label>
+                <div class="col-sm-5"><input type="number" min="80" max="600" name="module_customerphotos_thumb_width" value="{{ module_customerphotos_thumb_width }}" class="form-control"/></div>
+                <div class="col-sm-5"><input type="number" min="80" max="600" name="module_customerphotos_thumb_height" value="{{ module_customerphotos_thumb_height }}" class="form-control"/></div>
+              </div>
+
+              <hr/>
+              <h5>Multilingual Storefront Labels</h5>
+              <ul class="nav nav-tabs mb-3">
+                {% for language in languages %}
+                  <li class="nav-item"><a href="#cp-lang-{{ language.language_id }}" data-bs-toggle="tab" class="nav-link{% if loop.first %} active{% endif %}">{{ language.name }}</a></li>
+                {% endfor %}
+              </ul>
+              <div class="tab-content">
+                {% for language in languages %}
+                  {% set t = module_customerphotos_text[language.language_id] %}
+                  <div id="cp-lang-{{ language.language_id }}" class="tab-pane{% if loop.first %} active{% endif %}">
+                    <div class="row mb-2">
+                      <label class="col-sm-2 col-form-label">{{ entry_tag_prompt }}</label>
+                      <div class="col-sm-10"><input type="text" name="module_customerphotos_text[{{ language.language_id }}][tag_prompt]" value="{{ t.tag_prompt|e }}" class="form-control"/></div>
+                    </div>
+                    <div class="row mb-2">
+                      <label class="col-sm-2 col-form-label">{{ entry_tab_title }}</label>
+                      <div class="col-sm-10"><input type="text" name="module_customerphotos_text[{{ language.language_id }}][tab_title]" value="{{ t.tab_title|e }}" class="form-control"/></div>
+                    </div>
+                    <div class="row mb-2">
+                      <label class="col-sm-2 col-form-label">{{ entry_submit_btn }}</label>
+                      <div class="col-sm-10"><input type="text" name="module_customerphotos_text[{{ language.language_id }}][submit_btn]" value="{{ t.submit_btn|e }}" class="form-control"/></div>
+                    </div>
+                  </div>
+                {% endfor %}
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="text/javascript">
+(function() {
+  $('#input-store').on('change', function() {
+    location = '{{ store_switch_url|escape('js') }}&store_id=' + encodeURIComponent(this.value);
+  });
+
+  $('#input-cp-product-name').autocomplete({
+    source: function(request, response) {
+      $.ajax({
+        url: '{{ product_autocomplete_url|escape('js') }}&filter_name=' + encodeURIComponent(request),
+        dataType: 'json',
+        success: function(json) {
+          response($.map(json, function(item) { return { label: item.name, value: item.product_id }; }));
+        }
+      });
+    },
+    select: function(item) {
+      $('#input-cp-product-name').val(item.label);
+      $('#input-cp-product-id').val(item.value);
+    }
+  });
+
+  $('#form-add-photo').on('submit', function(e) {
+    e.preventDefault();
+    var fd = new FormData(this);
+    $.ajax({
+      url: '{{ add_photo_url|escape('js') }}',
+      type: 'post',
+      data: fd,
+      processData: false,
+      contentType: false,
+      dataType: 'json',
+      success: function(json) {
+        if (json.error) { alert(json.error); return; }
+        location.reload();
+      }
+    });
+  });
+
+  $('.btn-mod').on('click', function() {
+    var btn = $(this);
+    if (btn.data('action') === 'delete' && !confirm('Delete this photo?')) return;
+    $.post('{{ moderate_url|escape('js') }}', { photo_id: btn.data('id'), action: btn.data('action') }, function(json) {
+      if (json.error) { alert(json.error); return; }
+      location.reload();
+    }, 'json');
+  });
+})();
+</script>
+{{ footer }}

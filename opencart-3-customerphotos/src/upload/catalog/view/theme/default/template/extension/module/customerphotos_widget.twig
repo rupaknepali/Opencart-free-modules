@@ -1,0 +1,40 @@
+<div class="{% if wrap_widget %}panel panel-default{% endif %}">
+  {% if wrap_widget %}
+    <div class="panel-heading clearfix">
+      <strong class="pull-left">{{ heading_title|e }}</strong>
+      <a href="{{ gallery_href|e }}" class="pull-right small">{{ text_view_all|e }}</a>
+    </div>
+    <div class="panel-body">
+  {% else %}
+    <div class="clearfix" style="margin-bottom:8px;">
+      <h3 class="pull-left" style="margin:0;">{{ heading_title|e }}</h3>
+      <a href="{{ gallery_href|e }}" class="pull-right small">{{ text_view_all|e }}</a>
+    </div>
+  {% endif %}
+
+  <div class="row">
+    {% for p in photos %}
+    <div class="col-xs-6 col-sm-3" style="margin-bottom:10px;">
+      <div class="thumbnail" style="margin-bottom:0;">
+        {% if p.thumb %}
+        <a href="{{ p.product_href|default(p.full)|e }}">
+          <img src="{{ p.thumb|e }}" alt="{{ p.caption|default(p.author_name)|e }}" style="height:140px;width:100%;object-fit:cover;" />
+        </a>
+        {% elseif p.external_url %}
+        <div style="height:140px;display:flex;align-items:center;justify-content:center;background:#f8fafc;">
+          <a href="{{ p.external_url|e }}" target="_blank" class="btn btn-xs btn-default">{{ p.source_type|capitalize|e }}</a>
+        </div>
+        {% endif %}
+        <div class="caption small">
+          <strong>{{ p.author_name|e }}</strong>
+          {% if p.product_name %}<div class="text-muted">{{ p.product_name|e }}</div>{% endif %}
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  {% if wrap_widget %}
+    </div>
+  {% endif %}
+</div>

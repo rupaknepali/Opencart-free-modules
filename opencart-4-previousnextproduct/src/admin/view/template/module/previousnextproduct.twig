@@ -1,0 +1,124 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="float-end">
+        <button type="submit" form="form-module" data-bs-toggle="tooltip" title="{{ button_save }}" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i></button>
+        <a href="{{ back }}" data-bs-toggle="tooltip" title="{{ button_back }}" class="btn btn-light"><i class="fa-solid fa-reply"></i></a>
+      </div>
+      <h1>{{ heading_title }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    <div class="card">
+      <div class="card-header"><i class="fa-solid fa-pencil"></i> {{ text_edit }}</div>
+      <div class="card-body">
+        <form id="form-module" action="{{ save }}" method="post" data-oc-toggle="ajax">
+          <div class="row mb-3">
+            <label for="input-status" class="col-sm-2 col-form-label">{{ entry_status }}</label>
+            <div class="col-sm-10">
+              <div class="form-check form-switch form-switch-lg">
+                <input type="hidden" name="module_previousnextproduct_status" value="0"/>
+                <input type="checkbox" name="module_previousnextproduct_status" value="1" id="input-status" class="form-check-input"{% if module_previousnextproduct_status %} checked{% endif %}/>
+              </div>
+            </div>
+          </div>
+
+          <div class="row mb-3">
+            <label for="input-position" class="col-sm-2 col-form-label">{{ entry_position }}</label>
+            <div class="col-sm-10">
+              <select name="module_previousnextproduct_position" id="input-position" class="form-select">
+                {% for key, label in positions %}
+                  <option value="{{ key }}"{% if module_previousnextproduct_position == key %} selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+
+          <div class="row mb-3">
+            <label for="input-skin" class="col-sm-2 col-form-label">{{ entry_skin }}</label>
+            <div class="col-sm-10">
+              <select name="module_previousnextproduct_skin" id="input-skin" class="form-select">
+                {% for key, label in skins %}
+                  <option value="{{ key }}"{% if module_previousnextproduct_skin == key %} selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+
+          <div class="row mb-3">
+            <label for="input-sort-by" class="col-sm-2 col-form-label">{{ entry_sort_by }}</label>
+            <div class="col-sm-5">
+              <select name="module_previousnextproduct_sort_by" id="input-sort-by" class="form-select">
+                {% for key, label in sort_options %}
+                  <option value="{{ key }}"{% if module_previousnextproduct_sort_by == key %} selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-sm-5">
+              <select name="module_previousnextproduct_sort_order" id="input-sort-order" class="form-select">
+                <option value="ASC"{% if module_previousnextproduct_sort_order == 'ASC' %} selected{% endif %}>{{ text_asc }}</option>
+                <option value="DESC"{% if module_previousnextproduct_sort_order == 'DESC' %} selected{% endif %}>{{ text_desc }}</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="row mb-3">
+            <label for="input-use-filter" class="col-sm-2 col-form-label">{{ entry_use_filter }}</label>
+            <div class="col-sm-10">
+              <div class="form-check form-switch form-switch-lg">
+                <input type="hidden" name="module_previousnextproduct_use_filter" value="0"/>
+                <input type="checkbox" name="module_previousnextproduct_use_filter" value="1" id="input-use-filter" class="form-check-input"{% if module_previousnextproduct_use_filter %} checked{% endif %}/>
+              </div>
+              <div class="form-text">{{ help_use_filter }}</div>
+            </div>
+          </div>
+
+          <div class="row mb-3">
+            <label for="input-tooltip" class="col-sm-2 col-form-label">{{ entry_tooltip }}</label>
+            <div class="col-sm-10">
+              <div class="form-check form-switch form-switch-lg">
+                <input type="hidden" name="module_previousnextproduct_tooltip" value="0"/>
+                <input type="checkbox" name="module_previousnextproduct_tooltip" value="1" id="input-tooltip" class="form-check-input"{% if module_previousnextproduct_tooltip %} checked{% endif %}/>
+              </div>
+            </div>
+          </div>
+
+          <div class="row mb-3">
+            <label for="input-show-image" class="col-sm-2 col-form-label">{{ entry_show_image }}</label>
+            <div class="col-sm-10">
+              <div class="form-check form-switch form-switch-lg">
+                <input type="hidden" name="module_previousnextproduct_show_image" value="0"/>
+                <input type="checkbox" name="module_previousnextproduct_show_image" value="1" id="input-show-image" class="form-check-input"{% if module_previousnextproduct_show_image %} checked{% endif %}/>
+              </div>
+            </div>
+          </div>
+
+          <div class="row mb-3">
+            <label class="col-sm-2 col-form-label">{{ entry_image_size }}</label>
+            <div class="col-sm-5">
+              <input type="number" min="30" max="200" name="module_previousnextproduct_image_width" value="{{ module_previousnextproduct_image_width }}" class="form-control" placeholder="Width"/>
+            </div>
+            <div class="col-sm-5">
+              <input type="number" min="30" max="200" name="module_previousnextproduct_image_height" value="{{ module_previousnextproduct_image_height }}" class="form-control" placeholder="Height"/>
+            </div>
+          </div>
+
+          <div class="row mb-3">
+            <label for="input-custom-css" class="col-sm-2 col-form-label">{{ entry_custom_css }}</label>
+            <div class="col-sm-10">
+              <textarea name="module_previousnextproduct_custom_css" id="input-custom-css" rows="5" class="form-control font-monospace" placeholder=".pnp-nav { margin-bottom: 16px; }">{{ module_previousnextproduct_custom_css }}</textarea>
+              <div class="form-text">{{ help_custom_css }}</div>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{{ footer }}

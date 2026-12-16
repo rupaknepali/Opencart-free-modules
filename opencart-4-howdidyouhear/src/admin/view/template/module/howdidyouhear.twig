@@ -1,0 +1,285 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="float-end">
+        <a href="{{ export_url }}" class="btn btn-success"><i class="fa-solid fa-download"></i> {{ button_export }}</a>
+        <button type="button" id="button-reset-stats" class="btn btn-warning"><i class="fa-solid fa-rotate-left"></i> {{ button_reset }}</button>
+        <button type="submit" form="form-module" data-bs-toggle="tooltip" title="{{ button_save }}" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i></button>
+        <a href="{{ back }}" data-bs-toggle="tooltip" title="{{ button_back }}" class="btn btn-light"><i class="fa-solid fa-reply"></i></a>
+      </div>
+      <h1>{{ heading_title }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    <div class="card mb-3">
+      <div class="card-body py-2">
+        <div class="row align-items-center">
+          <label for="input-store" class="col-sm-2 col-form-label fw-bold">{{ entry_store }}</label>
+          <div class="col-sm-4">
+            <select id="input-store" class="form-select">
+              {% for store in stores %}
+                <option value="{{ store.store_id }}"{% if store.store_id == store_id %} selected{% endif %}>{{ store.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><i class="fa-solid fa-chart-pie"></i> {{ text_edit }}</div>
+      <div class="card-body">
+        <ul class="nav nav-tabs mb-3">
+          <li class="nav-item"><a href="#tab-analytics" data-bs-toggle="tab" class="nav-link active">{{ tab_analytics }}</a></li>
+          <li class="nav-item"><a href="#tab-settings" data-bs-toggle="tab" class="nav-link">{{ tab_settings }}</a></li>
+        </ul>
+
+        <div class="tab-content">
+          <div id="tab-analytics" class="tab-pane active">
+            <div class="row g-4 align-items-start">
+              <div class="col-md-4 text-center">
+                <div class="p-3 border rounded bg-light-subtle">
+                  {{ pie_svg }}
+                </div>
+              </div>
+              <div class="col-md-8">
+                <table class="table table-bordered table-hover">
+                  <thead>
+                    <tr>
+                      <th>Channel / Source</th>
+                      <th class="text-end" style="width:120px;">Responses</th>
+                      <th class="text-end" style="width:120px;">Share</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {% if stats.slices %}
+                      {% for slice in stats.slices %}
+                        <tr>
+                          <td><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:{{ slice.color }};margin-right:8px;"></span>{{ slice.label|e }}</td>
+                          <td class="text-end">{{ slice.count }}</td>
+                          <td class="text-end">{{ slice.percent }}%</td>
+                        </tr>
+                      {% endfor %}
+                    {% else %}
+                      <tr><td colspan="3" class="text-center text-muted py-4">No survey responses recorded yet for this store.</td></tr>
+                    {% endif %}
+                  </tbody>
+                </table>
+
+                {% if recent_other %}
+                  <h5 class="mt-4">Recent "Other" Responses</h5>
+                  <table class="table table-sm table-striped">
+                    <thead><tr><th>Customer</th><th>Flow</th><th>Custom Answer</th><th>Date</th></tr></thead>
+                    <tbody>
+                      {% for r in recent_other %}
+                        <tr>
+                          <td>{{ r.customer_name|trim ?: 'Guest' }}</td>
+                          <td>{{ r.customer_type|e }}</td>
+                          <td>{{ r.other_text|e }}</td>
+                          <td>{{ r.date_added|e }}</td>
+                        </tr>
+                      {% endfor %}
+                    </tbody>
+                  </table>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+
+          <div id="tab-settings" class="tab-pane">
+            <form id="form-module" action="{{ save }}" method="post" data-oc-toggle="ajax">
+              <input type="hidden" name="store_id" value="{{ store_id }}"/>
+
+              <div class="row mb-3">
+                <label class="col-sm-2 col-form-label" for="input-status">{{ entry_status }}</label>
+                <div class="col-sm-10">
+                  <div class="form-check form-switch form-switch-lg">
+                    <input type="hidden" name="module_howdidyouhear_status" value="0"/>
+                    <input type="checkbox" name="module_howdidyouhear_status" value="1" id="input-status" class="form-check-input"{% if module_howdidyouhear_status %} checked{% endif %}/>
+                  </div>
+                </div>
+              </div>
+
+              <div class="row mb-3">
+                <label class="col-sm-2 col-form-label" for="input-layout">{{ entry_layout }}</label>
+                <div class="col-sm-10">
+                  <select name="module_howdidyouhear_layout" id="input-layout" class="form-select">
+                    <option value="select"{% if module_howdidyouhear_layout == 'select' %} selected{% endif %}>{{ text_layout_select }}</option>
+                    <option value="checkbox"{% if module_howdidyouhear_layout == 'checkbox' %} selected{% endif %}>{{ text_layout_checkbox }}</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="row mb-3">
+                <label class="col-sm-2 col-form-label" for="input-required">{{ entry_required }}</label>
+                <div class="col-sm-10">
+                  <div class="form-check form-switch form-switch-lg">
+                    <input type="hidden" name="module_howdidyouhear_required" value="0"/>
+                    <input type="checkbox" name="module_howdidyouhear_required" value="1" id="input-required" class="form-check-input"{% if module_howdidyouhear_required %} checked{% endif %}/>
+                  </div>
+                </div>
+              </div>
+
+              <div class="row mb-3">
+                <label class="col-sm-2 col-form-label">{{ entry_show_register }}</label>
+                <div class="col-sm-10">
+                  <div class="form-check form-switch form-switch-lg">
+                    <input type="hidden" name="module_howdidyouhear_show_register" value="0"/>
+                    <input type="checkbox" name="module_howdidyouhear_show_register" value="1" class="form-check-input"{% if module_howdidyouhear_show_register %} checked{% endif %}/>
+                  </div>
+                </div>
+              </div>
+
+              <div class="row mb-3">
+                <label class="col-sm-2 col-form-label">{{ entry_show_checkout_reg }}</label>
+                <div class="col-sm-10">
+                  <div class="form-check form-switch form-switch-lg">
+                    <input type="hidden" name="module_howdidyouhear_show_checkout_reg" value="0"/>
+                    <input type="checkbox" name="module_howdidyouhear_show_checkout_reg" value="1" class="form-check-input"{% if module_howdidyouhear_show_checkout_reg %} checked{% endif %}/>
+                  </div>
+                </div>
+              </div>
+
+              <div class="row mb-3">
+                <label class="col-sm-2 col-form-label">{{ entry_show_guest }}</label>
+                <div class="col-sm-10">
+                  <div class="form-check form-switch form-switch-lg">
+                    <input type="hidden" name="module_howdidyouhear_show_guest" value="0"/>
+                    <input type="checkbox" name="module_howdidyouhear_show_guest" value="1" class="form-check-input"{% if module_howdidyouhear_show_guest %} checked{% endif %}/>
+                  </div>
+                </div>
+              </div>
+
+              <div class="row mb-3">
+                <label class="col-sm-2 col-form-label">{{ entry_allow_other }}</label>
+                <div class="col-sm-10">
+                  <div class="form-check form-switch form-switch-lg">
+                    <input type="hidden" name="module_howdidyouhear_allow_other" value="0"/>
+                    <input type="checkbox" name="module_howdidyouhear_allow_other" value="1" class="form-check-input"{% if module_howdidyouhear_allow_other %} checked{% endif %}/>
+                  </div>
+                </div>
+              </div>
+
+              <hr/>
+              <h5>Multilingual Labels</h5>
+              <ul class="nav nav-tabs mb-3">
+                {% for language in languages %}
+                  <li class="nav-item"><a href="#hdyh-lang-{{ language.language_id }}" data-bs-toggle="tab" class="nav-link{% if loop.first %} active{% endif %}">{{ language.name }}</a></li>
+                {% endfor %}
+              </ul>
+              <div class="tab-content mb-4">
+                {% for language in languages %}
+                  {% set t = module_howdidyouhear_text[language.language_id] %}
+                  <div id="hdyh-lang-{{ language.language_id }}" class="tab-pane{% if loop.first %} active{% endif %}">
+                    <div class="row mb-2">
+                      <label class="col-sm-2 col-form-label">{{ entry_question }}</label>
+                      <div class="col-sm-10"><input type="text" name="module_howdidyouhear_text[{{ language.language_id }}][question]" value="{{ t.question|e }}" class="form-control"/></div>
+                    </div>
+                    <div class="row mb-2">
+                      <label class="col-sm-2 col-form-label">{{ entry_other_label }}</label>
+                      <div class="col-sm-10"><input type="text" name="module_howdidyouhear_text[{{ language.language_id }}][other_label]" value="{{ t.other_label|e }}" class="form-control"/></div>
+                    </div>
+                    <div class="row mb-2">
+                      <label class="col-sm-2 col-form-label">{{ entry_other_placeholder }}</label>
+                      <div class="col-sm-10"><input type="text" name="module_howdidyouhear_text[{{ language.language_id }}][other_placeholder]" value="{{ t.other_placeholder|e }}" class="form-control"/></div>
+                    </div>
+                    <div class="row mb-2">
+                      <label class="col-sm-2 col-form-label">{{ entry_error_required }}</label>
+                      <div class="col-sm-10"><input type="text" name="module_howdidyouhear_text[{{ language.language_id }}][error_required]" value="{{ t.error_required|e }}" class="form-control"/></div>
+                    </div>
+                  </div>
+                {% endfor %}
+              </div>
+
+              <hr/>
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <h5 class="mb-0">Channels / Sources</h5>
+                <button type="button" id="button-add-channel" class="btn btn-sm btn-primary"><i class="fa-solid fa-plus"></i> {{ button_add_channel }}</button>
+              </div>
+              <table class="table table-bordered" id="table-channels">
+                <thead>
+                  <tr>
+                    <th>Channel Title (per language)</th>
+                    <th style="width:110px;">Sort Order</th>
+                    <th style="width:110px;">Enabled</th>
+                    <th style="width:70px;"></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% set row_idx = 0 %}
+                  {% for source in sources %}
+                    <tr>
+                      <td>
+                        <input type="hidden" name="sources[{{ row_idx }}][source_id]" value="{{ source.source_id }}"/>
+                        {% for language in languages %}
+                          <div class="input-group input-group-sm mb-1">
+                            <span class="input-group-text">{{ language.code }}</span>
+                            <input type="text" name="sources[{{ row_idx }}][titles][{{ language.language_id }}]" value="{{ source.titles[language.language_id]|default('')|e }}" class="form-control"/>
+                          </div>
+                        {% endfor %}
+                      </td>
+                      <td><input type="number" name="sources[{{ row_idx }}][sort_order]" value="{{ source.sort_order }}" class="form-control form-control-sm"/></td>
+                      <td>
+                        <div class="form-check form-switch">
+                          <input type="hidden" name="sources[{{ row_idx }}][status]" value="0"/>
+                          <input type="checkbox" name="sources[{{ row_idx }}][status]" value="1" class="form-check-input"{% if source.status %} checked{% endif %}/>
+                        </div>
+                      </td>
+                      <td class="text-end"><button type="button" class="btn btn-sm btn-danger btn-remove-channel"><i class="fa-solid fa-trash"></i></button></td>
+                    </tr>
+                    {% set row_idx = row_idx + 1 %}
+                  {% endfor %}
+                </tbody>
+              </table>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="text/javascript">
+(function() {
+  var rowIdx = {{ sources|length }};
+  var languages = {{ languages|json_encode|raw }};
+
+  $('#input-store').on('change', function() {
+    location = '{{ store_switch_url|escape('js') }}&store_id=' + encodeURIComponent(this.value);
+  });
+
+  $('#button-add-channel').on('click', function() {
+    var html = '<tr><td><input type="hidden" name="sources[' + rowIdx + '][source_id]" value="0"/>';
+    languages.forEach(function(lang) {
+      html += '<div class="input-group input-group-sm mb-1"><span class="input-group-text">' + lang.code + '</span><input type="text" name="sources[' + rowIdx + '][titles][' + lang.language_id + ']" value="" class="form-control" placeholder="Channel name"/></div>';
+    });
+    html += '</td><td><input type="number" name="sources[' + rowIdx + '][sort_order]" value="' + (rowIdx + 1) + '" class="form-control form-control-sm"/></td>';
+    html += '<td><div class="form-check form-switch"><input type="hidden" name="sources[' + rowIdx + '][status]" value="0"/><input type="checkbox" name="sources[' + rowIdx + '][status]" value="1" class="form-check-input" checked/></div></td>';
+    html += '<td class="text-end"><button type="button" class="btn btn-sm btn-danger btn-remove-channel"><i class="fa-solid fa-trash"></i></button></td></tr>';
+    $('#table-channels tbody').append(html);
+    rowIdx++;
+  });
+
+  $('#table-channels').on('click', '.btn-remove-channel', function() {
+    $(this).closest('tr').remove();
+  });
+
+  $('#button-reset-stats').on('click', function() {
+    if (!confirm('{{ text_confirm_reset|escape('js') }}')) return;
+    $.post('{{ reset_url|escape('js') }}', {}, function(json) {
+      if (json.success) {
+        location.reload();
+      } else if (json.error) {
+        alert(json.error);
+      }
+    }, 'json');
+  });
+})();
+</script>
+{{ footer }}

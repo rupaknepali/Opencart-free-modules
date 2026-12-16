@@ -1,0 +1,189 @@
+<style>
+.osp-wrap { margin: 10px 0 24px; }
+.osp-hero {
+  background: linear-gradient(135deg, #f0fdf4 0%, #ffffff 100%);
+  border: 1px solid #bbf7d0;
+  border-radius: 8px;
+  padding: 18px 22px;
+  margin-bottom: 18px;
+}
+.osp-hero h1 { font-size: 24px; margin: 0 0 8px; color: #14532d; }
+.osp-coupon-box {
+  background: #fff7ed;
+  border: 2px dashed #f97316;
+  border-radius: 8px;
+  padding: 14px 18px;
+  margin-bottom: 18px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.osp-coupon-code {
+  font-family: Menlo, Consolas, monospace;
+  font-size: 17px;
+  font-weight: 700;
+  background: #ffffff;
+  border: 1px solid #fed7aa;
+  padding: 5px 12px;
+  border-radius: 5px;
+  letter-spacing: 1px;
+}
+{{ custom_css }}
+</style>
+
+<div class="osp-wrap">
+  <div class="osp-hero">
+    <h1>{{ custom_heading|e }}</h1>
+    {% if custom_intro %}<p class="text-muted" style="margin:0;">{{ custom_intro|e }}</p>{% endif %}
+  </div>
+
+  {% if coupon %}
+  <div class="osp-coupon-box">
+    <div>{{ coupon.title|e }}</div>
+    <div>
+      <span class="osp-coupon-code" id="osp-code">{{ coupon.code|e }}</span>
+      <button type="button" class="btn btn-sm btn-warning" id="osp-copy-btn" style="margin-left:8px;">{{ text_copy|e }}</button>
+    </div>
+  </div>
+  {% endif %}
+
+  {% if show_order_info %}
+  <div class="panel panel-default">
+    <div class="panel-heading"><strong>Order Details</strong></div>
+    <div class="panel-body">
+      <div class="row">
+        <div class="col-sm-3"><strong>Order ID:</strong><br />#{{ order_id }}</div>
+        <div class="col-sm-3"><strong>Date:</strong><br />{{ date_added|e }}</div>
+        <div class="col-sm-3"><strong>Status:</strong><br />{{ order_status|e }}</div>
+        <div class="col-sm-3"><strong>Payment:</strong><br />{{ payment_method|e }}</div>
+      </div>
+      {% if shipping_method %}
+      <div class="row" style="margin-top:10px;">
+        <div class="col-sm-12"><strong>Shipping Method:</strong> {{ shipping_method|e }}</div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
+
+  {% if show_addresses %}
+  <div class="row">
+    <div class="col-sm-6">
+      <div class="panel panel-default">
+        <div class="panel-heading"><strong>Payment Address</strong></div>
+        <div class="panel-body">{{ payment_address|raw }}</div>
+      </div>
+    </div>
+    {% if shipping_address %}
+    <div class="col-sm-6">
+      <div class="panel panel-default">
+        <div class="panel-heading"><strong>Shipping Address</strong></div>
+        <div class="panel-body">{{ shipping_address|raw }}</div>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  {% if show_products %}
+  <div class="panel panel-default">
+    <div class="panel-heading"><strong>Ordered Items</strong></div>
+    <div class="table-responsive">
+      <table class="table table-hover" style="margin-bottom:0;">
+        <thead>
+          <tr>
+            {% if show_images %}<th style="width:70px;"></th>{% endif %}
+            <th>Product</th>
+            <th>Model</th>
+            <th class="text-right">Qty</th>
+            <th class="text-right">Price</th>
+            <th class="text-right">Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in products %}
+          <tr>
+            {% if show_images %}
+            <td>{% if p.thumb %}<img src="{{ p.thumb|e }}" alt="{{ p.name|e }}" class="img-thumbnail" width="52" height="52" />{% endif %}</td>
+            {% endif %}
+            <td>
+              <a href="{{ p.href|e }}">{{ p.name|e }}</a>
+              {% for opt in p.options %}
+              <div class="small text-muted">- {{ opt.name|e }}: {{ opt.value|e }}</div>
+              {% endfor %}
+            </td>
+            <td>{{ p.model|e }}</td>
+            <td class="text-right">{{ p.quantity }}</td>
+            <td class="text-right">{{ p.price|e }}</td>
+            <td class="text-right">{{ p.total|e }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+        <tfoot>
+          {% for t in totals %}
+          <tr>
+            <td colspan="{{ show_images ? 5 : 4 }}" class="text-right"><strong>{{ t.title|e }}:</strong></td>
+            <td class="text-right">{{ t.text|e }}</td>
+          </tr>
+          {% endfor %}
+        </tfoot>
+      </table>
+    </div>
+  </div>
+  {% endif %}
+
+  {% if show_comment %}
+  <div class="panel panel-default">
+    <div class="panel-heading"><strong>Order Comments</strong></div>
+    <div class="panel-body">{{ comment|raw }}</div>
+  </div>
+  {% endif %}
+
+  {% if footer_note %}
+  <div class="well well-sm">{{ footer_note|e }}</div>
+  {% endif %}
+
+  {% if promoted %}
+  <h3>{{ promoted_title|e }}</h3>
+  <div class="row">
+    {% for item in promoted %}
+    <div class="col-xs-6 col-sm-3">
+      <div class="product-thumb transition">
+        <div class="image"><a href="{{ item.href|e }}"><img src="{{ item.thumb|e }}" alt="{{ item.name|e }}" class="img-responsive" /></a></div>
+        <div class="caption">
+          <h4><a href="{{ item.href|e }}">{{ item.name|e }}</a></h4>
+          <p class="price">
+            {% if item.special %}
+            <span class="price-new">{{ item.special|e }}</span> <span class="price-old">{{ item.price|e }}</span>
+            {% else %}
+            {{ item.price|e }}
+            {% endif %}
+          </p>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <div class="buttons">
+    <div class="pull-right"><a href="{{ continue_href|e }}" class="btn btn-primary">{{ text_continue|e }}</a></div>
+  </div>
+</div>
+
+<script type="text/javascript">
+(function() {
+  var btn = document.getElementById('osp-copy-btn');
+  if (!btn) return;
+  btn.addEventListener('click', function() {
+    var code = document.getElementById('osp-code').textContent;
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(code);
+    }
+    btn.textContent = '{{ text_copied|escape('js') }}';
+    setTimeout(function() { btn.textContent = '{{ text_copy|escape('js') }}'; }, 1600);
+  });
+})();
+</script>

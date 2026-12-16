@@ -1,0 +1,81 @@
+<fieldset id="hdyh-fieldset" class="mb-3">
+  <legend>{{ question|e }}</legend>
+  <div class="row mb-3{% if required %} required{% endif %}">
+    <label for="input-howdidyouhear" class="col-sm-2 col-form-label">{{ question|e }}</label>
+    <div class="col-sm-10">
+      {% if layout == 'select' %}
+        <select name="howdidyouhear_source" id="input-howdidyouhear" class="form-select">
+          <option value="">{{ text_select|e }}</option>
+          {% for source in sources %}
+            <option value="{{ source.source_id }}">{{ source.title|e }}</option>
+          {% endfor %}
+          {% if allow_other %}
+            <option value="other">{{ other_label|e }}</option>
+          {% endif %}
+        </select>
+      {% else %}
+        <div id="input-howdidyouhear" class="border rounded p-3 bg-light-subtle">
+          {% for source in sources %}
+            <div class="form-check">
+              <input type="checkbox" name="howdidyouhear_source[]" value="{{ source.source_id }}" id="hdyh-opt-{{ source.source_id }}" class="form-check-input hdyh-check"/>
+              <label for="hdyh-opt-{{ source.source_id }}" class="form-check-label">{{ source.title|e }}</label>
+            </div>
+          {% endfor %}
+          {% if allow_other %}
+            <div class="form-check">
+              <input type="checkbox" name="howdidyouhear_source[]" value="other" id="hdyh-opt-other" class="form-check-input hdyh-check"/>
+              <label for="hdyh-opt-other" class="form-check-label">{{ other_label|e }}</label>
+            </div>
+          {% endif %}
+        </div>
+      {% endif %}
+
+      {% if allow_other %}
+        <div id="hdyh-other-wrap" class="mt-2 d-none">
+          <input type="text" name="howdidyouhear_other" id="input-howdidyouhear-other" value="" placeholder="{{ other_placeholder|e }}" class="form-control"/>
+        </div>
+      {% endif %}
+      <div id="error-howdidyouhear" class="invalid-feedback"></div>
+    </div>
+  </div>
+</fieldset>
+
+<script type="text/javascript">
+(function() {
+  var wrap = document.getElementById('hdyh-fieldset');
+  if (!wrap) return;
+
+  function syncOther() {
+    var otherWrap = document.getElementById('hdyh-other-wrap');
+    if (!otherWrap) return;
+    var show = false;
+    var sel = document.getElementById('input-howdidyouhear');
+    if (sel && sel.tagName === 'SELECT') {
+      show = sel.value === 'other';
+    } else {
+      var cb = document.getElementById('hdyh-opt-other');
+      show = !!(cb && cb.checked);
+    }
+    otherWrap.classList.toggle('d-none', !show);
+  }
+
+  wrap.addEventListener('change', syncOther);
+
+  {% if context == 'checkout' %}
+  var showReg = {{ show_checkout_reg }};
+  var showGuest = {{ show_guest }};
+  function syncCheckoutMode() {
+    var guestRadio = document.getElementById('input-guest');
+    var isGuest = !!(guestRadio && guestRadio.checked);
+    var visible = isGuest ? !!showGuest : !!showReg;
+    wrap.classList.toggle('d-none', !visible);
+  }
+  document.addEventListener('change', function(e) {
+    if (e.target && e.target.name === 'account') {
+      syncCheckoutMode();
+    }
+  });
+  syncCheckoutMode();
+  {% endif %}
+})();
+</script>
