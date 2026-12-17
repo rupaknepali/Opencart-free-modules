@@ -1,0 +1,43 @@
+<div class="branddirectory-widget my-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="mb-0">{{ title|e }}</h3>
+    {% if show_az_link %}
+      <a href="{{ directory }}" class="btn btn-sm btn-outline-primary">View A&ndash;Z Directory &rarr;</a>
+    {% endif %}
+  </div>
+  {% if layout_mode == 'slider' %}
+    <div class="d-flex gap-3 overflow-auto pb-2" style="scroll-snap-type:x mandatory;">
+      {% for b in brands %}
+        <a href="{{ b.href }}" class="card text-center text-decoration-none p-2 flex-shrink-0" style="width:165px;scroll-snap-align:start;">
+          <div class="d-flex align-items-center justify-content-center" style="height:82px;">
+            {% if b.thumb %}
+              <img src="{{ b.thumb }}" alt="{{ b.name|e }}" class="img-fluid" style="max-height:76px;"/>
+            {% else %}
+              <span class="badge bg-dark fs-4 px-3 py-2">{{ b.initial|e }}</span>
+            {% endif %}
+          </div>
+          <div class="fw-semibold text-dark small mt-1 text-truncate">{{ b.name|e }}</div>
+          {% if show_counts %}<div class="text-muted" style="font-size:11px;">{{ b.product_count }} products</div>{% endif %}
+        </a>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="row row-cols-2 row-cols-sm-3 row-cols-md-4 row-cols-lg-6 g-3">
+      {% for b in brands %}
+        <div class="col">
+          <a href="{{ b.href }}" class="card h-100 text-center text-decoration-none p-2">
+            <div class="d-flex align-items-center justify-content-center" style="height:82px;">
+              {% if b.thumb %}
+                <img src="{{ b.thumb }}" alt="{{ b.name|e }}" class="img-fluid" style="max-height:76px;"/>
+              {% else %}
+                <span class="badge bg-dark fs-4 px-3 py-2">{{ b.initial|e }}</span>
+              {% endif %}
+            </div>
+            <div class="fw-semibold text-dark small mt-1 text-truncate">{{ b.name|e }}</div>
+            {% if show_counts %}<div class="text-muted" style="font-size:11px;">{{ b.product_count }} products</div>{% endif %}
+          </a>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+</div>

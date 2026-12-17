@@ -1,0 +1,49 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="pull-right">
+        <button type="submit" form="form-branddirectory" data-toggle="tooltip" title="{{ button_save }}" class="btn btn-primary"><i class="fa fa-save"></i></button>
+        <a href="{{ cancel }}" data-toggle="tooltip" title="{{ button_cancel }}" class="btn btn-default"><i class="fa fa-reply"></i></a>
+      </div>
+      <h1>{{ heading_title }}</h1>
+      <ul class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}<li><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>{% endfor %}
+      </ul>
+    </div>
+  </div>
+  <div class="container-fluid">
+    {% if error_warning %}<div class="alert alert-danger">{{ error_warning }}</div>{% endif %}
+    <div class="alert alert-info"><i class="fa fa-link"></i> Full A-Z Directory URL: <a href="{{ directory_url }}" target="_blank"><strong>{{ directory_url }}</strong></a></div>
+    <div class="panel panel-default">
+      <div class="panel-heading"><h3 class="panel-title"><i class="fa fa-pencil"></i> {{ text_edit }}</h3></div>
+      <div class="panel-body">
+        <form action="{{ action }}" method="post" id="form-branddirectory" class="form-horizontal">
+          <div class="form-group required">
+            <label class="col-sm-2 control-label">{{ entry_name }}</label>
+            <div class="col-sm-10"><input type="text" name="name" value="{{ name|e }}" class="form-control"/>
+              {% if error_name %}<div class="text-danger">{{ error_name }}</div>{% endif %}
+            </div>
+          </div>
+          <div class="form-group"><label class="col-sm-2 control-label">{{ entry_title }}</label><div class="col-sm-10"><input type="text" name="title" value="{{ title|e }}" class="form-control"/></div></div>
+          <div class="form-group"><label class="col-sm-2 control-label">{{ entry_layout_mode }}</label>
+            <div class="col-sm-10"><select name="layout_mode" class="form-control"><option value="slider"{% if layout_mode == 'slider' %} selected="selected"{% endif %}>{{ text_slider }}</option><option value="grid"{% if layout_mode == 'grid' %} selected="selected"{% endif %}>{{ text_grid }}</option></select></div>
+          </div>
+          <div class="form-group"><label class="col-sm-2 control-label">{{ entry_show_counts }}</label>
+            <div class="col-sm-10"><select name="show_counts" class="form-control"><option value="1"{% if show_counts %} selected="selected"{% endif %}>{{ text_yes }}</option><option value="0"{% if not show_counts %} selected="selected"{% endif %}>{{ text_no }}</option></select></div>
+          </div>
+          <div class="form-group"><label class="col-sm-2 control-label">{{ entry_show_az_link }}</label>
+            <div class="col-sm-10"><select name="show_az_link" class="form-control"><option value="1"{% if show_az_link %} selected="selected"{% endif %}>{{ text_yes }}</option><option value="0"{% if not show_az_link %} selected="selected"{% endif %}>{{ text_no }}</option></select></div>
+          </div>
+          <div class="form-group"><label class="col-sm-2 control-label">{{ entry_width }}</label><div class="col-sm-10"><input type="number" name="width" value="{{ width }}" class="form-control"/></div></div>
+          <div class="form-group"><label class="col-sm-2 control-label">{{ entry_height }}</label><div class="col-sm-10"><input type="number" name="height" value="{{ height }}" class="form-control"/></div></div>
+          <div class="form-group"><label class="col-sm-2 control-label">{{ entry_limit }}</label><div class="col-sm-10"><input type="number" name="limit" value="{{ limit }}" class="form-control"/></div></div>
+          <div class="form-group"><label class="col-sm-2 control-label">{{ entry_status }}</label>
+            <div class="col-sm-10"><select name="status" class="form-control"><option value="1"{% if status %} selected="selected"{% endif %}>Enabled</option><option value="0"{% if not status %} selected="selected"{% endif %}>Disabled</option></select></div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{{ footer }}

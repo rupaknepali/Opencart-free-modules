@@ -1,0 +1,86 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="float-end">
+        <button type="submit" form="form-branddirectory" data-bs-toggle="tooltip" title="{{ button_save }}" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i></button>
+        <a href="{{ back }}" data-bs-toggle="tooltip" title="{{ button_back }}" class="btn btn-light"><i class="fa-solid fa-reply"></i></a>
+      </div>
+      <h1>{{ heading_title }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    <div class="alert alert-info">
+      <i class="fa-solid fa-link me-1"></i> Full A&ndash;Z Shop by Brand Directory URL: <a href="{{ directory_url }}" target="_blank"><strong>{{ directory_url }}</strong></a>
+    </div>
+    <div class="card">
+      <div class="card-header"><i class="fa-solid fa-sliders"></i> {{ text_edit }}</div>
+      <div class="card-body">
+        <form id="form-branddirectory" action="{{ save }}" method="post" data-oc-toggle="ajax">
+          <div class="row mb-3 required">
+            <label class="col-sm-3 col-form-label">{{ entry_name }}</label>
+            <div class="col-sm-9"><input type="text" name="name" value="{{ name|e }}" class="form-control"/></div>
+          </div>
+          <div class="row mb-3">
+            <label class="col-sm-3 col-form-label">{{ entry_title }}</label>
+            <div class="col-sm-9"><input type="text" name="title" value="{{ title|e }}" class="form-control"/></div>
+          </div>
+          <div class="row mb-3">
+            <label class="col-sm-3 col-form-label">{{ entry_layout_mode }}</label>
+            <div class="col-sm-9">
+              <select name="layout_mode" class="form-select">
+                <option value="slider"{% if layout_mode == 'slider' %} selected{% endif %}>{{ text_slider }}</option>
+                <option value="grid"{% if layout_mode == 'grid' %} selected{% endif %}>{{ text_grid }}</option>
+              </select>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label class="col-sm-3 col-form-label">{{ entry_show_counts }}</label>
+            <div class="col-sm-9">
+              <select name="show_counts" class="form-select">
+                <option value="1"{% if show_counts %} selected{% endif %}>{{ text_yes }}</option>
+                <option value="0"{% if not show_counts %} selected{% endif %}>{{ text_no }}</option>
+              </select>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label class="col-sm-3 col-form-label">{{ entry_show_az_link }}</label>
+            <div class="col-sm-9">
+              <select name="show_az_link" class="form-select">
+                <option value="1"{% if show_az_link %} selected{% endif %}>{{ text_yes }}</option>
+                <option value="0"{% if not show_az_link %} selected{% endif %}>{{ text_no }}</option>
+              </select>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label class="col-sm-3 col-form-label">{{ entry_width }}</label>
+            <div class="col-sm-9"><input type="number" name="width" value="{{ width }}" class="form-control"/></div>
+          </div>
+          <div class="row mb-3">
+            <label class="col-sm-3 col-form-label">{{ entry_height }}</label>
+            <div class="col-sm-9"><input type="number" name="height" value="{{ height }}" class="form-control"/></div>
+          </div>
+          <div class="row mb-3">
+            <label class="col-sm-3 col-form-label">{{ entry_limit }}</label>
+            <div class="col-sm-9"><input type="number" name="limit" value="{{ limit }}" class="form-control"/></div>
+          </div>
+          <div class="row mb-3">
+            <label class="col-sm-3 col-form-label">{{ entry_status }}</label>
+            <div class="col-sm-9">
+              <div class="form-check form-switch form-switch-lg">
+                <input type="hidden" name="status" value="0"/>
+                <input type="checkbox" name="status" value="1" class="form-check-input"{% if status %} checked{% endif %}/>
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{{ footer }}

@@ -1,0 +1,20 @@
+<?php
+$_['heading_title']       = 'BrandDirectory - Shop by Brand &amp; A-Z Slider';
+$_['text_extension']      = 'Extensions';
+$_['text_success']        = 'Success: You have modified BrandDirectory!';
+$_['text_edit']           = 'Edit BrandDirectory Module';
+$_['text_slider']         = 'Horizontal Logo Strip / Carousel';
+$_['text_grid']           = 'Responsive Multi-Column Brand Grid';
+$_['text_yes']            = 'Yes';
+$_['text_no']             = 'No';
+$_['entry_name']          = 'Module Instance Name';
+$_['entry_title']         = 'Storefront Heading';
+$_['entry_layout_mode']   = 'Display Style';
+$_['entry_show_counts']   = 'Show Product Count Badge';
+$_['entry_show_az_link']  = 'Show "View A-Z Directory" Link';
+$_['entry_width']         = 'Logo Width (px)';
+$_['entry_height']        = 'Logo Height (px)';
+$_['entry_limit']         = 'Max Brands Displayed';
+$_['entry_status']        = 'Status';
+$_['error_permission']    = 'Warning: Permission denied!';
+$_['error_name']          = 'Module Name must be between 2 and 64 characters!';

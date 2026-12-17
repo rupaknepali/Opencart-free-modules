@@ -1,0 +1,194 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="float-end">
+        <button type="submit" form="form-orderbump" data-bs-toggle="tooltip" title="{{ button_save }}" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i></button>
+        <a href="{{ back }}" data-bs-toggle="tooltip" title="{{ button_back }}" class="btn btn-light"><i class="fa-solid fa-reply"></i></a>
+      </div>
+      <h1>{{ heading_title }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    <div class="card mb-3">
+      <div class="card-header"><i class="fa-solid fa-sliders"></i> {{ text_edit }}</div>
+      <div class="card-body">
+        <form id="form-orderbump" action="{{ save }}" method="post" data-oc-toggle="ajax">
+          <div class="row mb-3">
+            <label class="col-sm-3 col-form-label">{{ entry_status }}</label>
+            <div class="col-sm-9">
+              <div class="form-check form-switch form-switch-lg">
+                <input type="hidden" name="total_orderbump_status" value="0"/>
+                <input type="checkbox" name="total_orderbump_status" value="1" class="form-check-input"{% if total_orderbump_status %} checked{% endif %}/>
+              </div>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label class="col-sm-3 col-form-label">{{ entry_sort_order }}</label>
+            <div class="col-sm-9">
+              <input type="number" name="total_orderbump_sort_order" value="{{ total_orderbump_sort_order }}" class="form-control"/>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label class="col-sm-3 col-form-label">{{ entry_max_show }}</label>
+            <div class="col-sm-9">
+              <input type="number" min="1" max="5" name="total_orderbump_max_show" value="{{ total_orderbump_max_show }}" class="form-control"/>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="card mb-3">
+      <div class="card-header"><i class="fa-solid fa-bolt"></i> {{ button_add_offer }}</div>
+      <div class="card-body">
+        <div id="ob-alert"></div>
+        <div class="row g-3">
+          <div class="col-md-5">
+            <label class="form-label">{{ entry_product }}</label>
+            <input type="text" id="ob-prod-search" class="form-control" placeholder="Search product..."/>
+            <input type="hidden" id="ob-prod-id" value="0"/>
+            <div id="ob-prod-drop" class="list-group"></div>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">{{ entry_title }}</label>
+            <input type="text" id="ob-title" class="form-control" placeholder="e.g. Add 2-Year Protection Plan"/>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">{{ entry_badge }}</label>
+            <input type="text" id="ob-badge" class="form-control" value="One-Time Add-On"/>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">{{ entry_pitch }}</label>
+            <input type="text" id="ob-pitch" class="form-control" placeholder="Protect your purchase today with instant priority replacement."/>
+          </div>
+          <div class="col-md-2">
+            <label class="form-label">{{ entry_discount_type }}</label>
+            <select id="ob-dtype" class="form-select">
+              <option value="P">{{ text_percent }}</option>
+              <option value="F">{{ text_fixed }}</option>
+              <option value="N">{{ text_none }}</option>
+            </select>
+          </div>
+          <div class="col-md-2">
+            <label class="form-label">{{ entry_discount_val }}</label>
+            <input type="number" step="0.01" id="ob-dval" class="form-control" value="20"/>
+          </div>
+          <div class="col-md-2">
+            <label class="form-label">{{ entry_min_subtotal }}</label>
+            <input type="number" step="0.01" id="ob-min" class="form-control" value="0"/>
+          </div>
+          <div class="col-12">
+            <button type="button" id="btn-add-offer" class="btn btn-success"><i class="fa-solid fa-plus"></i> {{ button_add_offer }}</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><i class="fa-solid fa-chart-line"></i> Checkout Offers &amp; Conversion Tracker</div>
+      <div class="card-body table-responsive">
+        <table class="table table-bordered table-hover align-middle">
+          <thead>
+            <tr>
+              <th>Offer</th>
+              <th>Product</th>
+              <th>Discount</th>
+              <th>Min Subtotal</th>
+              <th>Views</th>
+              <th>Adds (CTR)</th>
+              <th>Orders</th>
+              <th>Status</th>
+              <th class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% if offers %}
+              {% for o in offers %}
+                <tr>
+                  <td><strong>{{ o.title|e }}</strong><br/><span class="badge bg-warning text-dark">{{ o.badge_text|e }}</span></td>
+                  <td>{{ o.product_name|e }}</td>
+                  <td>{% if o.discount_type == 'P' %}-{{ o.discount_val }}%{% elseif o.discount_type == 'F' %}-{{ o.discount_val }} fixed{% else %}Full Price{% endif %}</td>
+                  <td>{{ o.min_subtotal }}</td>
+                  <td>{{ o.impressions }}</td>
+                  <td>{{ o.adds }} ({{ o.ctr }}%)</td>
+                  <td><strong>{{ o.orders }}</strong></td>
+                  <td>{% if o.status %}<span class="badge bg-success">{{ text_enabled }}</span>{% else %}<span class="badge bg-secondary">{{ text_disabled }}</span>{% endif %}</td>
+                  <td class="text-end">
+                    <button type="button" class="btn btn-sm btn-outline-primary btn-toggle-offer" data-id="{{ o.offer_id }}">{{ button_toggle }}</button>
+                    <button type="button" class="btn btn-sm btn-outline-danger btn-delete-offer" data-id="{{ o.offer_id }}">{{ button_delete }}</button>
+                  </td>
+                </tr>
+              {% endfor %}
+            {% else %}
+              <tr><td colspan="9" class="text-center text-muted">{{ text_no_offers }}</td></tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+<script type="text/javascript">
+(function() {
+  var inp = document.getElementById('ob-prod-search');
+  var hid = document.getElementById('ob-prod-id');
+  var drop = document.getElementById('ob-prod-drop');
+  inp.addEventListener('input', function() {
+    var q = inp.value.trim();
+    if (!q) { drop.innerHTML = ''; return; }
+    fetch('{{ product_autocomplete|e("js") }}&filter_name=' + encodeURIComponent(q))
+      .then(function(r){ return r.json(); })
+      .then(function(items) {
+        drop.innerHTML = '';
+        (items || []).slice(0, 8).forEach(function(it) {
+          var a = document.createElement('a');
+          a.href = '#';
+          a.className = 'list-group-item list-group-item-action py-1';
+          a.textContent = it.name;
+          a.onclick = function(e) {
+            e.preventDefault();
+            hid.value = it.product_id;
+            inp.value = it.name;
+            drop.innerHTML = '';
+          };
+          drop.appendChild(a);
+        });
+      });
+  });
+
+  document.getElementById('btn-add-offer').addEventListener('click', function() {
+    var fd = new FormData();
+    fd.append('product_id', hid.value);
+    fd.append('title', document.getElementById('ob-title').value);
+    fd.append('badge_text', document.getElementById('ob-badge').value);
+    fd.append('pitch', document.getElementById('ob-pitch').value);
+    fd.append('discount_type', document.getElementById('ob-dtype').value);
+    fd.append('discount_val', document.getElementById('ob-dval').value);
+    fd.append('min_subtotal', document.getElementById('ob-min').value);
+    fetch('{{ add_offer|e("js") }}', { method: 'POST', body: fd }).then(function(r){ return r.json(); }).then(function(json) {
+      if (json.error) document.getElementById('ob-alert').innerHTML = '<div class="alert alert-danger">' + json.error + '</div>';
+      else location.reload();
+    });
+  });
+
+  document.querySelectorAll('.btn-toggle-offer').forEach(function(btn){
+    btn.onclick = function(){
+      var fd = new FormData(); fd.append('offer_id', btn.getAttribute('data-id'));
+      fetch('{{ toggle_offer|e("js") }}', { method: 'POST', body: fd }).then(function(){ location.reload(); });
+    };
+  });
+  document.querySelectorAll('.btn-delete-offer').forEach(function(btn){
+    btn.onclick = function(){
+      var fd = new FormData(); fd.append('offer_id', btn.getAttribute('data-id'));
+      fetch('{{ delete_offer|e("js") }}', { method: 'POST', body: fd }).then(function(){ location.reload(); });
+    };
+  });
+})();
+</script>
+{{ footer }}

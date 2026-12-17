@@ -1,0 +1,24 @@
+<div id="partialpayment-checkout-box" class="well well-sm" style="background:#f4fbff;border:1px solid #5bc0de;margin-bottom:12px;">
+  <div class="clearfix">
+    <div class="pull-left">
+      <strong class="text-info"><i class="fa fa-money"></i> Flexible Deposit Checkout</strong><br/>
+      <small>Full: <strong>{{ full_total }}</strong> &bull; Pay Today: <strong class="text-success">{{ deposit }}</strong> &bull; Balance Due Later: <strong>{{ balance }}</strong></small>
+    </div>
+    <div class="pull-right" style="padding-top:6px;">
+      {% if mode == 'optional' %}
+      <label class="btn btn-xs btn-info"><input type="checkbox" id="pp-toggle"{% if use_deposit %} checked="checked"{% endif %}/> Pay Deposit Only Today</label>
+      {% else %}
+      <span class="label label-info">Deposit Applied</span>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% if mode == 'optional' %}
+<script type="text/javascript">
+$('#pp-toggle').on('change', function() {
+  $.post('{{ toggle_url|e("js") }}', { use_deposit: $(this).is(':checked') ? 1 : 0 }, function(json) {
+    if (json.success) $('#collapse-checkout-confirm .panel-body').load('index.php?route=checkout/confirm');
+  }, 'json');
+});
+</script>
+{% endif %}

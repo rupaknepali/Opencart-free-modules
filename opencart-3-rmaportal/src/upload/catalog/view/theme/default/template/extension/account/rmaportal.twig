@@ -1,0 +1,83 @@
+{{ header }}
+<div id="account-rma" class="container">
+  <ul class="breadcrumb">
+    {% for breadcrumb in breadcrumbs %}<li><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>{% endfor %}
+  </ul>
+  <div class="row">{{ column_left }}
+    {% if column_left and column_right %}{% set class = 'col-sm-6' %}{% elseif column_left or column_right %}{% set class = 'col-sm-9' %}{% else %}{% set class = 'col-sm-12' %}{% endif %}
+    <div id="content" class="{{ class }}">{{ content_top }}
+      <h1>{{ heading_title }}</h1>
+      {% if instructions %}<div class="alert alert-info">{{ instructions }}</div>{% endif %}
+
+      <div class="panel panel-default">
+        <div class="panel-heading"><strong>Submit a New Return Request</strong></div>
+        <div class="panel-body">
+          <div id="rma-alert"></div>
+          {% if eligible_items %}
+          <form id="form-rma" enctype="multipart/form-data">
+            <div class="row">
+              <div class="col-sm-6 form-group"><label>Select Eligible Order Item</label>
+                <select id="rma-item-select" class="form-control">
+                  {% for it in eligible_items %}
+                  <option value="{{ it.order_id }}" data-name="{{ it.product_name|e }}"{% if it.order_id == selected_order_id %} selected="selected"{% endif %}>{{ it.label|e }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="col-sm-2 form-group"><label>Qty</label><input type="number" name="quantity" value="1" min="1" class="form-control"/></div>
+              <div class="col-sm-4 form-group"><label>Reason</label>
+                <select name="reason" class="form-control">
+                  <option value="Defective / Damaged">Defective / Damaged</option>
+                  <option value="Wrong Item Received">Wrong Item Received</option>
+                  <option value="Changed Mind / Does Not Fit">Changed Mind / Does Not Fit</option>
+                  <option value="Missing Parts">Missing Parts</option>
+                </select>
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-sm-4 form-group"><label>Condition</label><select name="condition_type" class="form-control"><option value="Unopened">Unopened</option><option value="Opened">Opened</option></select></div>
+              <div class="col-sm-4 form-group"><label>Resolution</label><select name="resolution" class="form-control"><option value="Refund">Refund</option><option value="Replacement">Replacement</option><option value="Store Credit">Store Credit</option></select></div>
+              {% if allow_photo %}<div class="col-sm-4 form-group"><label>Proof Photo (max 3MB)</label><input type="file" name="photo" accept="image/*" class="form-control"/></div>{% endif %}
+            </div>
+            <div class="form-group"><label>Comments</label><textarea name="customer_note" rows="3" class="form-control"></textarea></div>
+            <button type="submit" class="btn btn-primary">Submit Return Request</button>
+          </form>
+          {% else %}<p>No eligible orders found in return window.</p>{% endif %}
+        </div>
+      </div>
+
+      <div class="panel panel-default">
+        <div class="panel-heading"><strong>Your Return History</strong></div>
+        <div class="panel-body table-responsive">
+          <table class="table table-bordered">
+            <thead><tr><th>RMA #</th><th>Order</th><th>Item</th><th>Resolution</th><th>Status</th><th>Store Note</th></tr></thead>
+            <tbody>
+              {% if requests %}
+                {% for r in requests %}
+                <tr><td><strong>{{ r.rma_code|e }}</strong></td><td>#{{ r.order_id }}</td><td>{{ r.product_name|e }} &times; {{ r.quantity }}</td><td>{{ r.resolution|e }}</td><td><span class="label label-info">{{ r.status|e }}</span></td><td>{{ r.admin_note|e }}</td></tr>
+                {% endfor %}
+              {% else %}<tr><td colspan="6" class="text-center">No return requests yet.</td></tr>{% endif %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      {{ content_bottom }}
+    </div>
+    {{ column_right }}
+  </div>
+</div>
+{% if eligible_items %}
+<script type="text/javascript">
+$('#form-rma').on('submit', function(e) {
+  e.preventDefault();
+  var opt = $('#rma-item-select option:selected');
+  var fd = new FormData(this);
+  fd.append('order_id', $('#rma-item-select').val());
+  fd.append('product_name', opt.data('name'));
+  $.ajax({ url: '{{ submit_url|e("js") }}', type: 'POST', data: fd, contentType: false, processData: false, dataType: 'json', success: function(json) {
+    if (json.error) $('#rma-alert').html('<div class="alert alert-danger">' + json.error + '</div>');
+    else location.reload();
+  }});
+});
+</script>
+{% endif %}
+{{ footer }}

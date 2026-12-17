@@ -1,0 +1,263 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="float-end">
+        <button type="submit" form="form-buyxgety" data-bs-toggle="tooltip" title="{{ button_save }}" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i></button>
+        <a href="{{ back }}" data-bs-toggle="tooltip" title="{{ button_back }}" class="btn btn-light"><i class="fa-solid fa-reply"></i></a>
+      </div>
+      <h1>{{ heading_title }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    <div class="card mb-3">
+      <div class="card-header"><i class="fa-solid fa-sliders"></i> {{ text_edit }}</div>
+      <div class="card-body">
+        <form id="form-buyxgety" action="{{ save }}" method="post" data-oc-toggle="ajax">
+          <div class="row mb-3">
+            <label for="input-status" class="col-sm-3 col-form-label">{{ entry_status }}</label>
+            <div class="col-sm-9">
+              <div class="form-check form-switch form-switch-lg">
+                <input type="hidden" name="total_buyxgety_status" value="0"/>
+                <input type="checkbox" name="total_buyxgety_status" value="1" id="input-status" class="form-check-input"{% if total_buyxgety_status %} checked{% endif %}/>
+              </div>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label for="input-sort-order" class="col-sm-3 col-form-label">{{ entry_sort_order }}</label>
+            <div class="col-sm-9">
+              <input type="number" name="total_buyxgety_sort_order" value="{{ total_buyxgety_sort_order }}" id="input-sort-order" class="form-control"/>
+              <div class="form-text">{{ help_sort_order }}</div>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label class="col-sm-3 col-form-label">{{ entry_tax_adjust }}</label>
+            <div class="col-sm-9">
+              <select name="total_buyxgety_tax_adjust" class="form-select">
+                <option value="1"{% if total_buyxgety_tax_adjust %} selected{% endif %}>{{ text_yes }}</option>
+                <option value="0"{% if not total_buyxgety_tax_adjust %} selected{% endif %}>{{ text_no }}</option>
+              </select>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label class="col-sm-3 col-form-label">{{ entry_show_cart_bar }}</label>
+            <div class="col-sm-9">
+              <select name="total_buyxgety_show_cart_bar" class="form-select">
+                <option value="1"{% if total_buyxgety_show_cart_bar %} selected{% endif %}>{{ text_yes }}</option>
+                <option value="0"{% if not total_buyxgety_show_cart_bar %} selected{% endif %}>{{ text_no }}</option>
+              </select>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label class="col-sm-3 col-form-label">{{ entry_show_product }}</label>
+            <div class="col-sm-9">
+              <select name="total_buyxgety_show_product" class="form-select">
+                <option value="1"{% if total_buyxgety_show_product %} selected{% endif %}>{{ text_yes }}</option>
+                <option value="0"{% if not total_buyxgety_show_product %} selected{% endif %}>{{ text_no }}</option>
+              </select>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="card mb-3">
+      <div class="card-header"><i class="fa-solid fa-plus"></i> {{ button_add_rule }}</div>
+      <div class="card-body">
+        <div id="rule-alert"></div>
+        <div class="row g-3">
+          <div class="col-md-4">
+            <label class="form-label">{{ entry_rule_name }}</label>
+            <input type="text" id="r-name" class="form-control" placeholder="e.g. Buy 2 Get 1 Free"/>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">{{ entry_mode }}</label>
+            <select id="r-mode" class="form-select">
+              <option value="bogo">{{ text_bogo }}</option>
+              <option value="tier">{{ text_tier }}</option>
+            </select>
+          </div>
+          <div class="col-md-2">
+            <label class="form-label">{{ entry_buy_qty }}</label>
+            <input type="number" id="r-buy" class="form-control" value="2" min="1"/>
+          </div>
+          <div class="col-md-2">
+            <label class="form-label">{{ entry_get_qty }}</label>
+            <input type="number" id="r-get" class="form-control" value="1" min="1"/>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">{{ entry_discount_type }}</label>
+            <select id="r-dtype" class="form-select">
+              <option value="P">{{ text_percent }}</option>
+              <option value="F">{{ text_fixed }}</option>
+            </select>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">{{ entry_discount_val }}</label>
+            <input type="number" step="0.01" id="r-dval" class="form-control" value="100"/>
+          </div>
+          <div class="col-md-2">
+            <label class="form-label">{{ entry_date_start }}</label>
+            <input type="date" id="r-start" class="form-control"/>
+          </div>
+          <div class="col-md-2">
+            <label class="form-label">{{ entry_date_end }}</label>
+            <input type="date" id="r-end" class="form-control"/>
+          </div>
+          <div class="col-md-2">
+            <label class="form-label">{{ entry_rule_sort }}</label>
+            <input type="number" id="r-sort" class="form-control" value="1"/>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">{{ entry_products }}</label>
+            <input type="text" id="r-product-search" class="form-control" placeholder="Type product name..."/>
+            <div id="r-product-dropdown" class="list-group position-relative"></div>
+            <div id="r-products-selected" class="form-control mt-2" style="min-height:64px;max-height:110px;overflow:auto;"></div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">{{ entry_categories }}</label>
+            <input type="text" id="r-cat-search" class="form-control" placeholder="Type category name..."/>
+            <div id="r-cat-dropdown" class="list-group position-relative"></div>
+            <div id="r-cats-selected" class="form-control mt-2" style="min-height:64px;max-height:110px;overflow:auto;"></div>
+          </div>
+          <div class="col-12">
+            <button type="button" id="btn-add-rule" class="btn btn-success"><i class="fa-solid fa-plus"></i> {{ button_add_rule }}</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><i class="fa-solid fa-tags"></i> Active &amp; Saved Rules</div>
+      <div class="card-body table-responsive">
+        <table class="table table-bordered table-hover align-middle">
+          <thead>
+            <tr>
+              <th>Rule</th>
+              <th>Mode</th>
+              <th>Trigger</th>
+              <th>Discount</th>
+              <th>Scope</th>
+              <th>Dates</th>
+              <th>Status</th>
+              <th class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% if rules %}
+              {% for rule in rules %}
+                <tr>
+                  <td><strong>{{ rule.name|e }}</strong></td>
+                  <td><span class="badge bg-info text-dark">{{ rule.mode|upper }}</span></td>
+                  <td>{% if rule.mode == 'bogo' %}Buy {{ rule.buy_qty }} Get {{ rule.get_qty }}{% else %}Buy {{ rule.buy_qty }}+{% endif %}</td>
+                  <td>{% if rule.discount_type == 'P' %}{{ rule.discount_val }}%{% else %}-{{ rule.discount_val }} fixed{% endif %}</td>
+                  <td><small>{{ rule.scope|e }}</small></td>
+                  <td><small>{{ rule.date_start ?: 'Any' }} &rarr; {{ rule.date_end ?: 'Any' }}</small></td>
+                  <td>{% if rule.status %}<span class="badge bg-success">{{ text_enabled }}</span>{% else %}<span class="badge bg-secondary">{{ text_disabled }}</span>{% endif %}</td>
+                  <td class="text-end">
+                    <button type="button" class="btn btn-sm btn-outline-primary btn-toggle-rule" data-id="{{ rule.rule_id }}">{{ button_toggle }}</button>
+                    <button type="button" class="btn btn-sm btn-outline-danger btn-delete-rule" data-id="{{ rule.rule_id }}">{{ button_delete }}</button>
+                  </td>
+                </tr>
+              {% endfor %}
+            {% else %}
+              <tr><td colspan="8" class="text-center text-muted">{{ text_no_rules }}</td></tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+<script type="text/javascript">
+(function() {
+  function wirePicker(inputId, dropId, listId, endpoint, idKey, hiddenName) {
+    var inp = document.getElementById(inputId);
+    var drop = document.getElementById(dropId);
+    var box = document.getElementById(listId);
+    inp.addEventListener('input', function() {
+      var q = inp.value.trim();
+      if (q.length < 1) { drop.innerHTML = ''; return; }
+      fetch(endpoint + '&filter_name=' + encodeURIComponent(q))
+        .then(function(r){ return r.json(); })
+        .then(function(items) {
+          drop.innerHTML = '';
+          (items || []).slice(0, 8).forEach(function(item) {
+            var a = document.createElement('a');
+            a.href = '#';
+            a.className = 'list-group-item list-group-item-action py-1';
+            a.textContent = item.name;
+            a.addEventListener('click', function(ev) {
+              ev.preventDefault();
+              if (!box.querySelector('[data-id="' + item[idKey] + '"]')) {
+                var row = document.createElement('div');
+                row.setAttribute('data-id', item[idKey]);
+                row.className = 'd-flex justify-content-between align-items-center mb-1';
+                var sp = document.createElement('span');
+                sp.textContent = item.name;
+                var rm = document.createElement('button');
+                rm.type = 'button';
+                rm.className = 'btn btn-xs btn-outline-danger py-0 px-1';
+                rm.textContent = '×';
+                rm.onclick = function() { row.remove(); };
+                var hid = document.createElement('input');
+                hid.type = 'hidden';
+                hid.name = hiddenName;
+                hid.value = item[idKey];
+                row.appendChild(sp); row.appendChild(rm); row.appendChild(hid);
+                box.appendChild(row);
+              }
+              drop.innerHTML = ''; inp.value = '';
+            });
+            drop.appendChild(a);
+          });
+        });
+    });
+  }
+  wirePicker('r-product-search', 'r-product-dropdown', 'r-products-selected', '{{ product_autocomplete|e("js") }}', 'product_id', 'product_ids[]');
+  wirePicker('r-cat-search', 'r-cat-dropdown', 'r-cats-selected', '{{ category_autocomplete|e("js") }}', 'category_id', 'category_ids[]');
+
+  document.getElementById('btn-add-rule').addEventListener('click', function() {
+    var fd = new FormData();
+    fd.append('name', document.getElementById('r-name').value);
+    fd.append('mode', document.getElementById('r-mode').value);
+    fd.append('buy_qty', document.getElementById('r-buy').value);
+    fd.append('get_qty', document.getElementById('r-get').value);
+    fd.append('discount_type', document.getElementById('r-dtype').value);
+    fd.append('discount_val', document.getElementById('r-dval').value);
+    fd.append('date_start', document.getElementById('r-start').value);
+    fd.append('date_end', document.getElementById('r-end').value);
+    fd.append('sort_order', document.getElementById('r-sort').value);
+    document.querySelectorAll('#r-products-selected input[name="product_ids[]"]').forEach(function(el){ fd.append('product_ids[]', el.value); });
+    document.querySelectorAll('#r-cats-selected input[name="category_ids[]"]').forEach(function(el){ fd.append('category_ids[]', el.value); });
+    fetch('{{ add_rule|e("js") }}', { method: 'POST', body: fd }).then(function(r){ return r.json(); }).then(function(json) {
+      if (json.error) {
+        document.getElementById('rule-alert').innerHTML = '<div class="alert alert-danger">' + json.error + '</div>';
+      } else {
+        location.reload();
+      }
+    });
+  });
+
+  document.querySelectorAll('.btn-toggle-rule').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      var fd = new FormData();
+      fd.append('rule_id', btn.getAttribute('data-id'));
+      fetch('{{ toggle_rule|e("js") }}', { method: 'POST', body: fd }).then(function(){ location.reload(); });
+    });
+  });
+  document.querySelectorAll('.btn-delete-rule').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      var fd = new FormData();
+      fd.append('rule_id', btn.getAttribute('data-id'));
+      fetch('{{ delete_rule|e("js") }}', { method: 'POST', body: fd }).then(function(){ location.reload(); });
+    });
+  });
+})();
+</script>
+{{ footer }}

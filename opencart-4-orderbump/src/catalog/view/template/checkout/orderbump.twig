@@ -1,0 +1,43 @@
+<div id="orderbump-checkout-box" class="mb-3">
+  {% for c in cards %}
+    <div class="card border-warning mb-2" style="background:#fffdf5;">
+      <div class="card-body py-2 px-3">
+        <div class="d-flex align-items-center justify-content-between gap-2">
+          {% if c.thumb %}
+            <img src="{{ c.thumb }}" alt="{{ c.title|e }}" class="rounded border" width="52" height="52"/>
+          {% endif %}
+          <div class="flex-grow-1">
+            <span class="badge bg-warning text-dark mb-1">{{ c.badge_text|e }}</span>
+            <div class="fw-bold">{{ c.title|e }} &mdash;
+              {% if c.discounted %}<del class="text-muted small">{{ c.orig_price }}</del> {% endif %}
+              <span class="text-success">{{ c.bump_price }}</span>
+            </div>
+            {% if c.pitch %}<div class="small text-muted">{{ c.pitch|e }}</div>{% endif %}
+          </div>
+          <div class="form-check form-switch ms-2">
+            <input type="checkbox" class="form-check-input orderbump-toggle" data-offer-id="{{ c.offer_id }}" id="ob-toggle-{{ c.offer_id }}"{% if c.is_added %} checked{% endif %}/>
+            <label class="form-check-label fw-semibold" for="ob-toggle-{{ c.offer_id }}">{% if c.is_added %}Added{% else %}Add{% endif %}</label>
+          </div>
+        </div>
+      </div>
+    </div>
+  {% endfor %}
+</div>
+<script type="text/javascript">
+document.querySelectorAll('.orderbump-toggle').forEach(function(cb) {
+  cb.addEventListener('change', function() {
+    var fd = new FormData();
+    fd.append('offer_id', cb.getAttribute('data-offer-id'));
+    fd.append('add', cb.checked ? '1' : '0');
+    fetch('{{ toggle_url|e("js") }}', { method: 'POST', body: fd })
+      .then(function(r){ return r.json(); })
+      .then(function(json) {
+        if (json.success) {
+          var lbl = document.querySelector('label[for="' + cb.id + '"]');
+          if (lbl) lbl.textContent = cb.checked ? 'Added' : 'Add';
+          $('#checkout-confirm').load('index.php?route=checkout/confirm.confirm&language={{ language|e("js") }}');
+        }
+      });
+  });
+});
+</script>

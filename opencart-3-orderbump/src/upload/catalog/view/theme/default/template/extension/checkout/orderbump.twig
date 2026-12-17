@@ -1,0 +1,34 @@
+<div id="orderbump-checkout-box" style="margin-bottom:15px;">
+  {% for c in cards %}
+    <div class="well well-sm" style="background:#fffdf5;border:1px solid #f0ad4e;margin-bottom:8px;">
+      <div class="clearfix">
+        <div class="pull-left" style="display:flex;align-items:center;gap:10px;">
+          {% if c.thumb %}<img src="{{ c.thumb }}" alt="{{ c.title|e }}" style="border:1px solid #ddd;border-radius:4px;"/>{% endif %}
+          <div>
+            <span class="label label-warning">{{ c.badge_text|e }}</span>
+            <strong>{{ c.title|e }}</strong> &mdash;
+            {% if c.discounted %}<del class="text-muted">{{ c.orig_price }}</del> {% endif %}
+            <strong class="text-success">{{ c.bump_price }}</strong>
+            {% if c.pitch %}<div class="text-muted small">{{ c.pitch|e }}</div>{% endif %}
+          </div>
+        </div>
+        <div class="pull-right" style="padding-top:8px;">
+          <label class="btn btn-xs btn-warning">
+            <input type="checkbox" class="orderbump-toggle" data-offer-id="{{ c.offer_id }}"{% if c.is_added %} checked="checked"{% endif %}/>
+            {% if c.is_added %}Added{% else %}Add to Order{% endif %}
+          </label>
+        </div>
+      </div>
+    </div>
+  {% endfor %}
+</div>
+<script type="text/javascript">
+$('.orderbump-toggle').on('change', function() {
+  var cb = $(this);
+  $.post('{{ toggle_url|e("js") }}', { offer_id: cb.data('offer-id'), add: cb.is(':checked') ? 1 : 0 }, function(json) {
+    if (json.success) {
+      $('#collapse-checkout-confirm .panel-body').load('index.php?route=checkout/confirm');
+    }
+  }, 'json');
+});
+</script>

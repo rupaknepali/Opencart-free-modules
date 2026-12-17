@@ -1,0 +1,117 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="float-end">
+        <button type="submit" form="form-rmaportal" data-bs-toggle="tooltip" title="{{ button_save }}" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i></button>
+        <a href="{{ back }}" data-bs-toggle="tooltip" title="{{ button_back }}" class="btn btn-light"><i class="fa-solid fa-reply"></i></a>
+      </div>
+      <h1>{{ heading_title }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    <div class="card mb-3">
+      <div class="card-header"><i class="fa-solid fa-sliders"></i> {{ text_edit }}</div>
+      <div class="card-body">
+        <form id="form-rmaportal" action="{{ save }}" method="post" data-oc-toggle="ajax">
+          <div class="row mb-3">
+            <label class="col-sm-3 col-form-label">{{ entry_status }}</label>
+            <div class="col-sm-9">
+              <div class="form-check form-switch form-switch-lg">
+                <input type="hidden" name="module_rmaportal_status" value="0"/>
+                <input type="checkbox" name="module_rmaportal_status" value="1" class="form-check-input"{% if module_rmaportal_status %} checked{% endif %}/>
+              </div>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label class="col-sm-3 col-form-label">{{ entry_window_days }}</label>
+            <div class="col-sm-9"><input type="number" min="1" max="365" name="module_rmaportal_window_days" value="{{ module_rmaportal_window_days }}" class="form-control"/></div>
+          </div>
+          <div class="row mb-3">
+            <label class="col-sm-3 col-form-label">{{ entry_allow_photo }}</label>
+            <div class="col-sm-9">
+              <select name="module_rmaportal_allow_photo" class="form-select">
+                <option value="1"{% if module_rmaportal_allow_photo %} selected{% endif %}>{{ text_yes }}</option>
+                <option value="0"{% if not module_rmaportal_allow_photo %} selected{% endif %}>{{ text_no }}</option>
+              </select>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label class="col-sm-3 col-form-label">{{ entry_instructions }}</label>
+            <div class="col-sm-9"><textarea name="module_rmaportal_instructions" rows="3" class="form-control">{{ module_rmaportal_instructions|e }}</textarea></div>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><i class="fa-solid fa-rotate-left"></i> Customer RMA Requests</div>
+      <div class="card-body table-responsive">
+        <div id="rma-admin-alert"></div>
+        <table class="table table-bordered table-hover align-middle">
+          <thead>
+            <tr>
+              <th>RMA #</th>
+              <th>Order</th>
+              <th>Customer</th>
+              <th>Product / Qty</th>
+              <th>Reason &amp; Resolution</th>
+              <th>Photo</th>
+              <th>Status &amp; Admin Note</th>
+              <th class="text-end">Save</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% if requests %}
+              {% for r in requests %}
+                <tr data-rma-id="{{ r.rma_id }}">
+                  <td><strong>{{ r.rma_code|e }}</strong><br/><small class="text-muted">{{ r.date_added }}</small></td>
+                  <td><a href="{{ r.order_href }}">#{{ r.order_id }}</a></td>
+                  <td>{{ r.customer_name|e }}<br/><small class="text-muted">{{ r.email|e }}</small></td>
+                  <td>{{ r.product_name|e }} &times; {{ r.quantity }}<br/><small class="text-muted">{{ r.condition_type|e }}</small></td>
+                  <td><strong>{{ r.reason|e }}</strong><br/><span class="badge bg-info text-dark">{{ r.resolution|e }}</span>{% if r.customer_note %}<div class="small mt-1">{{ r.customer_note|e }}</div>{% endif %}</td>
+                  <td>{% if r.photo_url %}<a href="{{ r.photo_url }}" target="_blank"><img src="{{ r.photo_url }}" width="48" height="48" class="rounded border"/></a>{% else %}<span class="text-muted">&mdash;</span>{% endif %}</td>
+                  <td>
+                    <select class="form-select form-select-sm mb-1 rma-status">
+                      {% for st in statuses %}
+                        <option value="{{ st }}"{% if r.status == st %} selected{% endif %}>{{ st }}</option>
+                      {% endfor %}
+                    </select>
+                    <input type="text" class="form-control form-control-sm rma-note" value="{{ r.admin_note|e }}" placeholder="Return label / note..."/>
+                  </td>
+                  <td class="text-end"><button type="button" class="btn btn-sm btn-primary btn-update-rma">Update</button></td>
+                </tr>
+              {% endfor %}
+            {% else %}
+              <tr><td colspan="8" class="text-center text-muted">{{ text_no_requests }}</td></tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+<script type="text/javascript">
+document.querySelectorAll('.btn-update-rma').forEach(function(btn) {
+  btn.onclick = function() {
+    var tr = btn.closest('tr');
+    var fd = new FormData();
+    fd.append('rma_id', tr.getAttribute('data-rma-id'));
+    fd.append('status', tr.querySelector('.rma-status').value);
+    fd.append('admin_note', tr.querySelector('.rma-note').value);
+    fetch('{{ update_rma|e("js") }}', { method: 'POST', body: fd })
+      .then(function(r){ return r.json(); })
+      .then(function(json) {
+        if (json.success) {
+          document.getElementById('rma-admin-alert').innerHTML = '<div class="alert alert-success">' + json.success + '</div>';
+        }
+      });
+  };
+});
+</script>
+{{ footer }}

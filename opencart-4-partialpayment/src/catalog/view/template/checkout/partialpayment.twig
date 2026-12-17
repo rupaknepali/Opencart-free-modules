@@ -1,0 +1,37 @@
+<div id="partialpayment-checkout-box" class="card border-info mb-3" style="background:#f4fbff;">
+  <div class="card-body py-2 px-3">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+      <div>
+        <div class="fw-bold text-primary"><i class="fa-solid fa-coins me-1"></i> Flexible Deposit Checkout</div>
+        <div class="small text-muted">
+          Full Order: <strong>{{ full_total }}</strong> &bull;
+          Pay Today: <strong class="text-success">{{ deposit }}</strong> &bull;
+          Balance Due Later: <strong>{{ balance }}</strong>
+        </div>
+      </div>
+      {% if mode == 'optional' %}
+        <div class="form-check form-switch">
+          <input type="checkbox" id="pp-toggle" class="form-check-input"{% if use_deposit %} checked{% endif %}/>
+          <label for="pp-toggle" class="form-check-label fw-semibold">Pay Deposit Only Today</label>
+        </div>
+      {% else %}
+        <span class="badge bg-info text-dark">Deposit Applied Automatically</span>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% if mode == 'optional' %}
+<script type="text/javascript">
+document.getElementById('pp-toggle').addEventListener('change', function() {
+  var fd = new FormData();
+  fd.append('use_deposit', this.checked ? '1' : '0');
+  fetch('{{ toggle_url|e("js") }}', { method: 'POST', body: fd })
+    .then(function(r){ return r.json(); })
+    .then(function(json) {
+      if (json.success) {
+        $('#checkout-confirm').load('index.php?route=checkout/confirm.confirm&language={{ language|e("js") }}');
+      }
+    });
+});
+</script>
+{% endif %}

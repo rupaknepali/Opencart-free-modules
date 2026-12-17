@@ -1,0 +1,65 @@
+{{ header }}
+<div id="product-brand-directory" class="container">
+  <ul class="breadcrumb">
+    {% for breadcrumb in breadcrumbs %}
+      <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+    {% endfor %}
+  </ul>
+  <div class="row">{{ column_left }}
+    <div id="content" class="col">{{ content_top }}
+      <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+        <h1 class="mb-0">{{ heading_directory }}</h1>
+        <input type="search" id="brand-filter-input" class="form-control" style="max-width:260px;" placeholder="Filter brands..."/>
+      </div>
+      <div class="d-flex flex-wrap gap-1 mb-4">
+        {% for ltr in letters %}
+          {% if groups[ltr] is defined %}
+            <a href="#brand-group-{{ ltr == '#' ? 'num' : ltr }}" class="btn btn-sm btn-outline-primary fw-bold">{{ ltr }}</a>
+          {% else %}
+            <span class="btn btn-sm btn-outline-secondary disabled">{{ ltr }}</span>
+          {% endif %}
+        {% endfor %}
+      </div>
+
+      {% for ltr, list in groups %}
+        <div class="brand-letter-section mb-4" id="brand-group-{{ ltr == '#' ? 'num' : ltr }}">
+          <h3 class="border-bottom pb-2 mb-3">{{ ltr }}</h3>
+          <div class="row row-cols-2 row-cols-sm-3 row-cols-md-4 row-cols-lg-6 g-3">
+            {% for b in list %}
+              <div class="col brand-card-item" data-brand="{{ b.name|lower|e }}">
+                <a href="{{ b.href }}" class="card h-100 text-center text-decoration-none p-2">
+                  <div class="d-flex align-items-center justify-content-center" style="height:76px;">
+                    {% if b.thumb %}
+                      <img src="{{ b.thumb }}" alt="{{ b.name|e }}" class="img-fluid" style="max-height:70px;"/>
+                    {% else %}
+                      <span class="badge bg-secondary fs-4 px-3 py-2">{{ b.initial|e }}</span>
+                    {% endif %}
+                  </div>
+                  <div class="fw-semibold text-dark small mt-1">{{ b.name|e }}</div>
+                  <div class="text-muted" style="font-size:11px;">{{ b.product_count }} products</div>
+                </a>
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+      {% endfor %}
+      {{ content_bottom }}
+    </div>
+    {{ column_right }}
+  </div>
+</div>
+<script type="text/javascript">
+document.getElementById('brand-filter-input').addEventListener('input', function() {
+  var q = this.value.trim().toLowerCase();
+  document.querySelectorAll('.brand-letter-section').forEach(function(sec) {
+    var visible = 0;
+    sec.querySelectorAll('.brand-card-item').forEach(function(card) {
+      var show = !q || card.getAttribute('data-brand').indexOf(q) !== -1;
+      card.style.display = show ? '' : 'none';
+      if (show) visible++;
+    });
+    sec.style.display = visible > 0 ? '' : 'none';
+  });
+});
+</script>
+{{ footer }}

@@ -1,0 +1,33 @@
+<div class="branddirectory-widget" style="margin:20px 0;">
+  <div class="clearfix" style="margin-bottom:12px;">
+    <h3 class="pull-left" style="margin:0;">{{ title|e }}</h3>
+    {% if show_az_link %}<a href="{{ directory }}" class="btn btn-sm btn-default pull-right">View A&ndash;Z Directory &rarr;</a>{% endif %}
+  </div>
+  {% if layout_mode == 'slider' %}
+    <div style="display:flex;gap:12px;overflow-x:auto;padding-bottom:8px;">
+      {% for b in brands %}
+        <a href="{{ b.href }}" class="thumbnail text-center" style="min-width:155px;padding:10px;text-decoration:none;margin-bottom:0;">
+          <div style="height:80px;display:flex;align-items:center;justify-content:center;">
+            {% if b.thumb %}<img src="{{ b.thumb }}" alt="{{ b.name|e }}" style="max-height:74px;"/>{% else %}<span class="label label-default" style="font-size:20px;padding:8px 14px;">{{ b.initial|e }}</span>{% endif %}
+          </div>
+          <div style="font-weight:bold;color:#333;margin-top:6px;">{{ b.name|e }}</div>
+          {% if show_counts %}<div class="text-muted small">{{ b.product_count }} products</div>{% endif %}
+        </a>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="row">
+      {% for b in brands %}
+        <div class="col-xs-6 col-sm-3 col-md-2">
+          <a href="{{ b.href }}" class="thumbnail text-center" style="padding:10px;text-decoration:none;">
+            <div style="height:80px;display:flex;align-items:center;justify-content:center;">
+              {% if b.thumb %}<img src="{{ b.thumb }}" alt="{{ b.name|e }}" style="max-height:74px;"/>{% else %}<span class="label label-default" style="font-size:20px;padding:8px 14px;">{{ b.initial|e }}</span>{% endif %}
+            </div>
+            <div style="font-weight:bold;color:#333;margin-top:6px;">{{ b.name|e }}</div>
+            {% if show_counts %}<div class="text-muted small">{{ b.product_count }} products</div>{% endif %}
+          </a>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+</div>
