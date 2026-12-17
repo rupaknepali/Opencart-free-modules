@@ -1,0 +1,171 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="float-end">
+        <button type="button" id="btn-svc-sync" class="btn btn-success me-1"><i class="fa-solid fa-rotate me-1"></i> Sync Store to pgvector</button>
+        <button type="submit" form="form-aisvc" data-bs-toggle="tooltip" title="{{ button_save }}" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i></button>
+        <a href="{{ back }}" data-bs-toggle="tooltip" title="{{ button_back }}" class="btn btn-light"><i class="fa-solid fa-reply"></i></a>
+      </div>
+      <h1>{{ heading_title }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+        <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    <div id="svc-alert"></div>
+    <div class="row g-3 mb-3">
+      <div class="col-md-4">
+        <div class="card {% if health.status == 'ok' %}text-bg-success{% else %}text-bg-danger{% endif %}">
+          <div class="card-body">
+            <div class="small text-uppercase">Microservice Health</div>
+            <div class="fs-5 fw-bold">{{ health.status == 'ok' ? ('Online (pgvector v' ~ health.pgvector ~ ')') : (health.error ?: 'Offline') }}</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4"><div class="card text-bg-primary"><div class="card-body"><div class="small text-uppercase">pgvector Documents</div><div class="fs-4 fw-bold">{{ health.docs ?? 0 }}</div></div></div></div>
+      <div class="col-md-4"><div class="card text-bg-dark"><div class="card-body"><div class="small text-uppercase">pgvector Embedded Chunks</div><div class="fs-4 fw-bold">{{ health.chunks ?? 0 }}</div></div></div></div>
+    </div>
+
+    <div class="card mb-3">
+      <div class="card-header"><i class="fa-solid fa-server"></i> {{ text_edit }}</div>
+      <div class="card-body">
+        <form id="form-aisvc" action="{{ save }}" method="post" data-oc-toggle="ajax">
+          <div class="row mb-3">
+            <label for="input-status" class="col-sm-3 col-form-label">{{ entry_status }}</label>
+            <div class="col-sm-9">
+              <div class="form-check form-switch form-switch-lg">
+                <input type="hidden" name="module_aisupportservice_status" value="0"/>
+                <input type="checkbox" name="module_aisupportservice_status" value="1" id="input-status" class="form-check-input"{% if module_aisupportservice_status %} checked{% endif %}/>
+              </div>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label for="input-endpoint" class="col-sm-3 col-form-label">{{ entry_endpoint }}</label>
+            <div class="col-sm-5"><input type="text" name="module_aisupportservice_endpoint" value="{{ module_aisupportservice_endpoint|e }}" id="input-endpoint" class="form-control"/></div>
+            <label for="input-tok" class="col-sm-2 col-form-label">{{ entry_token }}</label>
+            <div class="col-sm-2"><input type="password" name="module_aisupportservice_token" value="" id="input-tok" class="form-control" placeholder="Secret"/></div>
+          </div>
+          <div class="row mb-3">
+            <label for="input-provider" class="col-sm-3 col-form-label">{{ entry_provider }}</label>
+            <div class="col-sm-9">
+              <select name="module_aisupportservice_provider" id="input-provider" class="form-select">
+                <option value="offline"{% if module_aisupportservice_provider == 'offline' %} selected{% endif %}>Offline Hybrid pgvector Synthesis (No External LLM Key)</option>
+                <option value="openai"{% if module_aisupportservice_provider == 'openai' %} selected{% endif %}>OpenAI (Chat Completions)</option>
+                <option value="anthropic"{% if module_aisupportservice_provider == 'anthropic' %} selected{% endif %}>Anthropic Claude (Messages API)</option>
+                <option value="gemini"{% if module_aisupportservice_provider == 'gemini' %} selected{% endif %}>Google Gemini (GenerateContent API)</option>
+              </select>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label for="input-key" class="col-sm-3 col-form-label">{{ entry_api_key }}</label>
+            <div class="col-sm-4"><input type="password" name="module_aisupportservice_api_key" value="" id="input-key" class="form-control" placeholder="{{ has_api_key ? 'Stored cleanly' : 'Optional API key' }}"/></div>
+            <label for="input-model" class="col-sm-2 col-form-label">{{ entry_model }}</label>
+            <div class="col-sm-3"><input type="text" name="module_aisupportservice_model" value="{{ module_aisupportservice_model|e }}" id="input-model" class="form-control"/></div>
+          </div>
+          <div class="row mb-3">
+            <label for="input-embed" class="col-sm-3 col-form-label">{{ entry_embedding_mode }}</label>
+            <div class="col-sm-9">
+              <select name="module_aisupportservice_embedding_mode" id="input-embed" class="form-select">
+                <option value="offline"{% if module_aisupportservice_embedding_mode == 'offline' %} selected{% endif %}>Local 1536-dim Deterministic Vectors + Postgres tsvector</option>
+                <option value="openai"{% if module_aisupportservice_embedding_mode == 'openai' %} selected{% endif %}>OpenAI text-embedding-3-small (1536-dim dense pgvector)</option>
+              </select>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label for="input-title" class="col-sm-3 col-form-label">{{ entry_title }}</label>
+            <div class="col-sm-4"><input type="text" name="module_aisupportservice_title" value="{{ module_aisupportservice_title|e }}" id="input-title" class="form-control"/></div>
+            <label for="input-topk" class="col-sm-2 col-form-label">{{ entry_top_k }}</label>
+            <div class="col-sm-3"><input type="number" min="1" max="8" name="module_aisupportservice_top_k" value="{{ module_aisupportservice_top_k }}" id="input-topk" class="form-control"/></div>
+          </div>
+          <div class="row mb-3">
+            <label for="input-disclosure" class="col-sm-3 col-form-label">{{ entry_disclosure }}</label>
+            <div class="col-sm-9"><input type="text" name="module_aisupportservice_disclosure" value="{{ module_aisupportservice_disclosure|e }}" id="input-disclosure" class="form-control"/></div>
+          </div>
+          <div class="row mb-3">
+            <label for="input-order" class="col-sm-3 col-form-label">{{ entry_order_lookup }}</label>
+            <div class="col-sm-9">
+              <div class="form-check form-switch form-switch-lg">
+                <input type="hidden" name="module_aisupportservice_order_lookup" value="0"/>
+                <input type="checkbox" name="module_aisupportservice_order_lookup" value="1" id="input-order" class="form-check-input"{% if module_aisupportservice_order_lookup %} checked{% endif %}/>
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="card mb-3">
+      <div class="card-header"><i class="fa-solid fa-file-pdf"></i> Ingest PDF / Markdown Manual or Custom Policy to PostgreSQL pgvector</div>
+      <div class="card-body">
+        <div class="row g-3">
+          <div class="col-md-4"><label class="form-label">Document Title</label><input type="text" id="svc-doc-title" class="form-control" placeholder="e.g. Hardware Warranty Manual"/></div>
+          <div class="col-md-4"><label class="form-label">Citation URL (optional)</label><input type="text" id="svc-doc-url" class="form-control" placeholder="index.php?route=information/information&information_id=5"/></div>
+          <div class="col-md-4"><label class="form-label">Upload PDF / TXT / MD Manual (optional)</label><input type="file" id="svc-doc-file" class="form-control" accept=".pdf,.txt,.md"/></div>
+          <div class="col-12"><label class="form-label">Or Paste Custom Policy Text</label><textarea id="svc-doc-content" rows="3" class="form-control" placeholder="Paste warranty or shipping terms here..."></textarea></div>
+        </div>
+        <div class="text-end mt-3"><button type="button" id="btn-svc-upload" class="btn btn-primary"><i class="fa-solid fa-cloud-arrow-up me-1"></i> Push to pgvector Service</button></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><i class="fa-solid fa-database"></i> Indexed Vectors in PostgreSQL (`rag_documents`)</div>
+      <div class="card-body table-responsive p-0">
+        <table class="table table-striped mb-0">
+          <thead><tr><th>ID</th><th>Title</th><th>Type</th><th>Chunks</th><th>Synced</th><th class="text-end">Action</th></tr></thead>
+          <tbody>
+            {% if documents %}
+              {% for d in documents %}
+              <tr>
+                <td>{{ d.doc_id }}</td>
+                <td><strong>{{ d.title|e }}</strong></td>
+                <td><span class="badge bg-info">{{ d.source_type }}</span></td>
+                <td>{{ d.chunk_count }}</td>
+                <td>{{ d.date_synced }}</td>
+                <td class="text-end"><button type="button" class="btn btn-sm btn-outline-danger btn-svc-del" data-id="{{ d.doc_id }}"><i class="fa-solid fa-trash"></i></button></td>
+              </tr>
+              {% endfor %}
+            {% else %}
+              <tr><td colspan="6" class="text-center text-muted py-4">No vectors indexed in PostgreSQL yet.</td></tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+<script type="text/javascript">
+$('#btn-svc-sync').on('click', function () {
+  var btn = $(this).prop('disabled', true);
+  $.post('{{ sync_url|replace({"&amp;":"&"}) }}', {}, function (json) {
+    btn.prop('disabled', false);
+    if (json.error) { $('#svc-alert').html('<div class="alert alert-danger">' + json.error + '</div>'); }
+    else if (json.success) { $('#svc-alert').html('<div class="alert alert-success">' + json.success + '</div>'); setTimeout(function () { location.reload(); }, 600); }
+  }, 'json');
+});
+$('#btn-svc-upload').on('click', function () {
+  var fd = new FormData();
+  fd.append('title', $('#svc-doc-title').val());
+  fd.append('url', $('#svc-doc-url').val());
+  fd.append('content', $('#svc-doc-content').val());
+  var f = $('#svc-doc-file')[0].files[0];
+  if (f) { fd.append('manual_file', f); }
+  $.ajax({
+    url: '{{ upload_url|replace({"&amp;":"&"}) }}',
+    type: 'POST', data: fd, processData: false, contentType: false, dataType: 'json',
+    success: function (json) {
+      if (json.error) { $('#svc-alert').html('<div class="alert alert-danger">' + json.error + '</div>'); }
+      else if (json.success) { $('#svc-alert').html('<div class="alert alert-success">' + json.success + '</div>'); setTimeout(function () { location.reload(); }, 600); }
+    }
+  });
+});
+$('.btn-svc-del').on('click', function () {
+  $.post('{{ delete_url|replace({"&amp;":"&"}) }}', { doc_id: $(this).data('id') }, function (json) {
+    if (json.success) { location.reload(); }
+  }, 'json');
+});
+</script>
+{{ footer }}

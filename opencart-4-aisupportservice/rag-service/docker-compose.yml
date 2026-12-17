@@ -1,0 +1,38 @@
+services:
+  pgvector:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: raguser
+      POSTGRES_PASSWORD: rag_dev_password
+      POSTGRES_DB: aisupport
+    volumes:
+      - pgvector_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U raguser -d aisupport"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - rag_net
+
+  rag_api:
+    build: .
+    environment:
+      DATABASE_URL: postgresql://raguser:rag_dev_password@pgvector:5432/aisupport
+      RAG_SERVICE_TOKEN: oc-rag-bridge-secret
+    depends_on:
+      pgvector:
+        condition: service_healthy
+    ports:
+      - "8100:8100"
+    networks:
+      - rag_net
+      - opencart4_default
+
+volumes:
+  pgvector_data:
+
+networks:
+  rag_net:
+  opencart4_default:
+    external: true
