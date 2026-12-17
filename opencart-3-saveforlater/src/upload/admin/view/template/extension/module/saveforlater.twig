@@ -1,0 +1,96 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="pull-right">
+        <button type="submit" form="form-saveforlater" data-toggle="tooltip" title="{{ button_save }}" class="btn btn-primary"><i class="fa fa-save"></i></button>
+        <a href="{{ cancel }}" data-toggle="tooltip" title="{{ button_cancel }}" class="btn btn-default"><i class="fa fa-reply"></i></a>
+      </div>
+      <h1>{{ heading_title }}</h1>
+      <ul class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+        <li><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+  <div class="container-fluid">
+    {% if success %}
+    <div class="alert alert-success alert-dismissible"><i class="fa fa-check-circle"></i> {{ success }}<button type="button" class="close" data-dismiss="alert">&times;</button></div>
+    {% endif %}
+    <div class="row" style="margin-bottom:15px;">
+      <div class="col-sm-6"><div class="panel panel-primary"><div class="panel-heading">Currently Saved Cart Rows</div><div class="panel-body"><strong style="font-size:22px;">{{ summary.total_items }}</strong></div></div></div>
+      <div class="col-sm-6"><div class="panel panel-info"><div class="panel-heading">Distinct Saved Products</div><div class="panel-body"><strong style="font-size:22px;">{{ summary.unique_products }}</strong></div></div></div>
+    </div>
+    <div class="panel panel-default">
+      <div class="panel-heading"><h3 class="panel-title"><i class="fa fa-pencil"></i> {{ text_edit }}</h3></div>
+      <div class="panel-body">
+        <form action="{{ action }}" method="post" id="form-saveforlater" class="form-horizontal">
+          <div class="form-group">
+            <label class="col-sm-3 control-label" for="input-status">{{ entry_status }}</label>
+            <div class="col-sm-9">
+              <select name="module_saveforlater_status" id="input-status" class="form-control">
+                <option value="1"{% if module_saveforlater_status %} selected="selected"{% endif %}>{{ text_enabled }}</option>
+                <option value="0"{% if not module_saveforlater_status %} selected="selected"{% endif %}>{{ text_disabled }}</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="col-sm-3 control-label" for="input-heading">{{ entry_heading }}</label>
+            <div class="col-sm-9">
+              <input type="text" name="module_saveforlater_heading" value="{{ module_saveforlater_heading }}" id="input-heading" class="form-control"/>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="col-sm-3 control-label" for="input-guests">{{ entry_guests }}</label>
+            <div class="col-sm-9">
+              <select name="module_saveforlater_guests" id="input-guests" class="form-control">
+                <option value="1"{% if module_saveforlater_guests %} selected="selected"{% endif %}>{{ text_yes }}</option>
+                <option value="0"{% if not module_saveforlater_guests %} selected="selected"{% endif %}>{{ text_no }}</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="col-sm-3 control-label" for="input-max">{{ entry_max_items }}</label>
+            <div class="col-sm-9">
+              <input type="number" min="1" name="module_saveforlater_max_items" value="{{ module_saveforlater_max_items }}" id="input-max" class="form-control"/>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="panel panel-default">
+      <div class="panel-heading"><h3 class="panel-title"><i class="fa fa-bookmark"></i> Shopper Saved Items</h3></div>
+      <div class="table-responsive">
+        <table class="table table-bordered table-hover">
+          <thead><tr><th>#</th><th>Product</th><th>Qty</th><th>Customer / Session</th><th>Saved At</th><th class="text-right">Action</th></tr></thead>
+          <tbody>
+            {% if items %}
+              {% for it in items %}
+              <tr>
+                <td>{{ it.saved_id }}</td>
+                <td>{{ it.product_name }}</td>
+                <td>{{ it.quantity }}</td>
+                <td>{{ it.customer_email ?: ('Session #' ~ it.session_id|slice(0, 8)) }}</td>
+                <td>{{ it.date_added }}</td>
+                <td class="text-right"><button type="button" class="btn btn-xs btn-danger btn-sfl-del" data-id="{{ it.saved_id }}"><i class="fa fa-trash"></i></button></td>
+              </tr>
+              {% endfor %}
+            {% else %}
+              <tr><td colspan="6" class="text-center text-muted">No items saved for later yet.</td></tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+<script type="text/javascript">
+$('.btn-sfl-del').on('click', function () {
+  $.post('{{ delete_url }}', { saved_id: $(this).data('id') }, function (json) {
+    if (json.success) { location.reload(); }
+  }, 'json');
+});
+</script>
+{{ footer }}

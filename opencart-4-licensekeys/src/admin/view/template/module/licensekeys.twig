@@ -1,0 +1,159 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="float-end">
+        <button type="submit" form="form-licensekeys" data-bs-toggle="tooltip" title="{{ button_save }}" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i></button>
+        <a href="{{ back }}" data-bs-toggle="tooltip" title="{{ button_back }}" class="btn btn-light"><i class="fa-solid fa-reply"></i></a>
+      </div>
+      <h1>{{ heading_title }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+        <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    <div id="lk-alert"></div>
+    <div class="row g-3 mb-3">
+      <div class="col-md-4"><div class="card text-bg-primary"><div class="card-body"><div class="small text-uppercase">Total Keys in Pool</div><div class="fs-3 fw-bold">{{ summary.total }}</div></div></div></div>
+      <div class="col-md-4"><div class="card text-bg-success"><div class="card-body"><div class="small text-uppercase">Available Keys</div><div class="fs-3 fw-bold">{{ summary.available }}</div></div></div></div>
+      <div class="col-md-4"><div class="card text-bg-dark"><div class="card-body"><div class="small text-uppercase">Assigned to Orders</div><div class="fs-3 fw-bold">{{ summary.assigned }}</div></div></div></div>
+    </div>
+
+    <div class="card mb-3">
+      <div class="card-header"><i class="fa-solid fa-sliders"></i> {{ text_edit }}</div>
+      <div class="card-body">
+        <form id="form-licensekeys" action="{{ save }}" method="post" data-oc-toggle="ajax">
+          <div class="row mb-3">
+            <label for="input-status" class="col-sm-3 col-form-label">{{ entry_status }}</label>
+            <div class="col-sm-9">
+              <div class="form-check form-switch form-switch-lg">
+                <input type="hidden" name="module_licensekeys_status" value="0"/>
+                <input type="checkbox" name="module_licensekeys_status" value="1" id="input-status" class="form-check-input"{% if module_licensekeys_status %} checked{% endif %}/>
+              </div>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label class="col-sm-3 col-form-label">{{ entry_order_statuses }}</label>
+            <div class="col-sm-9">
+              <div class="border rounded p-2" style="max-height:140px;overflow:auto;">
+                {% for os in order_statuses %}
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" name="module_licensekeys_order_statuses[]" value="{{ os.order_status_id }}" id="os-{{ os.order_status_id }}"{% if os.order_status_id in module_licensekeys_order_statuses %} checked{% endif %}/>
+                  <label class="form-check-label" for="os-{{ os.order_status_id }}">{{ os.name }}</label>
+                </div>
+                {% endfor %}
+              </div>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label for="input-account" class="col-sm-3 col-form-label">{{ entry_show_account }}</label>
+            <div class="col-sm-9">
+              <div class="form-check form-switch form-switch-lg">
+                <input type="hidden" name="module_licensekeys_show_account" value="0"/>
+                <input type="checkbox" name="module_licensekeys_show_account" value="1" id="input-account" class="form-check-input"{% if module_licensekeys_show_account %} checked{% endif %}/>
+              </div>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label for="input-email" class="col-sm-3 col-form-label">{{ entry_show_email }}</label>
+            <div class="col-sm-9">
+              <div class="form-check form-switch form-switch-lg">
+                <input type="hidden" name="module_licensekeys_show_email" value="0"/>
+                <input type="checkbox" name="module_licensekeys_show_email" value="1" id="input-email" class="form-check-input"{% if module_licensekeys_show_email %} checked{% endif %}/>
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="card mb-3">
+      <div class="card-header"><i class="fa-solid fa-key"></i> Bulk Import License Keys</div>
+      <div class="card-body">
+        <div class="row g-3">
+          <div class="col-md-5">
+            <label class="form-label" for="lk-product">Product</label>
+            <select id="lk-product" class="form-select">
+              <option value="0">-- Select Product --</option>
+              {% for p in products %}
+              <option value="{{ p.product_id }}">{{ p.name }} (ID #{{ p.product_id }})</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-7">
+            <label class="form-label" for="lk-keys">Keys / Serials (one per line)</label>
+            <textarea id="lk-keys" rows="4" class="form-control" placeholder="WEBOC-PRO-2026-AAAA&#10;WEBOC-PRO-2026-BBBB"></textarea>
+          </div>
+        </div>
+        <div class="text-end mt-3">
+          <button type="button" id="btn-lk-import" class="btn btn-success"><i class="fa-solid fa-upload me-1"></i> Import Keys to Pool</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><i class="fa-solid fa-table"></i> Key Pool & Assigned Orders</div>
+      <div class="card-body table-responsive p-0">
+        <table class="table table-striped table-hover mb-0">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Product</th>
+              <th>License Key</th>
+              <th>Status</th>
+              <th>Order ID</th>
+              <th>Customer Email</th>
+              <th>Added</th>
+              <th class="text-end">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% if keys %}
+              {% for k in keys %}
+              <tr>
+                <td>{{ k.key_id }}</td>
+                <td>{{ k.product_name }}</td>
+                <td><code>{{ k.license_key }}</code></td>
+                <td>{% if k.status %}<span class="badge bg-secondary">Assigned</span>{% else %}<span class="badge bg-success">Available</span>{% endif %}</td>
+                <td>{% if k.order_id %}<a href="{{ order_link_base }}&order_id={{ k.order_id }}">#{{ k.order_id }}</a>{% else %}-{% endif %}</td>
+                <td>{{ k.email ?: '-' }}</td>
+                <td>{{ k.date_added }}</td>
+                <td class="text-end">
+                  <button type="button" class="btn btn-sm btn-outline-danger btn-lk-del" data-id="{{ k.key_id }}"><i class="fa-solid fa-trash"></i></button>
+                </td>
+              </tr>
+              {% endfor %}
+            {% else %}
+              <tr><td colspan="8" class="text-center text-muted py-4">No license keys imported yet.</td></tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+<script type="text/javascript">
+$('#btn-lk-import').on('click', function () {
+  $.post('{{ import_url|replace({"&amp;":"&"}) }}', {
+    product_id: $('#lk-product').val(),
+    keys_text: $('#lk-keys').val()
+  }, function (json) {
+    if (json.error) {
+      $('#lk-alert').html('<div class="alert alert-danger alert-dismissible"><i class="fa-solid fa-circle-exclamation"></i> ' + json.error + '</div>');
+    } else if (json.success) {
+      $('#lk-alert').html('<div class="alert alert-success alert-dismissible"><i class="fa-solid fa-circle-check"></i> ' + json.success + '</div>');
+      setTimeout(function () { location.reload(); }, 600);
+    }
+  }, 'json');
+});
+$('.btn-lk-del').on('click', function () {
+  var id = $(this).data('id');
+  $.post('{{ delete_url|replace({"&amp;":"&"}) }}', { key_id: id }, function (json) {
+    if (json.success) { location.reload(); }
+  }, 'json');
+});
+</script>
+{{ footer }}

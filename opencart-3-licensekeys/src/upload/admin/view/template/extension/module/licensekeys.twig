@@ -1,0 +1,158 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="pull-right">
+        <button type="submit" form="form-licensekeys" data-toggle="tooltip" title="{{ button_save }}" class="btn btn-primary"><i class="fa fa-save"></i></button>
+        <a href="{{ cancel }}" data-toggle="tooltip" title="{{ button_cancel }}" class="btn btn-default"><i class="fa fa-reply"></i></a>
+      </div>
+      <h1>{{ heading_title }}</h1>
+      <ul class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+        <li><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+  <div class="container-fluid">
+    <div id="lk-alert">
+      {% if success %}
+      <div class="alert alert-success alert-dismissible"><i class="fa fa-check-circle"></i> {{ success }}<button type="button" class="close" data-dismiss="alert">&times;</button></div>
+      {% endif %}
+    </div>
+    <div class="row" style="margin-bottom:15px;">
+      <div class="col-sm-4"><div class="panel panel-primary"><div class="panel-heading">Total Keys</div><div class="panel-body"><strong style="font-size:22px;">{{ summary.total }}</strong></div></div></div>
+      <div class="col-sm-4"><div class="panel panel-success"><div class="panel-heading">Available Keys</div><div class="panel-body"><strong style="font-size:22px;">{{ summary.available }}</strong></div></div></div>
+      <div class="col-sm-4"><div class="panel panel-default"><div class="panel-heading">Assigned to Orders</div><div class="panel-body"><strong style="font-size:22px;">{{ summary.assigned }}</strong></div></div></div>
+    </div>
+
+    <div class="panel panel-default">
+      <div class="panel-heading"><h3 class="panel-title"><i class="fa fa-pencil"></i> {{ text_edit }}</h3></div>
+      <div class="panel-body">
+        <form action="{{ action }}" method="post" id="form-licensekeys" class="form-horizontal">
+          <div class="form-group">
+            <label class="col-sm-3 control-label" for="input-status">{{ entry_status }}</label>
+            <div class="col-sm-9">
+              <select name="module_licensekeys_status" id="input-status" class="form-control">
+                <option value="1"{% if module_licensekeys_status %} selected="selected"{% endif %}>{{ text_enabled }}</option>
+                <option value="0"{% if not module_licensekeys_status %} selected="selected"{% endif %}>{{ text_disabled }}</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="col-sm-3 control-label">{{ entry_order_statuses }}</label>
+            <div class="col-sm-9">
+              <div class="well well-sm" style="height:120px;overflow:auto;">
+                {% for os in order_statuses %}
+                <div class="checkbox">
+                  <label>
+                    <input type="checkbox" name="module_licensekeys_order_statuses[]" value="{{ os.order_status_id }}"{% if os.order_status_id in module_licensekeys_order_statuses %} checked="checked"{% endif %} /> {{ os.name }}
+                  </label>
+                </div>
+                {% endfor %}
+              </div>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="col-sm-3 control-label" for="input-account">{{ entry_show_account }}</label>
+            <div class="col-sm-9">
+              <select name="module_licensekeys_show_account" id="input-account" class="form-control">
+                <option value="1"{% if module_licensekeys_show_account %} selected="selected"{% endif %}>{{ text_yes }}</option>
+                <option value="0"{% if not module_licensekeys_show_account %} selected="selected"{% endif %}>{{ text_no }}</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="col-sm-3 control-label" for="input-email">{{ entry_show_email }}</label>
+            <div class="col-sm-9">
+              <select name="module_licensekeys_show_email" id="input-email" class="form-control">
+                <option value="1"{% if module_licensekeys_show_email %} selected="selected"{% endif %}>{{ text_yes }}</option>
+                <option value="0"{% if not module_licensekeys_show_email %} selected="selected"{% endif %}>{{ text_no }}</option>
+              </select>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="panel panel-default">
+      <div class="panel-heading"><h3 class="panel-title"><i class="fa fa-key"></i> Bulk Import License Keys</h3></div>
+      <div class="panel-body">
+        <div class="row">
+          <div class="col-sm-5">
+            <label for="lk-product">Product</label>
+            <select id="lk-product" class="form-control">
+              <option value="0">-- Select Product --</option>
+              {% for p in products %}
+              <option value="{{ p.product_id }}">{{ p.name }} (ID #{{ p.product_id }})</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-sm-7">
+            <label for="lk-keys">Keys / Serials (one per line)</label>
+            <textarea id="lk-keys" rows="4" class="form-control" placeholder="WEBOC-PRO-2026-AAAA&#10;WEBOC-PRO-2026-BBBB"></textarea>
+          </div>
+        </div>
+        <div class="text-right" style="margin-top:12px;">
+          <button type="button" id="btn-lk-import" class="btn btn-success"><i class="fa fa-upload"></i> Import Keys to Pool</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel panel-default">
+      <div class="panel-heading"><h3 class="panel-title"><i class="fa fa-table"></i> Key Pool & Assigned Orders</h3></div>
+      <div class="table-responsive">
+        <table class="table table-bordered table-hover">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Product</th>
+              <th>License Key</th>
+              <th>Status</th>
+              <th>Order ID</th>
+              <th>Customer Email</th>
+              <th>Added</th>
+              <th class="text-right">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% if keys %}
+              {% for k in keys %}
+              <tr>
+                <td>{{ k.key_id }}</td>
+                <td>{{ k.product_name }}</td>
+                <td><code>{{ k.license_key }}</code></td>
+                <td>{% if k.status %}<span class="label label-default">Assigned</span>{% else %}<span class="label label-success">Available</span>{% endif %}</td>
+                <td>{% if k.order_id %}<a href="{{ order_link_base }}&order_id={{ k.order_id }}">#{{ k.order_id }}</a>{% else %}-{% endif %}</td>
+                <td>{{ k.email ?: '-' }}</td>
+                <td>{{ k.date_added }}</td>
+                <td class="text-right"><button type="button" class="btn btn-xs btn-danger btn-lk-del" data-id="{{ k.key_id }}"><i class="fa fa-trash"></i></button></td>
+              </tr>
+              {% endfor %}
+            {% else %}
+              <tr><td colspan="8" class="text-center text-muted">No license keys imported yet.</td></tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+<script type="text/javascript">
+$('#btn-lk-import').on('click', function () {
+  $.post('{{ import_url }}', { product_id: $('#lk-product').val(), keys_text: $('#lk-keys').val() }, function (json) {
+    if (json.error) {
+      $('#lk-alert').html('<div class="alert alert-danger"><i class="fa fa-exclamation-circle"></i> ' + json.error + '</div>');
+    } else if (json.success) {
+      $('#lk-alert').html('<div class="alert alert-success"><i class="fa fa-check-circle"></i> ' + json.success + '</div>');
+      setTimeout(function () { location.reload(); }, 600);
+    }
+  }, 'json');
+});
+$('.btn-lk-del').on('click', function () {
+  $.post('{{ delete_url }}', { key_id: $(this).data('id') }, function (json) {
+    if (json.success) { location.reload(); }
+  }, 'json');
+});
+</script>
+{{ footer }}

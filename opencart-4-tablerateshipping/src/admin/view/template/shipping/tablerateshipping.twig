@@ -1,0 +1,164 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="float-end">
+        <a href="{{ export_csv_url }}" class="btn btn-outline-success me-1"><i class="fa-solid fa-file-csv me-1"></i> Export CSV</a>
+        <button type="submit" form="form-trs" data-bs-toggle="tooltip" title="{{ button_save }}" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i></button>
+        <a href="{{ back }}" data-bs-toggle="tooltip" title="{{ button_back }}" class="btn btn-light"><i class="fa-solid fa-reply"></i></a>
+      </div>
+      <h1>{{ heading_title }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+        <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    <div id="trs-alert"></div>
+    <div class="card mb-3">
+      <div class="card-header"><i class="fa-solid fa-sliders"></i> {{ text_edit }}</div>
+      <div class="card-body">
+        <form id="form-trs" action="{{ save }}" method="post" data-oc-toggle="ajax">
+          <div class="row mb-3">
+            <label for="input-status" class="col-sm-3 col-form-label">{{ entry_status }}</label>
+            <div class="col-sm-9">
+              <div class="form-check form-switch form-switch-lg">
+                <input type="hidden" name="shipping_tablerateshipping_status" value="0"/>
+                <input type="checkbox" name="shipping_tablerateshipping_status" value="1" id="input-status" class="form-check-input"{% if shipping_tablerateshipping_status %} checked{% endif %}/>
+              </div>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label for="input-tax" class="col-sm-3 col-form-label">{{ entry_tax_class }}</label>
+            <div class="col-sm-9">
+              <select name="shipping_tablerateshipping_tax_class_id" id="input-tax" class="form-select">
+                <option value="0">{{ text_none }}</option>
+                {% for tc in tax_classes %}
+                <option value="{{ tc.tax_class_id }}"{% if tc.tax_class_id == shipping_tablerateshipping_tax_class_id %} selected{% endif %}>{{ tc.title }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label for="input-mode" class="col-sm-3 col-form-label">{{ entry_mode }}</label>
+            <div class="col-sm-9">
+              <select name="shipping_tablerateshipping_mode" id="input-mode" class="form-select">
+                <option value="show_all"{% if shipping_tablerateshipping_mode != 'cheapest' %} selected{% endif %}>Show All Matching Rate Options (e.g. Standard + Express)</option>
+                <option value="cheapest"{% if shipping_tablerateshipping_mode == 'cheapest' %} selected{% endif %}>Show Lowest Matching Cost Only</option>
+              </select>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label for="input-sort" class="col-sm-3 col-form-label">{{ entry_sort_order }}</label>
+            <div class="col-sm-9">
+              <input type="number" name="shipping_tablerateshipping_sort_order" value="{{ shipping_tablerateshipping_sort_order }}" id="input-sort" class="form-control"/>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="row g-3 mb-3">
+      <div class="col-lg-6">
+        <div class="card h-100">
+          <div class="card-header"><i class="fa-solid fa-plus"></i> Add Shipping Matrix Rule</div>
+          <div class="card-body">
+            <div class="row g-2">
+              <div class="col-md-7"><label class="form-label">Rate Label</label><input type="text" id="trs-title" class="form-control" placeholder="e.g. Overnight Air"/></div>
+              <div class="col-md-5"><label class="form-label">Geo Zone</label>
+                <select id="trs-geozone" class="form-select"><option value="0">All Geo Zones</option>{% for gz in geo_zones %}<option value="{{ gz.geo_zone_id }}">{{ gz.name }}</option>{% endfor %}</select>
+              </div>
+              <div class="col-md-3"><label class="form-label">Min Weight</label><input type="number" step="0.01" id="trs-wmin" class="form-control" value="0"/></div>
+              <div class="col-md-3"><label class="form-label">Max Weight</label><input type="number" step="0.01" id="trs-wmax" class="form-control" value="0"/></div>
+              <div class="col-md-3"><label class="form-label">Min Subtotal</label><input type="number" step="0.01" id="trs-smin" class="form-control" value="0"/></div>
+              <div class="col-md-3"><label class="form-label">Max Subtotal</label><input type="number" step="0.01" id="trs-smax" class="form-control" value="0"/></div>
+              <div class="col-md-4"><label class="form-label">Min Qty</label><input type="number" id="trs-qmin" class="form-control" value="1"/></div>
+              <div class="col-md-4"><label class="form-label">Max Qty (0=any)</label><input type="number" id="trs-qmax" class="form-control" value="0"/></div>
+              <div class="col-md-4"><label class="form-label">Shipping Cost</label><input type="number" step="0.01" id="trs-cost" class="form-control" value="12.50"/></div>
+            </div>
+            <div class="text-end mt-3"><button type="button" id="btn-trs-add" class="btn btn-primary"><i class="fa-solid fa-plus me-1"></i> Add Rate</button></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-6">
+        <div class="card h-100">
+          <div class="card-header"><i class="fa-solid fa-file-import"></i> Bulk CSV Import Matrix</div>
+          <div class="card-body">
+            <p class="small text-muted mb-2">Columns: <code>title,geo_zone_id,weight_min,weight_max,subtotal_min,subtotal_max,qty_min,qty_max,cost,status</code> (0 max = unlimited)</p>
+            <textarea id="trs-csv-text" rows="5" class="form-control mb-2" placeholder="Two-Day Courier,0,0,20,0,500,1,0,14.99,1"></textarea>
+            <div class="d-flex justify-content-between align-items-center">
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="trs-replace" value="1"/>
+                <label class="form-check-label" for="trs-replace">Replace existing rows</label>
+              </div>
+              <button type="button" id="btn-trs-csv" class="btn btn-success"><i class="fa-solid fa-upload me-1"></i> Import CSV Rows</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><i class="fa-solid fa-table"></i> Active Table Rate Rules</div>
+      <div class="card-body table-responsive p-0">
+        <table class="table table-striped table-hover mb-0">
+          <thead><tr><th>ID</th><th>Title</th><th>Geo Zone</th><th>Weight Range</th><th>Subtotal Range</th><th>Qty Range</th><th>Cost</th><th class="text-end">Action</th></tr></thead>
+          <tbody>
+            {% if rates %}
+              {% for r in rates %}
+              <tr>
+                <td>{{ r.rate_id }}</td>
+                <td><strong>{{ r.title }}</strong></td>
+                <td>{{ r.geo_zone_id == 0 ? 'All Zones' : r.geo_zone_name }}</td>
+                <td>{{ r.weight_min|round(2) }} - {{ r.weight_max > 0 ? r.weight_max|round(2) : 'Unlimited' }}</td>
+                <td>{{ r.subtotal_min|round(2) }} - {{ r.subtotal_max > 0 ? r.subtotal_max|round(2) : 'Unlimited' }}</td>
+                <td>{{ r.qty_min }} - {{ r.qty_max > 0 ? r.qty_max : 'Unlimited' }}</td>
+                <td><strong>{{ r.cost|round(2) }}</strong></td>
+                <td class="text-end"><button type="button" class="btn btn-sm btn-outline-danger btn-trs-del" data-id="{{ r.rate_id }}"><i class="fa-solid fa-trash"></i></button></td>
+              </tr>
+              {% endfor %}
+            {% else %}
+              <tr><td colspan="8" class="text-center text-muted py-4">No table rate rules configured yet.</td></tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+<script type="text/javascript">
+$('#btn-trs-add').on('click', function () {
+  $.post('{{ add_rate_url|replace({"&amp;":"&"}) }}', {
+    title: $('#trs-title').val(),
+    geo_zone_id: $('#trs-geozone').val(),
+    weight_min: $('#trs-wmin').val(),
+    weight_max: $('#trs-wmax').val(),
+    subtotal_min: $('#trs-smin').val(),
+    subtotal_max: $('#trs-smax').val(),
+    qty_min: $('#trs-qmin').val(),
+    qty_max: $('#trs-qmax').val(),
+    cost: $('#trs-cost').val()
+  }, function (json) {
+    if (json.error) { $('#trs-alert').html('<div class="alert alert-danger">' + json.error + '</div>'); }
+    else if (json.success) { location.reload(); }
+  }, 'json');
+});
+$('#btn-trs-csv').on('click', function () {
+  $.post('{{ import_csv_url|replace({"&amp;":"&"}) }}', {
+    csv_text: $('#trs-csv-text').val(),
+    replace_existing: $('#trs-replace').is(':checked') ? 1 : 0
+  }, function (json) {
+    if (json.error) { $('#trs-alert').html('<div class="alert alert-danger">' + json.error + '</div>'); }
+    else if (json.success) { location.reload(); }
+  }, 'json');
+});
+$('.btn-trs-del').on('click', function () {
+  $.post('{{ delete_rate_url|replace({"&amp;":"&"}) }}', { rate_id: $(this).data('id') }, function (json) {
+    if (json.success) { location.reload(); }
+  }, 'json');
+});
+</script>
+{{ footer }}
