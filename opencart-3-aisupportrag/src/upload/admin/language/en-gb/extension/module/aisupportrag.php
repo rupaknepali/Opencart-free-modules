@@ -1,0 +1,21 @@
+<?php
+$_['heading_title']         = 'AI Support Agent (RAG) — Multi-Provider Customer Support';
+$_['text_extension']        = 'Extensions';
+$_['text_success']          = 'Success: You have modified AI Support Agent settings!';
+$_['text_synced']           = 'Success: Synced %d store document(s) into %d searchable RAG chunk(s).';
+$_['text_doc_added']        = 'Success: Indexed custom policy document into %d chunk(s).';
+$_['text_doc_deleted']      = 'Success: Knowledge document removed from index.';
+$_['text_edit']             = 'LLM Provider, Retrieval & Safety Settings';
+$_['entry_status']          = 'Status';
+$_['entry_provider']        = 'LLM Provider';
+$_['entry_api_key']         = 'Provider API Key (leave blank to keep existing)';
+$_['entry_model']           = 'Model ID';
+$_['entry_embedding_mode']  = 'Semantic Embeddings';
+$_['entry_title']           = 'Widget Title';
+$_['entry_disclosure']      = 'EU AI Act Art. 50 Notice';
+$_['entry_support_email']   = 'Human Escalation Email';
+$_['entry_order_lookup']    = 'Verified Order Status Lookup';
+$_['entry_top_k']           = 'Top-K Retrieved Chunks';
+$_['entry_rate_limit']      = 'Max Messages / Min per Session';
+$_['error_permission']      = 'Warning: You do not have permission to modify AI Support Agent!';
+$_['error_doc']             = 'Both document title and policy content are required.';

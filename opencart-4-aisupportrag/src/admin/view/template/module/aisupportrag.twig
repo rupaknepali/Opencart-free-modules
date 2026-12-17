@@ -1,0 +1,194 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="float-end">
+        <button type="button" id="btn-rag-sync" class="btn btn-success me-1"><i class="fa-solid fa-rotate me-1"></i> Sync OpenCart Pages &amp; Products</button>
+        <button type="submit" form="form-aisupportrag" data-bs-toggle="tooltip" title="{{ button_save }}" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i></button>
+        <a href="{{ back }}" data-bs-toggle="tooltip" title="{{ button_back }}" class="btn btn-light"><i class="fa-solid fa-reply"></i></a>
+      </div>
+      <h1>{{ heading_title }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+        <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    <div id="rag-alert"></div>
+    <div class="row g-3 mb-3">
+      <div class="col-md-4"><div class="card text-bg-primary"><div class="card-body"><div class="small text-uppercase">Indexed Knowledge Docs</div><div class="fs-3 fw-bold">{{ summary.docs }}</div></div></div></div>
+      <div class="col-md-4"><div class="card text-bg-info text-white"><div class="card-body"><div class="small text-uppercase">Searchable RAG Chunks</div><div class="fs-3 fw-bold">{{ summary.chunks }}</div></div></div></div>
+      <div class="col-md-4"><div class="card text-bg-dark"><div class="card-body"><div class="small text-uppercase">Support Conversations</div><div class="fs-3 fw-bold">{{ summary.logs }}</div></div></div></div>
+    </div>
+
+    <div class="card mb-3">
+      <div class="card-header"><i class="fa-solid fa-robot"></i> {{ text_edit }}</div>
+      <div class="card-body">
+        <form id="form-aisupportrag" action="{{ save }}" method="post" data-oc-toggle="ajax">
+          <div class="row mb-3">
+            <label for="input-status" class="col-sm-3 col-form-label">{{ entry_status }}</label>
+            <div class="col-sm-9">
+              <div class="form-check form-switch form-switch-lg">
+                <input type="hidden" name="module_aisupportrag_status" value="0"/>
+                <input type="checkbox" name="module_aisupportrag_status" value="1" id="input-status" class="form-check-input"{% if module_aisupportrag_status %} checked{% endif %}/>
+              </div>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label for="input-provider" class="col-sm-3 col-form-label">{{ entry_provider }}</label>
+            <div class="col-sm-9">
+              <select name="module_aisupportrag_provider" id="input-provider" class="form-select">
+                <option value="offline"{% if module_aisupportrag_provider == 'offline' %} selected{% endif %}>Offline Grounded Excerpts (No API Key Required)</option>
+                <option value="openai"{% if module_aisupportrag_provider == 'openai' %} selected{% endif %}>OpenAI (Chat Completions)</option>
+                <option value="anthropic"{% if module_aisupportrag_provider == 'anthropic' %} selected{% endif %}>Anthropic Claude (Messages API)</option>
+                <option value="gemini"{% if module_aisupportrag_provider == 'gemini' %} selected{% endif %}>Google Gemini (GenerateContent API)</option>
+              </select>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label for="input-key" class="col-sm-3 col-form-label">{{ entry_api_key }}</label>
+            <div class="col-sm-9">
+              <input type="password" name="module_aisupportrag_api_key" value="" id="input-key" class="form-control" placeholder="{{ has_api_key ? 'Stored securely (enter new key to replace)' : 'Paste OpenAI, Anthropic, or Gemini API key' }}"/>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label for="input-model" class="col-sm-3 col-form-label">{{ entry_model }}</label>
+            <div class="col-sm-9">
+              <input type="text" name="module_aisupportrag_model" value="{{ module_aisupportrag_model|e }}" id="input-model" class="form-control"/>
+              <div class="form-text">Examples: <code>gpt-4o-mini</code>, <code>claude-sonnet-4-20250514</code>, or <code>gemini-2.5-flash</code>.</div>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label for="input-embed" class="col-sm-3 col-form-label">{{ entry_embedding_mode }}</label>
+            <div class="col-sm-9">
+              <select name="module_aisupportrag_embedding_mode" id="input-embed" class="form-select">
+                <option value="none"{% if module_aisupportrag_embedding_mode == 'none' %} selected{% endif %}>None (Hybrid PHP BM25 + Phrase Scoring Only)</option>
+                <option value="openai"{% if module_aisupportrag_embedding_mode == 'openai' %} selected{% endif %}>OpenAI text-embedding-3-small + Hybrid BM25</option>
+                <option value="gemini"{% if module_aisupportrag_embedding_mode == 'gemini' %} selected{% endif %}>Google text-embedding-004 + Hybrid BM25</option>
+              </select>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label for="input-title" class="col-sm-3 col-form-label">{{ entry_title }}</label>
+            <div class="col-sm-9"><input type="text" name="module_aisupportrag_title" value="{{ module_aisupportrag_title|e }}" id="input-title" class="form-control"/></div>
+          </div>
+          <div class="row mb-3">
+            <label for="input-disclosure" class="col-sm-3 col-form-label">{{ entry_disclosure }}</label>
+            <div class="col-sm-9"><input type="text" name="module_aisupportrag_disclosure" value="{{ module_aisupportrag_disclosure|e }}" id="input-disclosure" class="form-control"/></div>
+          </div>
+          <div class="row mb-3">
+            <label for="input-email" class="col-sm-3 col-form-label">{{ entry_support_email }}</label>
+            <div class="col-sm-9"><input type="email" name="module_aisupportrag_support_email" value="{{ module_aisupportrag_support_email|e }}" id="input-email" class="form-control"/></div>
+          </div>
+          <div class="row mb-3">
+            <label for="input-order" class="col-sm-3 col-form-label">{{ entry_order_lookup }}</label>
+            <div class="col-sm-9">
+              <div class="form-check form-switch form-switch-lg">
+                <input type="hidden" name="module_aisupportrag_order_lookup" value="0"/>
+                <input type="checkbox" name="module_aisupportrag_order_lookup" value="1" id="input-order" class="form-check-input"{% if module_aisupportrag_order_lookup %} checked{% endif %}/>
+              </div>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label for="input-topk" class="col-sm-3 col-form-label">{{ entry_top_k }}</label>
+            <div class="col-sm-4"><input type="number" min="1" max="8" name="module_aisupportrag_top_k" value="{{ module_aisupportrag_top_k }}" id="input-topk" class="form-control"/></div>
+            <label for="input-rate" class="col-sm-2 col-form-label">{{ entry_rate_limit }}</label>
+            <div class="col-sm-3"><input type="number" min="1" max="120" name="module_aisupportrag_rate_limit" value="{{ module_aisupportrag_rate_limit }}" id="input-rate" class="form-control"/></div>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="card mb-3">
+      <div class="card-header"><i class="fa-solid fa-file-circle-plus"></i> Add Custom Support Policy / FAQ to RAG Index</div>
+      <div class="card-body">
+        <div class="row g-3">
+          <div class="col-md-5"><label class="form-label">Policy Title</label><input type="text" id="rag-doc-title" class="form-control" placeholder="e.g. 30-Day Return & Refund Policy"/></div>
+          <div class="col-md-7"><label class="form-label">Citation URL (optional)</label><input type="text" id="rag-doc-url" class="form-control" placeholder="index.php?route=information/information&information_id=5"/></div>
+          <div class="col-12"><label class="form-label">Policy Content (Plain Text or Markdown)</label><textarea id="rag-doc-content" rows="4" class="form-control" placeholder="Customers may return unused items within 30 days of delivery with a valid RMA number. Defective units qualify for prepaid return shipping labels."></textarea></div>
+        </div>
+        <div class="text-end mt-3"><button type="button" id="btn-rag-add-doc" class="btn btn-primary"><i class="fa-solid fa-database me-1"></i> Chunk &amp; Index Policy</button></div>
+      </div>
+    </div>
+
+    <div class="row g-3">
+      <div class="col-lg-6">
+        <div class="card h-100">
+          <div class="card-header"><i class="fa-solid fa-book"></i> Indexed Knowledge Base</div>
+          <div class="card-body table-responsive p-0">
+            <table class="table table-sm table-striped mb-0">
+              <thead><tr><th>Title</th><th>Type</th><th>Chunks</th><th>Synced</th><th class="text-end">Action</th></tr></thead>
+              <tbody>
+                {% if docs %}
+                  {% for d in docs %}
+                  <tr>
+                    <td><strong>{{ d.title|e }}</strong></td>
+                    <td><span class="badge bg-secondary">{{ d.source_type }}</span></td>
+                    <td>{{ d.chunk_count }}</td>
+                    <td>{{ d.date_synced }}</td>
+                    <td class="text-end"><button type="button" class="btn btn-sm btn-outline-danger btn-rag-del" data-id="{{ d.doc_id }}"><i class="fa-solid fa-trash"></i></button></td>
+                  </tr>
+                  {% endfor %}
+                {% else %}
+                  <tr><td colspan="5" class="text-center text-muted py-4">No documents indexed yet. Click Sync or add a custom policy above.</td></tr>
+                {% endif %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="card h-100">
+          <div class="card-header"><i class="fa-solid fa-comments"></i> Recent Support Conversations</div>
+          <div class="card-body table-responsive p-0">
+            <table class="table table-sm table-striped mb-0">
+              <thead><tr><th>Question</th><th>Provider</th><th>Escalated</th><th>Date</th></tr></thead>
+              <tbody>
+                {% if logs %}
+                  {% for l in logs %}
+                  <tr>
+                    <td>{{ l.question|slice(0, 75)|e }}</td>
+                    <td><span class="badge bg-info">{{ l.provider }}</span></td>
+                    <td>{% if l.escalated %}<span class="badge bg-warning text-dark">Human</span>{% else %}-{% endif %}</td>
+                    <td>{{ l.date_added }}</td>
+                  </tr>
+                  {% endfor %}
+                {% else %}
+                  <tr><td colspan="4" class="text-center text-muted py-4">No storefront conversations logged yet.</td></tr>
+                {% endif %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script type="text/javascript">
+$('#btn-rag-sync').on('click', function () {
+  var btn = $(this).prop('disabled', true);
+  $.post('{{ sync_url|replace({"&amp;":"&"}) }}', {}, function (json) {
+    btn.prop('disabled', false);
+    if (json.error) { $('#rag-alert').html('<div class="alert alert-danger">' + json.error + '</div>'); }
+    else if (json.success) { $('#rag-alert').html('<div class="alert alert-success">' + json.success + '</div>'); setTimeout(function () { location.reload(); }, 600); }
+  }, 'json');
+});
+$('#btn-rag-add-doc').on('click', function () {
+  $.post('{{ add_doc_url|replace({"&amp;":"&"}) }}', {
+    title: $('#rag-doc-title').val(),
+    url: $('#rag-doc-url').val(),
+    content: $('#rag-doc-content').val()
+  }, function (json) {
+    if (json.error) { $('#rag-alert').html('<div class="alert alert-danger">' + json.error + '</div>'); }
+    else if (json.success) { $('#rag-alert').html('<div class="alert alert-success">' + json.success + '</div>'); setTimeout(function () { location.reload(); }, 600); }
+  }, 'json');
+});
+$('.btn-rag-del').on('click', function () {
+  $.post('{{ delete_doc_url|replace({"&amp;":"&"}) }}', { doc_id: $(this).data('id') }, function (json) {
+    if (json.success) { location.reload(); }
+  }, 'json');
+});
+</script>
+{{ footer }}
