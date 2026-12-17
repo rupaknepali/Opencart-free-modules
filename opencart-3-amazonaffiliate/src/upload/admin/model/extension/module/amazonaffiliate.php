@@ -82,7 +82,7 @@ class ModelExtensionModuleAmazonaffiliate extends Model {
 			'images.primary.medium',
 			'itemInfo.title',
 			'itemInfo.features',
-			'offers.listings.price'
+			'offersV2.listings.price'
 		);
 
 		if ($type === 'asin') {
@@ -143,12 +143,31 @@ class ModelExtensionModuleAmazonaffiliate extends Model {
 				'title'    => (string)($item['itemInfo']['title']['displayValue'] ?? ('Amazon Product ' . $asin)),
 				'features' => (array)($item['itemInfo']['features']['displayValues'] ?? array()),
 				'image'    => (string)($item['images']['primary']['large']['url'] ?? ($item['images']['primary']['medium']['url'] ?? '')),
-				'price'    => (float)($item['offers']['listings'][0]['price']['amount'] ?? 0),
+				'price'    => $this->extractOfferPrice($item),
 				'url'      => (string)($item['detailPageURL'] ?? ('https://' . $marketplace . '/dp/' . $asin . ($tag ? '?tag=' . rawurlencode($tag) : '')))
 			);
 		}
 
 		return array('items' => $items);
+	}
+
+	public function extractOfferPrice(array $item): float {
+		$listings = (array)($item['offersV2']['listings'] ?? array());
+		if ($listings) {
+			$chosen = $listings[0];
+			foreach ($listings as $listing) {
+				if (!empty($listing['isBuyBoxWinner'])) {
+					$chosen = $listing;
+					break;
+				}
+			}
+			$price = (float)($chosen['price']['money']['amount'] ?? ($chosen['price']['amount'] ?? 0));
+			if ($price > 0) {
+				return $price;
+			}
+		}
+
+		return (float)($item['offers']['listings'][0]['price']['amount'] ?? 0);
 	}
 
 	public function sampleCreatorsItems(string $query, array $settings): array {

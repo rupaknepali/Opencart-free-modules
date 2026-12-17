@@ -78,7 +78,7 @@ class Amazonaffiliate extends \Opencart\System\Engine\Model {
 					'itemIdType'  => 'ASIN',
 					'partnerTag'  => $tag,
 					'marketplace' => $marketplace,
-					'resources'   => ['offers.listings.price']
+					'resources'   => ['offersV2.listings.price']
 				])
 			]);
 			$res = json_decode((string)curl_exec($ch), true) ?: [];
@@ -86,7 +86,7 @@ class Amazonaffiliate extends \Opencart\System\Engine\Model {
 
 			foreach (($res['itemsResult']['items'] ?? []) as $item) {
 				$asin = (string)($item['asin'] ?? '');
-				$price = (float)($item['offers']['listings'][0]['price']['amount'] ?? 0);
+				$price = $this->extractOfferPrice($item);
 				if ($markup != 0) {
 					$price = round($price * (1 + ($markup / 100)), 2);
 				}
@@ -105,5 +105,24 @@ class Amazonaffiliate extends \Opencart\System\Engine\Model {
 		}
 
 		return ['updated' => $updated];
+	}
+
+	private function extractOfferPrice(array $item): float {
+		$listings = (array)($item['offersV2']['listings'] ?? []);
+		if ($listings) {
+			$chosen = $listings[0];
+			foreach ($listings as $listing) {
+				if (!empty($listing['isBuyBoxWinner'])) {
+					$chosen = $listing;
+					break;
+				}
+			}
+			$price = (float)($chosen['price']['money']['amount'] ?? ($chosen['price']['amount'] ?? 0));
+			if ($price > 0) {
+				return $price;
+			}
+		}
+
+		return (float)($item['offers']['listings'][0]['price']['amount'] ?? 0);
 	}
 }
