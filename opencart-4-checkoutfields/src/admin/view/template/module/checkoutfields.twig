@@ -1,0 +1,102 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="float-end">
+        <button type="submit" form="form-cf" data-bs-toggle="tooltip" title="{{ button_save }}" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i></button>
+        <a href="{{ back }}" data-bs-toggle="tooltip" title="{{ button_back }}" class="btn btn-light"><i class="fa-solid fa-reply"></i></a>
+      </div>
+      <h1>{{ heading_title }}</h1>
+      <ol class="breadcrumb">{% for breadcrumb in breadcrumbs %}<li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>{% endfor %}</ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    <div id="cf-alert"></div>
+    <div class="card mb-3">
+      <div class="card-header"><i class="fa-solid fa-sliders"></i> {{ text_edit }}</div>
+      <div class="card-body">
+        <form id="form-cf" action="{{ save }}" method="post" data-oc-toggle="ajax">
+          <div class="row mb-3">
+            <label class="col-sm-3 col-form-label">{{ entry_status }}</label>
+            <div class="col-sm-9"><div class="form-check form-switch form-switch-lg"><input type="hidden" name="module_checkoutfields_status" value="0"/><input type="checkbox" name="module_checkoutfields_status" value="1" class="form-check-input"{% if module_checkoutfields_status %} checked{% endif %}/></div></div>
+          </div>
+          <div class="row mb-3">
+            <label class="col-sm-3 col-form-label">{{ entry_heading }}</label>
+            <div class="col-sm-9"><input type="text" name="module_checkoutfields_heading" value="{{ module_checkoutfields_heading|e }}" class="form-control"/></div>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="card mb-3">
+      <div class="card-header"><i class="fa-solid fa-plus"></i> Add Custom Checkout Field</div>
+      <div class="card-body">
+        <div class="row g-2">
+          <div class="col-md-3"><label class="form-label">Label</label><input type="text" id="cf-label" class="form-control" placeholder="e.g. Requested Courier"/></div>
+          <div class="col-md-2"><label class="form-label">Type</label><select id="cf-type" class="form-select"><option value="text">Text Input</option><option value="textarea">Textarea</option><option value="select">Select Dropdown</option><option value="checkbox">Checkbox</option><option value="date">Date</option></select></div>
+          <div class="col-md-3"><label class="form-label">Select Options (comma separated)</label><input type="text" id="cf-opts" class="form-control" placeholder="DHL, FedEx, UPS"/></div>
+          <div class="col-md-2"><label class="form-label">Placeholder</label><input type="text" id="cf-ph" class="form-control" placeholder="Optional"/></div>
+          <div class="col-md-1"><label class="form-label">Sort</label><input type="number" id="cf-sort" class="form-control" value="3"/></div>
+          <div class="col-md-1 d-flex align-items-end"><div class="form-check"><input class="form-check-input" type="checkbox" id="cf-req"/><label class="form-check-label" for="cf-req">Req</label></div></div>
+        </div>
+        <div class="text-end mt-3"><button type="button" id="btn-cf-add" class="btn btn-primary"><i class="fa-solid fa-plus me-1"></i> Add Checkout Field</button></div>
+      </div>
+    </div>
+
+    <div class="row g-3">
+      <div class="col-lg-6">
+        <div class="card h-100">
+          <div class="card-header"><i class="fa-solid fa-list-check"></i> Configured Fields</div>
+          <div class="card-body table-responsive p-0">
+            <table class="table table-striped mb-0">
+              <thead><tr><th>Label</th><th>Type</th><th>Options</th><th>Req</th><th class="text-end">Action</th></tr></thead>
+              <tbody>
+                {% for f in fields %}
+                <tr>
+                  <td><strong>{{ f.label|e }}</strong><br><small class="text-muted">{{ f.placeholder|e }}</small></td>
+                  <td><span class="badge bg-info">{{ f.type }}</span></td>
+                  <td>{{ f.options_text|e ?: '-' }}</td>
+                  <td>{{ f.required ? 'Yes' : 'No' }}</td>
+                  <td class="text-end"><button type="button" class="btn btn-sm btn-outline-danger btn-cf-del" data-id="{{ f.field_id }}"><i class="fa-solid fa-trash"></i></button></td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="card h-100">
+          <div class="card-header"><i class="fa-solid fa-table"></i> Recent Order Field Values</div>
+          <div class="card-body table-responsive p-0">
+            <table class="table table-striped mb-0">
+              <thead><tr><th>Order</th><th>Field</th><th>Value</th><th>Date</th></tr></thead>
+              <tbody>
+                {% if submissions %}
+                  {% for s in submissions %}
+                  <tr><td><a href="{{ order_link_base }}&order_id={{ s.order_id }}">#{{ s.order_id }}</a></td><td>{{ s.field_label|e }}</td><td>{{ s.field_value|e }}</td><td>{{ s.date_added }}</td></tr>
+                  {% endfor %}
+                {% else %}
+                  <tr><td colspan="4" class="text-center text-muted py-4">No custom checkout submissions yet.</td></tr>
+                {% endif %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script type="text/javascript">
+$('#btn-cf-add').on('click', function () {
+  $.post('{{ add_url|replace({"&amp;":"&"}) }}', {
+    label: $('#cf-label').val(), type: $('#cf-type').val(), options_text: $('#cf-opts').val(),
+    placeholder: $('#cf-ph').val(), sort_order: $('#cf-sort').val(), required: $('#cf-req').is(':checked') ? 1 : 0
+  }, function (json) {
+    if (json.error) $('#cf-alert').html('<div class="alert alert-danger">' + json.error + '</div>');
+    else if (json.success) location.reload();
+  }, 'json');
+});
+$('.btn-cf-del').on('click', function () { $.post('{{ delete_url|replace({"&amp;":"&"}) }}', { field_id: $(this).data('id') }, function (json) { if (json.success) location.reload(); }, 'json'); });
+</script>
+{{ footer }}

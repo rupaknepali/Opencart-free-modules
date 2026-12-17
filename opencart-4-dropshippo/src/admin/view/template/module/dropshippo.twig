@@ -1,0 +1,111 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="float-end">
+        <a href="{{ export_po_url }}" class="btn btn-outline-success me-1"><i class="fa-solid fa-file-csv me-1"></i> Export POs CSV</a>
+        <button type="submit" form="form-po" data-bs-toggle="tooltip" title="{{ button_save }}" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i></button>
+        <a href="{{ back }}" data-bs-toggle="tooltip" title="{{ button_back }}" class="btn btn-light"><i class="fa-solid fa-reply"></i></a>
+      </div>
+      <h1>{{ heading_title }}</h1>
+      <ol class="breadcrumb">{% for breadcrumb in breadcrumbs %}<li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>{% endfor %}</ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    <div id="po-alert"></div>
+    <div class="card mb-3">
+      <div class="card-header"><i class="fa-solid fa-sliders"></i> {{ text_edit }}</div>
+      <div class="card-body">
+        <form id="form-po" action="{{ save }}" method="post" data-oc-toggle="ajax">
+          <div class="row mb-3">
+            <label class="col-sm-3 col-form-label">{{ entry_status }}</label>
+            <div class="col-sm-9"><div class="form-check form-switch form-switch-lg"><input type="hidden" name="module_dropshippo_status" value="0"/><input type="checkbox" name="module_dropshippo_status" value="1" class="form-check-input"{% if module_dropshippo_status %} checked{% endif %}/></div></div>
+          </div>
+          <div class="row mb-3">
+            <label class="col-sm-3 col-form-label">{{ entry_po_prefix }}</label>
+            <div class="col-sm-4"><input type="text" name="module_dropshippo_po_prefix" value="{{ module_dropshippo_po_prefix|e }}" class="form-control"/></div>
+          </div>
+          <div class="row mb-3">
+            <label class="col-sm-3 col-form-label">{{ entry_statuses }}</label>
+            <div class="col-sm-9"><div class="border rounded p-2" style="max-height:130px;overflow:auto;">{% for os in order_statuses %}<div class="form-check"><input class="form-check-input" type="checkbox" name="module_dropshippo_trigger_statuses[]" value="{{ os.order_status_id }}" id="poos-{{ os.order_status_id }}"{% if os.order_status_id in module_dropshippo_trigger_statuses %} checked{% endif %}/><label class="form-check-label" for="poos-{{ os.order_status_id }}">{{ os.name }}</label></div>{% endfor %}</div></div>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="row g-3 mb-3">
+      <div class="col-lg-5">
+        <div class="card h-100">
+          <div class="card-header"><i class="fa-solid fa-truck"></i> Add Dropship Supplier</div>
+          <div class="card-body">
+            <div class="mb-2"><label class="form-label">Supplier Name</label><input type="text" id="sup-name" class="form-control" placeholder="NorthStar Fulfillment"/></div>
+            <div class="mb-2"><label class="form-label">Order Email</label><input type="email" id="sup-email" class="form-control" placeholder="orders@northstar.example"/></div>
+            <div class="mb-3"><label class="form-label">Lead Time (Days)</label><input type="number" id="sup-days" class="form-control" value="2"/></div>
+            <button type="button" id="btn-sup-add" class="btn btn-primary w-100">Add Supplier</button>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-7">
+        <div class="card h-100">
+          <div class="card-header"><i class="fa-solid fa-link"></i> Map Product to Supplier &amp; Cost</div>
+          <div class="card-body">
+            <div class="row g-2">
+              <div class="col-md-6"><label class="form-label">Product</label><select id="map-pid" class="form-select"><option value="0">-- Select Product --</option>{% for p in products %}<option value="{{ p.product_id }}">{{ p.name|e }} (#{{ p.product_id }})</option>{% endfor %}</select></div>
+              <div class="col-md-6"><label class="form-label">Supplier</label><select id="map-sid" class="form-select">{% for s in suppliers %}<option value="{{ s.supplier_id }}">{{ s.name|e }}</option>{% endfor %}</select></div>
+              <div class="col-md-6"><label class="form-label">Supplier SKU</label><input type="text" id="map-sku" class="form-control" placeholder="SUP-MAC-16"/></div>
+              <div class="col-md-6"><label class="form-label">Wholesale Cost ($)</label><input type="number" step="0.01" id="map-cost" class="form-control" value="320.00"/></div>
+            </div>
+            <div class="text-end mt-3"><button type="button" id="btn-map-add" class="btn btn-success"><i class="fa-solid fa-plus me-1"></i> Save SKU Mapping</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card mb-3">
+      <div class="card-header"><i class="fa-solid fa-boxes-stacked"></i> Product-to-Supplier Mappings</div>
+      <div class="card-body table-responsive p-0">
+        <table class="table table-striped mb-0">
+          <thead><tr><th>Product</th><th>Supplier</th><th>Supplier SKU</th><th>Retail</th><th>Cost</th><th class="text-end">Action</th></tr></thead>
+          <tbody>
+            {% if mappings %}
+              {% for m in mappings %}
+              <tr><td>{{ m.product_name|e }}</td><td>{{ m.supplier_name|e }}</td><td><code>{{ m.supplier_sku|e }}</code></td><td>${{ m.sell_price|number_format(2) }}</td><td><strong>${{ m.cost|number_format(2) }}</strong></td><td class="text-end"><button type="button" class="btn btn-sm btn-outline-danger btn-map-del" data-id="{{ m.product_id }}"><i class="fa-solid fa-trash"></i></button></td></tr>
+              {% endfor %}
+            {% else %}<tr><td colspan="6" class="text-center text-muted py-3">No supplier product mappings yet.</td></tr>{% endif %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><i class="fa-solid fa-file-invoice"></i> Generated Supplier Purchase Orders</div>
+      <div class="card-body table-responsive p-0">
+        <table class="table table-striped mb-0">
+          <thead><tr><th>PO #</th><th>Order</th><th>Supplier</th><th>Total Cost</th><th>Status</th><th>Created</th><th class="text-end">Action</th></tr></thead>
+          <tbody>
+            {% if pos %}
+              {% for p in pos %}
+              <tr><td><code>{{ p.po_number }}</code></td><td><a href="{{ order_link_base }}&order_id={{ p.order_id }}">#{{ p.order_id }}</a></td><td>{{ p.supplier_name|e }}</td><td><strong>${{ p.total_cost|number_format(2) }}</strong></td><td><span class="badge {% if p.status == 'Sent' %}bg-success{% else %}bg-warning text-dark{% endif %}">{{ p.status }}</span></td><td>{{ p.date_added }}</td><td class="text-end">{% if p.status != 'Sent' %}<button type="button" class="btn btn-sm btn-outline-primary btn-po-send" data-id="{{ p.po_id }}">Mark Sent</button>{% endif %}</td></tr>
+              {% endfor %}
+            {% else %}<tr><td colspan="7" class="text-center text-muted py-4">No purchase orders generated yet.</td></tr>{% endif %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+<script type="text/javascript">
+$('#btn-sup-add').on('click', function () {
+  $.post('{{ add_supplier_url|replace({"&amp;":"&"}) }}', { name: $('#sup-name').val(), email: $('#sup-email').val(), lead_days: $('#sup-days').val() }, function (j) {
+    if (j.error) $('#po-alert').html('<div class="alert alert-danger">' + j.error + '</div>'); else location.reload();
+  }, 'json');
+});
+$('#btn-map-add').on('click', function () {
+  $.post('{{ map_product_url|replace({"&amp;":"&"}) }}', { product_id: $('#map-pid').val(), supplier_id: $('#map-sid').val(), supplier_sku: $('#map-sku').val(), cost: $('#map-cost').val() }, function (j) {
+    if (j.error) $('#po-alert').html('<div class="alert alert-danger">' + j.error + '</div>'); else location.reload();
+  }, 'json');
+});
+$('.btn-map-del').on('click', function () { $.post('{{ delete_map_url|replace({"&amp;":"&"}) }}', { product_id: $(this).data('id') }, function () { location.reload(); }, 'json'); });
+$('.btn-po-send').on('click', function () { $.post('{{ mark_sent_url|replace({"&amp;":"&"}) }}', { po_id: $(this).data('id') }, function () { location.reload(); }, 'json'); });
+</script>
+{{ footer }}

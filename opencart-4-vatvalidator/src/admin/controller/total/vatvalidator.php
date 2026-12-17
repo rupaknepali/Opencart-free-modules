@@ -99,7 +99,8 @@ class Vatvalidator extends \Opencart\System\Engine\Controller {
 			. (!empty($row['company_name']) ? ' &bull; <strong>Company:</strong> ' . htmlspecialchars((string)$row['company_name'], ENT_QUOTES, 'UTF-8') : '')
 			. '</div></div>';
 		if (str_contains($output, '<div class="card mb-3">')) {
-			$output = preg_replace('/<div class="card mb-3">/', $badge . '<div class="card mb-3">', $output, 1);
+			$pos = strpos($output, '<div class="card mb-3">');
+			$output = substr_replace($output, $badge, $pos, 0);
 		} else {
 			$output .= $badge;
 		}

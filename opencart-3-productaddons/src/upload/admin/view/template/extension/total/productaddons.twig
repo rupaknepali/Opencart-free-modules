@@ -1,0 +1,58 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="pull-right">
+        <button type="submit" form="form-pa" data-toggle="tooltip" title="{{ button_save }}" class="btn btn-primary"><i class="fa fa-save"></i></button>
+        <a href="{{ cancel }}" data-toggle="tooltip" title="{{ button_cancel }}" class="btn btn-default"><i class="fa fa-reply"></i></a>
+      </div>
+      <h1>{{ heading_title }}</h1>
+      <ul class="breadcrumb">{% for breadcrumb in breadcrumbs %}<li><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>{% endfor %}</ul>
+    </div>
+  </div>
+  <div class="container-fluid">
+    <div id="pa-alert">{% if success %}<div class="alert alert-success">{{ success }}</div>{% endif %}</div>
+    <div class="panel panel-default">
+      <div class="panel-heading"><h3 class="panel-title"><i class="fa fa-pencil"></i> {{ text_edit }}</h3></div>
+      <div class="panel-body">
+        <form action="{{ action }}" method="post" id="form-pa" class="form-horizontal">
+          <div class="form-group"><label class="col-sm-3 control-label">{{ entry_status }}</label><div class="col-sm-9"><select name="total_productaddons_status" class="form-control"><option value="1"{% if total_productaddons_status %} selected="selected"{% endif %}>{{ text_enabled }}</option><option value="0"{% if not total_productaddons_status %} selected="selected"{% endif %}>{{ text_disabled }}</option></select></div></div>
+          <div class="form-group"><label class="col-sm-3 control-label">{{ entry_heading }}</label><div class="col-sm-5"><input type="text" name="total_productaddons_heading" value="{{ total_productaddons_heading }}" class="form-control"/></div><label class="col-sm-2 control-label">{{ entry_sort_order }}</label><div class="col-sm-2"><input type="number" name="total_productaddons_sort_order" value="{{ total_productaddons_sort_order }}" class="form-control"/></div></div>
+        </form>
+      </div>
+    </div>
+    <div class="panel panel-default">
+      <div class="panel-heading"><h3 class="panel-title"><i class="fa fa-plus"></i> Add Conditional Product Add-On</h3></div>
+      <div class="panel-body">
+        <div class="row">
+          <div class="col-sm-3"><label>Target Product</label><select id="pa-pid" class="form-control"><option value="0">All Products</option>{% for p in products %}<option value="{{ p.product_id }}">{{ p.name|e }}</option>{% endfor %}</select></div>
+          <div class="col-sm-4"><label>Add-On Title</label><input type="text" id="pa-title" class="form-control"/></div>
+          <div class="col-sm-2"><label>Type</label><select id="pa-type" class="form-control"><option value="checkbox">Checkbox</option><option value="text">Text</option><option value="select">Select</option></select></div>
+          <div class="col-sm-3"><label>Fee Mode</label><select id="pa-mode" class="form-control"><option value="flat">One-Time Flat</option><option value="per_unit">Per-Unit</option><option value="per_char">Per-Char</option></select></div>
+        </div>
+        <div class="row" style="margin-top:8px;">
+          <div class="col-sm-3"><label>Fee ($)</label><input type="number" step="0.01" id="pa-fee" class="form-control" value="15.00"/></div>
+          <div class="col-sm-4"><label>Depends On</label><select id="pa-dep" class="form-control"><option value="0">-- Always Visible --</option>{% for a in addons %}<option value="{{ a.addon_id }}">{{ a.title|e }}</option>{% endfor %}</select></div>
+          <div class="col-sm-3"><label>Select Options</label><input type="text" id="pa-opts" class="form-control"/></div>
+          <div class="col-sm-2"><label>Sort</label><input type="number" id="pa-sort" class="form-control" value="3"/></div>
+        </div>
+        <div class="text-right" style="margin-top:10px;"><button type="button" id="btn-pa-add" class="btn btn-primary"><i class="fa fa-plus"></i> Add Rule</button></div>
+      </div>
+    </div>
+    <div class="panel panel-default">
+      <div class="panel-heading"><h3 class="panel-title">Active Add-On Rules</h3></div>
+      <div class="table-responsive"><table class="table table-bordered"><thead><tr><th>ID</th><th>Target</th><th>Title</th><th>Type</th><th>Mode</th><th>Fee</th><th>Depends On</th><th class="text-right">Action</th></tr></thead><tbody>
+        {% for a in addons %}
+        <tr><td>{{ a.addon_id }}</td><td>{{ a.product_id == 0 ? 'All Products' : a.product_name|e }}</td><td><strong>{{ a.title|e }}</strong></td><td><span class="label label-info">{{ a.type }}</span></td><td>{{ a.fee_mode }}</td><td>${{ a.fee_amount|number_format(2) }}</td><td>{{ a.parent_title ? ('Requires: ' ~ a.parent_title|e) : 'Always visible' }}</td><td class="text-right"><button type="button" class="btn btn-xs btn-danger btn-pa-del" data-id="{{ a.addon_id }}"><i class="fa fa-trash"></i></button></td></tr>
+        {% endfor %}
+      </tbody></table></div>
+    </div>
+  </div>
+</div>
+<script type="text/javascript">
+$('#btn-pa-add').on('click', function () {
+  $.post('{{ add_url }}', { product_id: $('#pa-pid').val(), title: $('#pa-title').val(), type: $('#pa-type').val(), fee_mode: $('#pa-mode').val(), fee_amount: $('#pa-fee').val(), depends_on_id: $('#pa-dep').val(), options_text: $('#pa-opts').val(), sort_order: $('#pa-sort').val() }, function (j) { if (j.error) $('#pa-alert').html('<div class="alert alert-danger">'+j.error+'</div>'); else location.reload(); }, 'json');
+});
+$('.btn-pa-del').on('click', function () { $.post('{{ delete_url }}', { addon_id: $(this).data('id') }, function () { location.reload(); }, 'json'); });
+</script>
+{{ footer }}

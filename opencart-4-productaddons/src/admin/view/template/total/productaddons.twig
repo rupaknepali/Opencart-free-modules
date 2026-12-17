@@ -1,0 +1,84 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="float-end">
+        <button type="submit" form="form-pa" data-bs-toggle="tooltip" title="{{ button_save }}" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i></button>
+        <a href="{{ back }}" data-bs-toggle="tooltip" title="{{ button_back }}" class="btn btn-light"><i class="fa-solid fa-reply"></i></a>
+      </div>
+      <h1>{{ heading_title }}</h1>
+      <ol class="breadcrumb">{% for breadcrumb in breadcrumbs %}<li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>{% endfor %}</ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    <div id="pa-alert"></div>
+    <div class="card mb-3">
+      <div class="card-header"><i class="fa-solid fa-sliders"></i> {{ text_edit }}</div>
+      <div class="card-body">
+        <form id="form-pa" action="{{ save }}" method="post" data-oc-toggle="ajax">
+          <div class="row mb-3">
+            <label class="col-sm-3 col-form-label">{{ entry_status }}</label>
+            <div class="col-sm-9"><div class="form-check form-switch form-switch-lg"><input type="hidden" name="total_productaddons_status" value="0"/><input type="checkbox" name="total_productaddons_status" value="1" class="form-check-input"{% if total_productaddons_status %} checked{% endif %}/></div></div>
+          </div>
+          <div class="row mb-3">
+            <label class="col-sm-3 col-form-label">{{ entry_heading }}</label>
+            <div class="col-sm-5"><input type="text" name="total_productaddons_heading" value="{{ total_productaddons_heading|e }}" class="form-control"/></div>
+            <label class="col-sm-2 col-form-label">{{ entry_sort_order }}</label>
+            <div class="col-sm-2"><input type="number" name="total_productaddons_sort_order" value="{{ total_productaddons_sort_order }}" class="form-control"/></div>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="card mb-3">
+      <div class="card-header"><i class="fa-solid fa-plus"></i> Add Conditional Product Add-On Rule</div>
+      <div class="card-body">
+        <div class="row g-2">
+          <div class="col-md-3"><label class="form-label">Target Product</label><select id="pa-pid" class="form-select"><option value="0">All Products</option>{% for p in products %}<option value="{{ p.product_id }}">{{ p.name|e }}</option>{% endfor %}</select></div>
+          <div class="col-md-4"><label class="form-label">Add-On Label</label><input type="text" id="pa-title" class="form-control" placeholder="e.g. Rush Setup Fee"/></div>
+          <div class="col-md-2"><label class="form-label">Type</label><select id="pa-type" class="form-select"><option value="checkbox">Checkbox</option><option value="text">Text Input</option><option value="select">Select</option></select></div>
+          <div class="col-md-3"><label class="form-label">Fee Mode</label><select id="pa-mode" class="form-select"><option value="flat">One-Time Flat Setup Fee</option><option value="per_unit">Per-Unit Fee</option><option value="per_char">Per-Character Fee</option></select></div>
+          <div class="col-md-3"><label class="form-label">Fee Amount ($)</label><input type="number" step="0.01" id="pa-fee" class="form-control" value="15.00"/></div>
+          <div class="col-md-4"><label class="form-label">Depends On Add-On (Conditional Reveal)</label><select id="pa-dep" class="form-select"><option value="0">-- Always Visible --</option>{% for a in addons %}<option value="{{ a.addon_id }}">{{ a.title|e }}</option>{% endfor %}</select></div>
+          <div class="col-md-3"><label class="form-label">Select Options (optional)</label><input type="text" id="pa-opts" class="form-control" placeholder="Option A, Option B"/></div>
+          <div class="col-md-2"><label class="form-label">Sort Order</label><input type="number" id="pa-sort" class="form-control" value="3"/></div>
+        </div>
+        <div class="text-end mt-3"><button type="button" id="btn-pa-add" class="btn btn-primary"><i class="fa-solid fa-plus me-1"></i> Add Rule</button></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><i class="fa-solid fa-table"></i> Active Product Add-On &amp; Setup Rules</div>
+      <div class="card-body table-responsive p-0">
+        <table class="table table-striped mb-0">
+          <thead><tr><th>ID</th><th>Target</th><th>Title</th><th>Type</th><th>Fee Mode</th><th>Amount</th><th>Depends On</th><th class="text-end">Action</th></tr></thead>
+          <tbody>
+            {% for a in addons %}
+            <tr>
+              <td>{{ a.addon_id }}</td>
+              <td>{{ a.product_id == 0 ? 'All Products' : a.product_name|e }}</td>
+              <td><strong>{{ a.title|e }}</strong></td>
+              <td><span class="badge bg-info">{{ a.type }}</span></td>
+              <td>{{ a.fee_mode }}</td>
+              <td>${{ a.fee_amount|number_format(2) }}</td>
+              <td>{{ a.parent_title ? ('Requires: ' ~ a.parent_title|e) : 'Always visible' }}</td>
+              <td class="text-end"><button type="button" class="btn btn-sm btn-outline-danger btn-pa-del" data-id="{{ a.addon_id }}"><i class="fa-solid fa-trash"></i></button></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+<script type="text/javascript">
+$('#btn-pa-add').on('click', function () {
+  $.post('{{ add_url|replace({"&amp;":"&"}) }}', {
+    product_id: $('#pa-pid').val(), title: $('#pa-title').val(), type: $('#pa-type').val(),
+    fee_mode: $('#pa-mode').val(), fee_amount: $('#pa-fee').val(), depends_on_id: $('#pa-dep').val(),
+    options_text: $('#pa-opts').val(), sort_order: $('#pa-sort').val()
+  }, function (j) { if (j.error) $('#pa-alert').html('<div class="alert alert-danger">' + j.error + '</div>'); else location.reload(); }, 'json');
+});
+$('.btn-pa-del').on('click', function () { $.post('{{ delete_url|replace({"&amp;":"&"}) }}', { addon_id: $(this).data('id') }, function () { location.reload(); }, 'json'); });
+</script>
+{{ footer }}
