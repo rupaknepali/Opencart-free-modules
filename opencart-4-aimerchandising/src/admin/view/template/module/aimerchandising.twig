@@ -1,0 +1,120 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="float-end">
+        <button type="submit" form="form-aimerchandising" class="btn btn-primary"><i class="fa-solid fa-save"></i> Save</button>
+        <a href="{{ back }}" class="btn btn-light"><i class="fa-solid fa-reply"></i> Back</a>
+      </div>
+      <h1>{{ heading_title|e }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    <div class="card mb-3">
+      <div class="card-header"><i class="fa-solid fa-sliders me-2"></i>Merchandising Scoring Formula &amp; Catalog Sync</div>
+      <div class="card-body">
+        <form id="form-aimerchandising" action="{{ save }}" method="post" data-oc-toggle="ajax">
+          <div class="row mb-3">
+            <label class="col-sm-3 col-form-label">Status &amp; Storefront Badges</label>
+            <div class="col-sm-9 d-flex gap-4 align-items-center">
+              <div class="form-check form-switch"><input type="hidden" name="module_aimerchandising_status" value="0"/><input type="checkbox" name="module_aimerchandising_status" value="1" class="form-check-input"{% if module_aimerchandising_status %} checked{% endif %}/> Enabled</div>
+              <label class="form-check"><input type="hidden" name="module_aimerchandising_show_badges" value="0"/><input type="checkbox" name="module_aimerchandising_show_badges" value="1" class="form-check-input"{% if module_aimerchandising_show_badges %} checked{% endif %}/> Show Badges on Storefront</label>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label class="col-sm-3 col-form-label">Weights (%) Vel / Conv / Margin / Stock</label>
+            <div class="col-sm-2"><input type="number" name="module_aimerchandising_w_vel" value="{{ module_aimerchandising_w_vel }}" class="form-control"/></div>
+            <div class="col-sm-2"><input type="number" name="module_aimerchandising_w_conv" value="{{ module_aimerchandising_w_conv }}" class="form-control"/></div>
+            <div class="col-sm-2"><input type="number" name="module_aimerchandising_w_margin" value="{{ module_aimerchandising_w_margin }}" class="form-control"/></div>
+            <div class="col-sm-2"><input type="number" name="module_aimerchandising_w_stock" value="{{ module_aimerchandising_w_stock }}" class="form-control"/></div>
+          </div>
+          <div class="row mb-3">
+            <label class="col-sm-3 col-form-label">Fallback Cost % (When Unmapped in DropshipPO)</label>
+            <div class="col-sm-3"><input type="number" name="module_aimerchandising_default_cost_pct" value="{{ module_aimerchandising_default_cost_pct }}" min="10" max="95" class="form-control"/></div>
+          </div>
+        </form>
+        <div class="d-flex flex-wrap gap-2 mt-2">
+          <button type="button" id="btn-am-score" class="btn btn-success"><i class="fa-solid fa-calculator me-1"></i> Score Catalog Now</button>
+          <button type="button" id="btn-am-apply" class="btn btn-warning"><i class="fa-solid fa-arrow-up-wide-short me-1"></i> Apply Ranked Sort Orders to Catalog</button>
+          <button type="button" id="btn-am-restore" class="btn btn-outline-secondary"><i class="fa-solid fa-rotate-left me-1"></i> Restore Original Sort Orders</button>
+          <span id="am-status" class="align-self-center small text-muted"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card mb-3">
+      <div class="card-header"><i class="fa-solid fa-thumbtack me-2"></i>Add Merchandising Pin &amp; Badge Rule</div>
+      <div class="card-body">
+        <div class="row g-2 align-items-end mb-3">
+          <div class="col-md-3"><label class="form-label">Rule Name</label><input type="text" id="am-r-name" class="form-control" placeholder="e.g. Boost High-Margin Laptops"/></div>
+          <div class="col-md-2"><label class="form-label">Category</label><select id="am-r-cat" class="form-select"><option value="0">All Categories</option>{% for c in categories %}<option value="{{ c.category_id }}">{{ c.name }}</option>{% endfor %}</select></div>
+          <div class="col-md-2"><label class="form-label">Title Keyword</label><input type="text" id="am-r-kw" class="form-control" placeholder="e.g. MacBook"/></div>
+          <div class="col-md-1"><label class="form-label">Min Mgn%</label><input type="number" id="am-r-mgn" class="form-control" value="25"/></div>
+          <div class="col-md-1"><label class="form-label">Min Qty</label><input type="number" id="am-r-qty" class="form-control" value="1"/></div>
+          <div class="col-md-2"><label class="form-label">Badge Label</label><input type="text" id="am-r-badge" class="form-control" placeholder="Top Pick"/></div>
+          <div class="col-md-1"><label class="form-check"><input type="checkbox" id="am-r-pin" value="1" class="form-check-input" checked/> Pin</label><button type="button" id="btn-am-add-rule" class="btn btn-primary w-100 mt-1">Add</button></div>
+        </div>
+        <table class="table table-sm mb-0">
+          <thead><tr><th>Rule</th><th>Category</th><th>Keyword</th><th>Min Margin / Qty</th><th>Badge</th><th>Pin</th><th></th></tr></thead>
+          <tbody>
+            {% for r in rules %}
+              <tr><td><strong>{{ r.name|e }}</strong></td><td>{{ r.category_name|default('All Categories')|e }}</td><td>{{ r.keyword|default('-')|e }}</td><td>{{ r.min_margin_pct }}% / {{ r.min_stock }}</td><td><span class="badge bg-warning text-dark">{{ r.badge_text|e }}</span></td><td>{{ r.pin_top ? 'Yes' : 'No' }}</td><td><button type="button" class="btn btn-sm btn-outline-danger am-del-rule" data-id="{{ r.rule_id }}"><i class="fa-solid fa-trash"></i></button></td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><i class="fa-solid fa-ranking-star me-2"></i>Live Merchandising Scorecard</div>
+      <div class="table-responsive">
+        <table class="table table-sm table-striped mb-0">
+          <thead><tr><th>Rank</th><th>Product</th><th>Price</th><th>Margin %</th><th>30d Sold</th><th>Stock</th><th>Score</th><th>Badge</th><th>Live Sort</th></tr></thead>
+          <tbody>
+            {% for s in scores %}
+              <tr>
+                <td><strong>#{{ s.new_sort_order }}</strong></td>
+                <td>{{ s.name|e }}{% if s.pinned %} <span class="badge bg-primary">PINNED</span>{% endif %}</td>
+                <td>${{ s.price|number_format(2) }}</td>
+                <td>{{ s.margin_pct }}%</td>
+                <td>{{ s.velocity_30d }}</td>
+                <td>{{ s.stock_qty }}</td>
+                <td><strong>{{ s.score }}</strong></td>
+                <td>{% if s.badge_label %}<span class="badge bg-success">{{ s.badge_label|e }}</span>{% endif %}</td>
+                <td>{{ s.live_sort_order }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+<script type="text/javascript">
+function postAm(url, body){
+  return fetch(url, {method:'POST', headers:{'Content-Type':'application/x-www-form-urlencoded'}, body: body||''}).then(r=>r.json()).then(function(j){
+    document.getElementById('am-status').textContent = j.success || j.error || 'Done';
+    if (j.success) setTimeout(function(){ location.reload(); }, 500);
+  });
+}
+document.getElementById('btn-am-score').addEventListener('click', function(){ postAm('{{ score_url }}'); });
+document.getElementById('btn-am-apply').addEventListener('click', function(){ postAm('{{ apply_url }}'); });
+document.getElementById('btn-am-restore').addEventListener('click', function(){ postAm('{{ restore_url }}'); });
+document.getElementById('btn-am-add-rule').addEventListener('click', function(){
+  var body = 'name='+encodeURIComponent(document.getElementById('am-r-name').value)
+    +'&category_id='+encodeURIComponent(document.getElementById('am-r-cat').value)
+    +'&keyword='+encodeURIComponent(document.getElementById('am-r-kw').value)
+    +'&min_margin_pct='+encodeURIComponent(document.getElementById('am-r-mgn').value)
+    +'&min_stock='+encodeURIComponent(document.getElementById('am-r-qty').value)
+    +'&badge_text='+encodeURIComponent(document.getElementById('am-r-badge').value)
+    +'&pin_top='+(document.getElementById('am-r-pin').checked ? 1 : 0);
+  postAm('{{ add_rule_url }}', body);
+});
+document.querySelectorAll('.am-del-rule').forEach(function(b){ b.addEventListener('click', function(){ postAm('{{ del_rule_url }}', 'rule_id='+b.dataset.id); }); });
+</script>
+{{ footer }}

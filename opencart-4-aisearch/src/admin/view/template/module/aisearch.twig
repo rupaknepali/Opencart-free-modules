@@ -1,0 +1,120 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="float-end">
+        <button type="submit" form="form-aisearch" class="btn btn-primary"><i class="fa-solid fa-save"></i> Save</button>
+        <a href="{{ back }}" class="btn btn-light"><i class="fa-solid fa-reply"></i> Back</a>
+      </div>
+      <h1>{{ heading_title|e }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    <div class="row g-3 mb-3">
+      <div class="col-md-4"><div class="card border-info"><div class="card-body"><div class="text-muted small">INDEXED PRODUCTS</div><h3 class="mb-0" id="ais-indexed-cnt">{{ summary.indexed }}</h3></div></div></div>
+      <div class="col-md-4"><div class="card border-success"><div class="card-body"><div class="text-muted small">DENSE VECTOR ROWS</div><h3 class="mb-0">{{ summary.vectors }}</h3></div></div></div>
+      <div class="col-md-4"><div class="card border-secondary"><div class="card-body"><div class="text-muted small">LOGGED QUERIES</div><h3 class="mb-0">{{ summary.queries }}</h3></div></div></div>
+    </div>
+
+    <div class="card mb-3">
+      <div class="card-header"><i class="fa-solid fa-wand-magic-sparkles me-2"></i>Semantic &amp; Hybrid Search Configuration</div>
+      <div class="card-body">
+        <form id="form-aisearch" action="{{ save }}" method="post" data-oc-toggle="ajax">
+          <div class="row mb-3">
+            <label class="col-sm-3 col-form-label">Status</label>
+            <div class="col-sm-9"><div class="form-check form-switch form-switch-lg"><input type="hidden" name="module_aisearch_status" value="0"/><input type="checkbox" name="module_aisearch_status" value="1" class="form-check-input"{% if module_aisearch_status %} checked{% endif %}/></div></div>
+          </div>
+          <div class="row mb-3">
+            <label class="col-sm-3 col-form-label">Embedding &amp; Ranking Engine</label>
+            <div class="col-sm-5">
+              <select name="module_aisearch_mode" class="form-select">
+                <option value="local"{% if module_aisearch_mode == 'local' %} selected{% endif %}>Local Hybrid (Synonym + Trigram + Intent Filter, Zero Cost)</option>
+                <option value="openai"{% if module_aisearch_mode == 'openai' %} selected{% endif %}>OpenAI Hybrid (text-embedding-3-small + RRF)</option>
+                <option value="gemini"{% if module_aisearch_mode == 'gemini' %} selected{% endif %}>Google Gemini Hybrid (text-embedding-004 + RRF)</option>
+              </select>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label class="col-sm-3 col-form-label">Provider API Key</label>
+            <div class="col-sm-6">
+              <input type="password" name="module_aisearch_api_key" class="form-control" placeholder="{% if has_api_key %}Stored securely (leave blank to keep){% else %}Optional for OpenAI/Gemini dense vectors{% endif %}"/>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label class="col-sm-3 col-form-label">Section Heading &amp; Max Matches</label>
+            <div class="col-sm-5"><input type="text" name="module_aisearch_banner" value="{{ module_aisearch_banner|e }}" class="form-control"/></div>
+            <div class="col-sm-2"><input type="number" name="module_aisearch_limit" value="{{ module_aisearch_limit|e }}" min="2" max="24" class="form-control"/></div>
+          </div>
+          <div class="row mb-3">
+            <label class="col-sm-3 col-form-label">Instant Header Dropdown</label>
+            <div class="col-sm-9"><div class="form-check form-switch"><input type="hidden" name="module_aisearch_instant" value="0"/><input type="checkbox" name="module_aisearch_instant" value="1" class="form-check-input"{% if module_aisearch_instant %} checked{% endif %}/></div></div>
+          </div>
+        </form>
+        <div class="d-flex gap-2 mt-2">
+          <button type="button" id="btn-ais-rebuild" class="btn btn-success"><i class="fa-solid fa-rotate me-1"></i> Rebuild Semantic Index Now</button>
+          <span id="ais-rebuild-msg" class="align-self-center small text-muted"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-3">
+      <div class="col-md-5">
+        <div class="card">
+          <div class="card-header"><i class="fa-solid fa-flask me-1"></i> Test Semantic Search Sandbox</div>
+          <div class="card-body">
+            <div class="input-group mb-2">
+              <input type="text" id="ais-test-q" class="form-control" value="portable notebook under $600"/>
+              <button type="button" id="ais-test-btn" class="btn btn-primary">Test Query</button>
+            </div>
+            <div id="ais-test-out" class="small text-muted">Run a natural-language query to inspect parsed filters and cosine match scores.</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-7">
+        <div class="card">
+          <div class="card-header"><i class="fa-solid fa-clock-rotate-left me-1"></i> Recent Semantic Search Logs</div>
+          <div class="table-responsive">
+            <table class="table table-sm mb-0">
+              <thead><tr><th>Query</th><th>Parsed Filters</th><th>Hits</th><th>Engine</th><th>Date</th></tr></thead>
+              <tbody>
+                {% for l in logs %}
+                  <tr><td>{{ l.query_text|e }}</td><td><code>{{ l.parsed_filters|e }}</code></td><td>{{ l.result_count }}</td><td><span class="badge bg-info">{{ l.engine_mode|e }}</span></td><td>{{ l.date_added }}</td></tr>
+                {% else %}
+                  <tr><td colspan="5" class="text-center text-muted py-3">No semantic searches logged yet.</td></tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script type="text/javascript">
+document.getElementById('btn-ais-rebuild').addEventListener('click', function(){
+  var msg = document.getElementById('ais-rebuild-msg');
+  msg.textContent = 'Indexing catalog...';
+  fetch('{{ rebuild_url }}', {method:'POST'}).then(r=>r.json()).then(function(j){
+    msg.textContent = j.success || j.error || 'Done';
+    if (j.indexed !== undefined) document.getElementById('ais-indexed-cnt').textContent = j.indexed;
+  });
+});
+document.getElementById('ais-test-btn').addEventListener('click', function(){
+  var q = document.getElementById('ais-test-q').value;
+  var out = document.getElementById('ais-test-out');
+  out.textContent = 'Searching...';
+  fetch('{{ test_url }}', {method:'POST', headers:{'Content-Type':'application/x-www-form-urlencoded'}, body:'q='+encodeURIComponent(q)})
+    .then(r=>r.json()).then(function(j){
+      if (!j.results) { out.textContent = j.error || 'No results'; return; }
+      var html = '<div class="mb-2"><strong>Parsed:</strong> <code>' + (j.filters || 'none') + '</code></div><ul class="list-group list-group-flush">';
+      j.results.forEach(function(r){ html += '<li class="list-group-item d-flex justify-content-between"><span>' + r.name + ' <small class="text-muted">(' + r.price_text + ')</small></span><span class="badge bg-success">' + r.score + '</span></li>'; });
+      out.innerHTML = html + '</ul>';
+    });
+});
+</script>
+{{ footer }}
