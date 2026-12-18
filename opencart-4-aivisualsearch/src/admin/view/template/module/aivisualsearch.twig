@@ -1,0 +1,56 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="float-end">
+        <button type="submit" form="form-avs" class="btn btn-primary"><i class="fa-solid fa-save"></i> Save</button>
+        <a href="{{ storefront_url }}" target="_blank" class="btn btn-info text-white"><i class="fa-solid fa-camera"></i> Open Visual Search</a>
+        <a href="{{ back }}" class="btn btn-light"><i class="fa-solid fa-reply"></i> Back</a>
+      </div>
+      <h1>{{ heading_title|e }}</h1>
+      <ol class="breadcrumb">{% for breadcrumb in breadcrumbs %}<li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>{% endfor %}</ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    <div class="card mb-3">
+      <div class="card-header"><i class="fa-solid fa-camera-retro me-2"></i>Visual Color &amp; Vision Provider ({{ summary.total }} Indexed Images)</div>
+      <div class="card-body">
+        <form id="form-avs" action="{{ save }}" method="post" data-oc-toggle="ajax">
+          <div class="row mb-3">
+            <label class="col-sm-3 col-form-label">Status</label>
+            <div class="col-sm-9"><div class="form-check form-switch"><input type="hidden" name="module_aivisualsearch_status" value="0"/><input type="checkbox" name="module_aivisualsearch_status" value="1" class="form-check-input"{% if module_aivisualsearch_status %} checked{% endif %}/></div></div>
+          </div>
+          <div class="row mb-3">
+            <label class="col-sm-3 col-form-label">Vision Mode</label>
+            <div class="col-sm-5"><select name="module_aivisualsearch_mode" class="form-select"><option value="local"{% if module_aivisualsearch_mode == 'local' %} selected{% endif %}>Local GD RGB + Hint Matcher (Zero Cost)</option><option value="openai"{% if module_aivisualsearch_mode == 'openai' %} selected{% endif %}>OpenAI Vision (gpt-4o-mini)</option><option value="gemini"{% if module_aivisualsearch_mode == 'gemini' %} selected{% endif %}>Google Gemini Vision (gemini-2.0-flash)</option></select></div>
+          </div>
+          <div class="row mb-3">
+            <label class="col-sm-3 col-form-label">Provider API Key</label>
+            <div class="col-sm-6"><input type="password" name="module_aivisualsearch_api_key" class="form-control" placeholder="{% if has_api_key %}Stored securely (leave blank to keep){% else %}Optional unless using OpenAI/Gemini Vision{% endif %}"/></div>
+          </div>
+        </form>
+        <button type="button" id="btn-avs-idx" class="btn btn-success"><i class="fa-solid fa-rotate me-1"></i> Index Catalog Product Images</button> <span id="avs-msg" class="small text-muted"></span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><i class="fa-solid fa-palette me-2"></i>Indexed Product Color Signatures</div>
+      <div class="table-responsive">
+        <table class="table table-sm table-striped mb-0">
+          <thead><tr><th>Product</th><th>Swatch</th><th>Avg RGB</th><th>Color Bucket</th><th>Extracted Visual Tags</th></tr></thead>
+          <tbody>
+            {% for r in rows %}
+              <tr><td><strong>{{ r.name|e }}</strong></td><td><span style="display:inline-block;width:22px;height:14px;border-radius:3px;border:1px solid #ccc;background:rgb({{ r.avg_r }},{{ r.avg_g }},{{ r.avg_b }});"></span></td><td><code>({{ r.avg_r }},{{ r.avg_g }},{{ r.avg_b }})</code></td><td><span class="badge bg-secondary">{{ r.color_label|e }}</span></td><td class="small text-muted">{{ r.tags_text|e }}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+<script type="text/javascript">
+document.getElementById('btn-avs-idx').addEventListener('click', function(){
+  var m=document.getElementById('avs-msg'); m.textContent='Extracting image features...';
+  fetch('{{ index_url }}', {method:'POST'}).then(r=>r.json()).then(function(j){ m.textContent=j.success||j.error||'Done'; if(j.success) setTimeout(function(){ location.reload(); }, 500); });
+});
+</script>
+{{ footer }}

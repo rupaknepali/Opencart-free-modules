@@ -1,0 +1,88 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="pull-right">
+        <a href="{{ storefront_url }}" target="_blank" class="btn btn-info"><i class="fa fa-external-link"></i> Storefront Quiz</a>
+        <button type="submit" form="form-module" class="btn btn-primary"><i class="fa fa-save"></i></button>
+        <a href="{{ cancel }}" class="btn btn-default"><i class="fa fa-reply"></i></a>
+      </div>
+      <h1>{{ heading_title|e }}</h1>
+      <ul class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+        <li><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+  <div class="container-fluid">
+    {% if error_warning %}<div class="alert alert-danger alert-dismissible"><i class="fa fa-exclamation-circle"></i> {{ error_warning|e }}</div>{% endif %}
+    {% if success %}<div class="alert alert-success alert-dismissible"><i class="fa fa-check-circle"></i> {{ success|e }}</div>{% endif %}
+    <div class="row" style="margin-bottom:15px;">
+      <div class="col-md-4"><div class="panel panel-default"><div class="panel-body"><strong>Quizzes Completed</strong><h3 style="margin:5px 0 0;">{{ summary.total }}</h3></div></div></div>
+      <div class="col-md-4"><div class="panel panel-success"><div class="panel-body"><strong>Quiz-to-Cart Conversions</strong><h3 style="margin:5px 0 0;">{{ summary.carts }}</h3></div></div></div>
+      <div class="col-md-4"><div class="panel panel-info"><div class="panel-body"><strong>Top Buyer Intent</strong><h3 style="margin:5px 0 0;">{{ summary.top_case|e }}</h3></div></div></div>
+    </div>
+    <div class="panel panel-default">
+      <div class="panel-heading"><h3 class="panel-title"><i class="fa fa-pencil"></i> {{ text_edit|e }}</h3></div>
+      <div class="panel-body">
+        <form action="{{ action }}" method="post" id="form-module" class="form-horizontal">
+          <div class="form-group">
+            <label class="col-sm-3 control-label">{{ entry_status|e }}</label>
+            <div class="col-sm-9">
+              <select name="module_aifinder_status" class="form-control">
+                <option value="1" {% if module_aifinder_status %}selected{% endif %}>{{ text_enabled|e }}</option>
+                <option value="0" {% if not module_aifinder_status %}selected{% endif %}>{{ text_disabled|e }}</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="col-sm-3 control-label">{{ entry_headline|e }}</label>
+            <div class="col-sm-9">
+              <input type="text" name="module_aifinder_headline" value="{{ module_aifinder_headline|e }}" class="form-control"/>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="col-sm-3 control-label">{{ entry_mode|e }}</label>
+            <div class="col-sm-9">
+              <select name="module_aifinder_mode" class="form-control">
+                <option value="local" {% if module_aifinder_mode == 'local' %}selected{% endif %}>Local Weighted Fit Engine (Zero Latency)</option>
+                <option value="openai" {% if module_aifinder_mode == 'openai' %}selected{% endif %}>Hybrid: Fit Engine + OpenAI GPT-4o-mini Rationale</option>
+                <option value="gemini" {% if module_aifinder_mode == 'gemini' %}selected{% endif %}>Hybrid: Fit Engine + Gemini 2.0 Flash Rationale</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="col-sm-3 control-label">{{ entry_api_key|e }}</label>
+            <div class="col-sm-9">
+              <input type="password" name="module_aifinder_api_key" class="form-control" placeholder="{{ has_api_key ? 'Saved (leave blank to keep)' : 'Optional OpenAI / Gemini API key' }}"/>
+            </div>
+          </div>
+        </form>
+        <hr/>
+        <h4>Recent Guided Quiz Sessions</h4>
+        <div class="table-responsive">
+          <table class="table table-bordered table-striped">
+            <thead><tr><th>Use Case</th><th>Budget</th><th>Priority</th><th>Top Recommendation</th><th>Fit</th><th>Cart Click</th><th>Date</th></tr></thead>
+            <tbody>
+            {% for l in logs %}
+              <tr>
+                <td>{{ l.use_case|e }}</td>
+                <td>{{ l.budget_tier|e }}</td>
+                <td>{{ l.priority_mode|e }}</td>
+                <td><strong>{{ l.top_product_name|e }}</strong></td>
+                <td><span class="label label-primary">{{ l.top_score }}%</span></td>
+                <td>{% if l.added_to_cart %}<span class="label label-success">Added</span>{% else %}<span class="label label-default">Viewed</span>{% endif %}</td>
+                <td class="small">{{ l.date_added|e }}</td>
+              </tr>
+            {% else %}
+              <tr><td colspan="7" class="text-center text-muted">No quiz completions logged yet. Try the Storefront Quiz!</td></tr>
+            {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{{ footer }}

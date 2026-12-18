@@ -1,0 +1,93 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="pull-right">
+        <a href="{{ storefront_url }}" target="_blank" class="btn btn-info" title="Open Shop by Photo"><i class="fa fa-external-link"></i> Storefront</a>
+        <button type="button" id="btn-reindex" class="btn btn-success"><i class="fa fa-refresh"></i> Rebuild Visual Index</button>
+        <button type="submit" form="form-module" class="btn btn-primary"><i class="fa fa-save"></i></button>
+        <a href="{{ cancel }}" class="btn btn-default"><i class="fa fa-reply"></i></a>
+      </div>
+      <h1>{{ heading_title|e }}</h1>
+      <ul class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+        <li><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+  <div class="container-fluid">
+    {% if error_warning %}<div class="alert alert-danger alert-dismissible"><i class="fa fa-exclamation-circle"></i> {{ error_warning|e }}</div>{% endif %}
+    {% if success %}<div class="alert alert-success alert-dismissible"><i class="fa fa-check-circle"></i> {{ success|e }}</div>{% endif %}
+    <div id="avs-msg"></div>
+    <div class="row" style="margin-bottom:15px;">
+      <div class="col-md-4"><div class="panel panel-default"><div class="panel-body"><strong>Indexed Products</strong><h3 style="margin:5px 0 0;">{{ summary.total }}</h3></div></div></div>
+      <div class="col-md-4"><div class="panel panel-default"><div class="panel-body"><strong>Matching Engine</strong><h4 style="margin:8px 0 0;">GD Color Vector + Keywords</h4></div></div></div>
+      <div class="col-md-4"><div class="panel panel-default"><div class="panel-body"><strong>Vision API Mode</strong><h4 style="margin:8px 0 0;">{{ module_aivisualsearch_mode|e }}</h4></div></div></div>
+    </div>
+    <div class="panel panel-default">
+      <div class="panel-heading"><h3 class="panel-title"><i class="fa fa-pencil"></i> {{ text_edit|e }}</h3></div>
+      <div class="panel-body">
+        <form action="{{ action }}" method="post" id="form-module" class="form-horizontal">
+          <div class="form-group">
+            <label class="col-sm-3 control-label">{{ entry_status|e }}</label>
+            <div class="col-sm-9">
+              <select name="module_aivisualsearch_status" class="form-control">
+                <option value="1" {% if module_aivisualsearch_status %}selected{% endif %}>{{ text_enabled|e }}</option>
+                <option value="0" {% if not module_aivisualsearch_status %}selected{% endif %}>{{ text_disabled|e }}</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="col-sm-3 control-label">{{ entry_mode|e }}</label>
+            <div class="col-sm-9">
+              <select name="module_aivisualsearch_mode" class="form-control">
+                <option value="local" {% if module_aivisualsearch_mode == 'local' %}selected{% endif %}>Local GD Dominant RGB + Tags (Zero Cost)</option>
+                <option value="openai" {% if module_aivisualsearch_mode == 'openai' %}selected{% endif %}>Hybrid: GD RGB + OpenAI GPT-4o-mini Vision</option>
+                <option value="gemini" {% if module_aivisualsearch_mode == 'gemini' %}selected{% endif %}>Hybrid: GD RGB + Gemini 2.0 Flash Vision</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="col-sm-3 control-label">{{ entry_api_key|e }}</label>
+            <div class="col-sm-9">
+              <input type="password" name="module_aivisualsearch_api_key" class="form-control" placeholder="{{ has_api_key ? 'Saved (leave blank to keep existing)' : 'Optional OpenAI / Gemini Vision API key' }}"/>
+            </div>
+          </div>
+        </form>
+        <hr/>
+        <h4>Visual Catalog Index Sample</h4>
+        <div class="table-responsive">
+          <table class="table table-bordered table-striped">
+            <thead><tr><th>Product</th><th>Dominant Color</th><th>RGB Swatch</th><th>Visual Tags</th></tr></thead>
+            <tbody>
+            {% for r in rows %}
+              <tr>
+                <td><strong>{{ r.name|e }}</strong></td>
+                <td>{{ r.color_label|e }}</td>
+                <td><span style="display:inline-block;width:18px;height:18px;vertical-align:middle;border:1px solid #ccc;background:rgb({{ r.avg_r }},{{ r.avg_g }},{{ r.avg_b }});"></span> RGB({{ r.avg_r }},{{ r.avg_g }},{{ r.avg_b }})</td>
+                <td class="small text-muted">{{ r.tags_text|e }}</td>
+              </tr>
+            {% else %}
+              <tr><td colspan="4" class="text-center text-muted">Click "Rebuild Visual Index" above.</td></tr>
+            {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script type="text/javascript">
+$('#btn-reindex').on('click', function () {
+  var $b = $(this).prop('disabled', true);
+  fetch('{{ index_url }}', { method: 'POST', credentials: 'same-origin' })
+    .then(function (r) { return r.json(); })
+    .then(function (j) {
+      $('#avs-msg').html('<div class="alert alert-' + (j.success ? 'success' : 'danger') + '">' + (j.success || j.error || 'Error') + '</div>');
+      if (j.success) setTimeout(function () { location.reload(); }, 900);
+    })
+    .finally(function () { $b.prop('disabled', false); });
+});
+</script>
+{{ footer }}

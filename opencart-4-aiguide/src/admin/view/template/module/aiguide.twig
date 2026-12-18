@@ -1,0 +1,93 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="float-end">
+        <button type="button" id="btn-gen-guides" class="btn btn-success"><i class="fa-solid fa-wand-magic-sparkles"></i> Generate Category Guides</button>
+        <button type="submit" form="form-module" class="btn btn-primary" title="Save"><i class="fa-solid fa-floppy-disk"></i></button>
+        <a href="{{ back }}" class="btn btn-light"><i class="fa-solid fa-reply"></i></a>
+      </div>
+      <h1>{{ heading_title|e }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    <div id="ag-msg"></div>
+    <div class="card">
+      <div class="card-header"><i class="fa-solid fa-sliders"></i> {{ text_edit|e }}</div>
+      <div class="card-body">
+        <form id="form-module" action="{{ save }}" method="post" data-oc-toggle="ajax">
+          <div class="row mb-3">
+            <label class="col-sm-3 col-form-label">{{ entry_status|e }}</label>
+            <div class="col-sm-9">
+              <div class="form-check form-switch form-switch-lg">
+                <input type="hidden" name="module_aiguide_status" value="0"/>
+                <input type="checkbox" name="module_aiguide_status" value="1" class="form-check-input" {% if module_aiguide_status %}checked{% endif %}/>
+              </div>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label class="col-sm-3 col-form-label">{{ entry_show_faq|e }}</label>
+            <div class="col-sm-9">
+              <div class="form-check form-switch form-switch-lg">
+                <input type="hidden" name="module_aiguide_show_faq" value="0"/>
+                <input type="checkbox" name="module_aiguide_show_faq" value="1" class="form-check-input" {% if module_aiguide_show_faq %}checked{% endif %}/>
+              </div>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label class="col-sm-3 col-form-label">{{ entry_mode|e }}</label>
+            <div class="col-sm-9">
+              <select name="module_aiguide_mode" class="form-select">
+                <option value="local" {% if module_aiguide_mode == 'local' %}selected{% endif %}>Local Spec &amp; Price Tier Synthesizer</option>
+                <option value="openai" {% if module_aiguide_mode == 'openai' %}selected{% endif %}>OpenAI GPT-4o-mini Guide Writer</option>
+                <option value="gemini" {% if module_aiguide_mode == 'gemini' %}selected{% endif %}>Google Gemini 2.0 Flash Guide Writer</option>
+              </select>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label class="col-sm-3 col-form-label">{{ entry_api_key|e }}</label>
+            <div class="col-sm-9"><input type="password" name="module_aiguide_api_key" class="form-control" placeholder="{{ has_api_key ? 'Saved (leave blank to keep)' : 'Optional OpenAI / Gemini API key' }}"/></div>
+          </div>
+        </form>
+        <hr/>
+        <h5>Generated Category Buying Guides ({{ guides|length }})</h5>
+        <div class="table-responsive">
+          <table class="table table-bordered table-hover">
+            <thead><tr><th>Category</th><th>Products</th><th>Price Spread</th><th>Preview</th><th>View</th></tr></thead>
+            <tbody>
+            {% for g in guides %}
+              <tr>
+                <td><strong>{{ g.category_name|e }}</strong></td>
+                <td>{{ g.product_count }}</td>
+                <td>{{ g.price_min|e }} &ndash; {{ g.price_max|e }}</td>
+                <td class="small">{{ g.guide_html }}</td>
+                <td><a href="{{ catalog_url }}index.php?route=product/category&amp;path={{ g.category_id }}" target="_blank" class="btn btn-sm btn-outline-primary">Open</a></td>
+              </tr>
+            {% else %}
+              <tr><td colspan="5" class="text-center text-muted">Click "Generate Category Guides" above.</td></tr>
+            {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script type="text/javascript">
+document.getElementById('btn-gen-guides').addEventListener('click', function () {
+  var btn = this; btn.disabled = true;
+  fetch('{{ generate_url }}', { method: 'POST', credentials: 'same-origin' })
+    .then(function (r) { return r.json(); })
+    .then(function (j) {
+      document.getElementById('ag-msg').innerHTML = '<div class="alert alert-' + (j.success ? 'success' : 'danger') + '">' + (j.success || j.error || 'Error') + '</div>';
+      if (j.success) setTimeout(function () { location.reload(); }, 900);
+    })
+    .finally(function () { btn.disabled = false; });
+});
+</script>
+{{ footer }}

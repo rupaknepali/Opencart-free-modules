@@ -1,0 +1,67 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="float-end">
+        <button type="submit" form="form-aifraud" class="btn btn-primary"><i class="fa-solid fa-save"></i> Save</button>
+        <a href="{{ back }}" class="btn btn-light"><i class="fa-solid fa-reply"></i> Back</a>
+      </div>
+      <h1>{{ heading_title|e }}</h1>
+      <ol class="breadcrumb">{% for breadcrumb in breadcrumbs %}<li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>{% endfor %}</ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    <div class="row g-3 mb-3">
+      <div class="col-md-4"><div class="card border-info"><div class="card-body"><div class="text-muted small">SCORED ORDERS</div><h3 class="mb-0">{{ summary.total }}</h3></div></div></div>
+      <div class="col-md-4"><div class="card border-danger"><div class="card-body"><div class="text-muted small">HIGH RISK FLAGS</div><h3 class="mb-0 text-danger">{{ summary.high }}</h3></div></div></div>
+      <div class="col-md-4"><div class="card border-warning"><div class="card-body"><div class="text-muted small">MEDIUM RISK REVIEW</div><h3 class="mb-0 text-warning">{{ summary.medium }}</h3></div></div></div>
+    </div>
+    <div class="card mb-3">
+      <div class="card-header"><i class="fa-solid fa-shield-halved me-2"></i>Fraud Scoring Controls</div>
+      <div class="card-body">
+        <form id="form-aifraud" action="{{ save }}" method="post" data-oc-toggle="ajax">
+          <div class="row mb-3">
+            <label class="col-sm-3 col-form-label">Status &amp; Order Card</label>
+            <div class="col-sm-9 d-flex gap-4 align-items-center">
+              <div class="form-check form-switch"><input type="hidden" name="module_aifraud_status" value="0"/><input type="checkbox" name="module_aifraud_status" value="1" class="form-check-input"{% if module_aifraud_status %} checked{% endif %}/> Enabled</div>
+              <label class="form-check"><input type="hidden" name="module_aifraud_show_order" value="0"/><input type="checkbox" name="module_aifraud_show_order" value="1" class="form-check-input"{% if module_aifraud_show_order %} checked{% endif %}/> Show Risk Card in Admin Orders View</label>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label class="col-sm-3 col-form-label">High Risk Threshold (0-100)</label>
+            <div class="col-sm-3"><input type="number" name="module_aifraud_high_thresh" value="{{ module_aifraud_high_thresh }}" class="form-control"/></div>
+          </div>
+        </form>
+        <button type="button" id="btn-fr-scan" class="btn btn-success"><i class="fa-solid fa-magnifying-glass me-1"></i> Rescan Recent Orders Now</button> <span id="fr-msg" class="small text-muted"></span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><i class="fa-solid fa-list-check me-2"></i>Order Anomaly Risk Queue</div>
+      <div class="table-responsive">
+        <table class="table table-sm table-striped mb-0">
+          <thead><tr><th>Order #</th><th>Customer</th><th>Total</th><th>IP</th><th>Score</th><th>Level</th><th>Signals</th></tr></thead>
+          <tbody>
+            {% for s in scores %}
+              <tr>
+                <td><strong>#{{ s.order_id }}</strong></td>
+                <td>{{ s.firstname|e }} {{ s.lastname|e }}<div class="small text-muted">{{ s.email|e }}</div></td>
+                <td>${{ s.total|number_format(2) }}</td>
+                <td><code>{{ s.ip|e }}</code></td>
+                <td><strong>{{ s.risk_score }}/100</strong></td>
+                <td><span class="badge {% if s.risk_level == 'HIGH' %}bg-danger{% elseif s.risk_level == 'MEDIUM' %}bg-warning text-dark{% else %}bg-success{% endif %}">{{ s.risk_level }}</span></td>
+                <td class="small">{{ s.signals_text|e }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+<script type="text/javascript">
+document.getElementById('btn-fr-scan').addEventListener('click', function(){
+  var m=document.getElementById('fr-msg'); m.textContent='Scanning orders...';
+  fetch('{{ scan_url }}', {method:'POST'}).then(r=>r.json()).then(function(j){ m.textContent=j.success||j.error||'Done'; if(j.success) setTimeout(function(){ location.reload(); }, 500); });
+});
+</script>
+{{ footer }}

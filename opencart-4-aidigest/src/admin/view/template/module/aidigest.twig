@@ -1,0 +1,115 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="float-end">
+        <button type="button" id="btn-generate" class="btn btn-success"><i class="fa-solid fa-wand-magic-sparkles"></i> Generate Briefing Now</button>
+        <button type="submit" form="form-module" class="btn btn-primary" title="Save"><i class="fa-solid fa-floppy-disk"></i></button>
+        <a href="{{ back }}" class="btn btn-light"><i class="fa-solid fa-reply"></i></a>
+      </div>
+      <h1>{{ heading_title|e }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    <div id="ad-msg"></div>
+    {% if latest %}
+    <div class="card border-primary mb-3">
+      <div class="card-header bg-primary text-white"><i class="fa-solid fa-newspaper"></i> Latest Briefing ({{ latest.brief_date|e }})</div>
+      <div class="card-body">
+        <p class="lead fs-6 mb-2">{{ latest.ai_narrative|e }}</p>
+        {{ latest.summary_html }}
+      </div>
+    </div>
+    {% endif %}
+    <div class="card">
+      <div class="card-header"><i class="fa-solid fa-sliders"></i> {{ text_edit|e }}</div>
+      <div class="card-body">
+        <form id="form-module" action="{{ save }}" method="post" data-oc-toggle="ajax">
+          <div class="row mb-3">
+            <label class="col-sm-3 col-form-label">{{ entry_status|e }}</label>
+            <div class="col-sm-9">
+              <div class="form-check form-switch form-switch-lg">
+                <input type="hidden" name="module_aidigest_status" value="0"/>
+                <input type="checkbox" name="module_aidigest_status" value="1" class="form-check-input" {% if module_aidigest_status %}checked{% endif %}/>
+              </div>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label class="col-sm-3 col-form-label">{{ entry_dashboard|e }}</label>
+            <div class="col-sm-9">
+              <div class="form-check form-switch form-switch-lg">
+                <input type="hidden" name="module_aidigest_dashboard" value="0"/>
+                <input type="checkbox" name="module_aidigest_dashboard" value="1" class="form-check-input" {% if module_aidigest_dashboard %}checked{% endif %}/>
+              </div>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label class="col-sm-3 col-form-label">{{ entry_email|e }}</label>
+            <div class="col-sm-9"><input type="email" name="module_aidigest_email" value="{{ module_aidigest_email|e }}" class="form-control"/></div>
+          </div>
+          <div class="row mb-3">
+            <label class="col-sm-3 col-form-label">{{ entry_mode|e }}</label>
+            <div class="col-sm-9">
+              <select name="module_aidigest_mode" class="form-select">
+                <option value="local" {% if module_aidigest_mode == 'local' %}selected{% endif %}>Local Analyst Summary Engine (Zero Cost)</option>
+                <option value="openai" {% if module_aidigest_mode == 'openai' %}selected{% endif %}>OpenAI GPT-4o-mini Executive Synthesis</option>
+                <option value="gemini" {% if module_aidigest_mode == 'gemini' %}selected{% endif %}>Google Gemini 2.0 Flash Executive Synthesis</option>
+              </select>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label class="col-sm-3 col-form-label">{{ entry_api_key|e }}</label>
+            <div class="col-sm-9"><input type="password" name="module_aidigest_api_key" class="form-control" placeholder="{{ has_api_key ? 'Saved (leave blank to keep)' : 'Optional OpenAI / Gemini API key' }}"/></div>
+          </div>
+          <div class="row mb-3">
+            <label class="col-sm-3 col-form-label">{{ entry_cron_key|e }}</label>
+            <div class="col-sm-9">
+              <input type="text" name="module_aidigest_cron_key" value="{{ module_aidigest_cron_key|e }}" class="form-control"/>
+              <div class="form-text">Cron GET URL: <code>{{ cron_url|e }}</code></div>
+            </div>
+          </div>
+        </form>
+        <hr/>
+        <h5>Briefing Archive</h5>
+        <div class="table-responsive">
+          <table class="table table-bordered table-hover">
+            <thead><tr><th>Date</th><th>24h Orders</th><th>Pending</th><th>Low Stock</th><th>High Fraud</th><th>0-Hit Search</th><th>Generated</th></tr></thead>
+            <tbody>
+            {% for h in history %}
+              <tr>
+                <td><strong>{{ h.brief_date|e }}</strong></td>
+                <td>{{ h.orders_24h }}</td>
+                <td>{{ h.pending_orders }}</td>
+                <td>{{ h.low_stock_count }}</td>
+                <td>{{ h.high_risk_orders }}</td>
+                <td>{{ h.zero_hit_queries }}</td>
+                <td class="small">{{ h.date_generated|e }}</td>
+              </tr>
+            {% else %}
+              <tr><td colspan="7" class="text-center text-muted">Click "Generate Briefing Now" above.</td></tr>
+            {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script type="text/javascript">
+document.getElementById('btn-generate').addEventListener('click', function () {
+  var btn = this; btn.disabled = true;
+  fetch('{{ generate_url }}', { method: 'POST', credentials: 'same-origin' })
+    .then(function (r) { return r.json(); })
+    .then(function (j) {
+      document.getElementById('ad-msg').innerHTML = '<div class="alert alert-' + (j.success ? 'success' : 'danger') + '">' + (j.success || j.error || 'Error') + '</div>';
+      if (j.success) setTimeout(function () { location.reload(); }, 900);
+    })
+    .finally(function () { btn.disabled = false; });
+});
+</script>
+{{ footer }}
