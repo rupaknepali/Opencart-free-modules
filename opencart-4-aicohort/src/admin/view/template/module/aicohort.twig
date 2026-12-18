@@ -1,0 +1,114 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="float-end">
+        <button type="button" id="btn-recompute" class="btn btn-success"><i class="fa-solid fa-chart-line"></i> Recompute Cohorts</button>
+        <button type="submit" form="form-module" class="btn btn-primary" title="Save"><i class="fa-solid fa-floppy-disk"></i></button>
+        <a href="{{ back }}" class="btn btn-light"><i class="fa-solid fa-reply"></i></a>
+      </div>
+      <h1>{{ heading_title|e }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    <div id="ac-msg"></div>
+    <div class="alert alert-info"><strong>AI Retention Executive Readout:</strong> {{ executive_note|e }}</div>
+    <div class="card mb-3">
+      <div class="card-header"><i class="fa-solid fa-sliders"></i> {{ text_edit|e }}</div>
+      <div class="card-body">
+        <form id="form-module" action="{{ save }}" method="post" data-oc-toggle="ajax">
+          <div class="row mb-3">
+            <label class="col-sm-3 col-form-label">{{ entry_status|e }}</label>
+            <div class="col-sm-9">
+              <div class="form-check form-switch form-switch-lg">
+                <input type="hidden" name="module_aicohort_status" value="0"/>
+                <input type="checkbox" name="module_aicohort_status" value="1" class="form-check-input" {% if module_aicohort_status %}checked{% endif %}/>
+              </div>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label class="col-sm-3 col-form-label">{{ entry_mode|e }}</label>
+            <div class="col-sm-9">
+              <select name="module_aicohort_mode" class="form-select">
+                <option value="local" {% if module_aicohort_mode == 'local' %}selected{% endif %}>Local Statistical Readout (Zero Cost)</option>
+                <option value="openai" {% if module_aicohort_mode == 'openai' %}selected{% endif %}>OpenAI GPT-4o-mini Retention Insight</option>
+                <option value="gemini" {% if module_aicohort_mode == 'gemini' %}selected{% endif %}>Google Gemini 2.0 Flash Retention Insight</option>
+              </select>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label class="col-sm-3 col-form-label">{{ entry_api_key|e }}</label>
+            <div class="col-sm-9"><input type="password" name="module_aicohort_api_key" class="form-control" placeholder="{{ has_api_key ? 'Saved (leave blank to keep)' : 'Optional OpenAI / Gemini API key' }}"/></div>
+          </div>
+        </form>
+      </div>
+    </div>
+    <div class="row g-3">
+      <div class="col-lg-6">
+        <div class="card h-100">
+          <div class="card-header"><i class="fa-solid fa-table-cells"></i> Acquisition Cohort Retention Matrix</div>
+          <div class="card-body table-responsive">
+            <table class="table table-bordered text-center">
+              <thead><tr><th>Cohort</th><th>Buyers</th><th>0-30d</th><th>31-60d</th><th>61-90d</th><th>91+d</th><th>Avg LTV</th></tr></thead>
+              <tbody>
+              {% for c in cohorts %}
+                <tr>
+                  <td><strong>{{ c.cohort_month|e }}</strong></td>
+                  <td>{{ c.cohort_size }}</td>
+                  <td class="{% if c.m0_repeat_pct >= 20 %}table-success{% elseif c.m0_repeat_pct > 0 %}table-info{% endif %}">{{ c.m0_repeat_pct }}%</td>
+                  <td class="{% if c.m1_pct >= 15 %}table-success{% elseif c.m1_pct > 0 %}table-info{% endif %}">{{ c.m1_pct }}%</td>
+                  <td class="{% if c.m2_pct >= 10 %}table-success{% elseif c.m2_pct > 0 %}table-info{% endif %}">{{ c.m2_pct }}%</td>
+                  <td class="{% if c.m3_pct >= 10 %}table-success{% elseif c.m3_pct > 0 %}table-info{% endif %}">{{ c.m3_pct }}%</td>
+                  <td><strong>${{ c.avg_ltv|number_format(2) }}</strong></td>
+                </tr>
+              {% else %}
+                <tr><td colspan="7" class="text-muted">Click Recompute Cohorts above.</td></tr>
+              {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="card h-100">
+          <div class="card-header"><i class="fa-solid fa-door-open"></i> First-Order Gateway SKUs</div>
+          <div class="card-body table-responsive">
+            <table class="table table-bordered table-hover">
+              <thead><tr><th>First Purchased Product</th><th>New Buyers</th><th>Repeat %</th><th>Avg LTV</th></tr></thead>
+              <tbody>
+              {% for g in gateways %}
+                <tr>
+                  <td><strong>{{ g.product_name|e }}</strong></td>
+                  <td>{{ g.first_buyers }}</td>
+                  <td><span class="badge bg-{{ g.repeat_pct >= 30 ? 'success' : 'secondary' }}">{{ g.repeat_pct }}%</span></td>
+                  <td>${{ g.avg_buyer_ltv|number_format(2) }}</td>
+                </tr>
+              {% else %}
+                <tr><td colspan="4" class="text-muted">No gateway items computed yet.</td></tr>
+              {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script type="text/javascript">
+document.getElementById('btn-recompute').addEventListener('click', function () {
+  var btn = this; btn.disabled = true;
+  fetch('{{ recompute_url }}', { method: 'POST', credentials: 'same-origin' })
+    .then(function (r) { return r.json(); })
+    .then(function (j) {
+      document.getElementById('ac-msg').innerHTML = '<div class="alert alert-' + (j.success ? 'success' : 'danger') + '">' + (j.success || j.error || 'Error') + '</div>';
+      if (j.success) setTimeout(function () { location.reload(); }, 900);
+    })
+    .finally(function () { btn.disabled = false; });
+});
+</script>
+{{ footer }}

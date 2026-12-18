@@ -1,0 +1,116 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="pull-right">
+        <button type="button" id="btn-recompute" class="btn btn-success"><i class="fa fa-line-chart"></i> Recompute Cohorts</button>
+        <button type="submit" form="form-module" class="btn btn-primary"><i class="fa fa-save"></i></button>
+        <a href="{{ cancel }}" class="btn btn-default"><i class="fa fa-reply"></i></a>
+      </div>
+      <h1>{{ heading_title|e }}</h1>
+      <ul class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+        <li><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+  <div class="container-fluid">
+    {% if error_warning %}<div class="alert alert-danger alert-dismissible"><i class="fa fa-exclamation-circle"></i> {{ error_warning|e }}</div>{% endif %}
+    {% if success %}<div class="alert alert-success alert-dismissible"><i class="fa fa-check-circle"></i> {{ success|e }}</div>{% endif %}
+    <div id="ac-msg"></div>
+    <div class="alert alert-info"><strong>AI Retention Executive Readout:</strong> {{ executive_note|e }}</div>
+    <div class="panel panel-default">
+      <div class="panel-heading"><h3 class="panel-title"><i class="fa fa-pencil"></i> {{ text_edit|e }}</h3></div>
+      <div class="panel-body">
+        <form action="{{ action }}" method="post" id="form-module" class="form-horizontal">
+          <div class="form-group">
+            <label class="col-sm-3 control-label">{{ entry_status|e }}</label>
+            <div class="col-sm-9">
+              <select name="module_aicohort_status" class="form-control">
+                <option value="1" {% if module_aicohort_status %}selected{% endif %}>{{ text_enabled|e }}</option>
+                <option value="0" {% if not module_aicohort_status %}selected{% endif %}>{{ text_disabled|e }}</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="col-sm-3 control-label">{{ entry_mode|e }}</label>
+            <div class="col-sm-9">
+              <select name="module_aicohort_mode" class="form-control">
+                <option value="local" {% if module_aicohort_mode == 'local' %}selected{% endif %}>Local Statistical Readout (Zero Cost)</option>
+                <option value="openai" {% if module_aicohort_mode == 'openai' %}selected{% endif %}>OpenAI GPT-4o-mini Retention Insight</option>
+                <option value="gemini" {% if module_aicohort_mode == 'gemini' %}selected{% endif %}>Google Gemini 2.0 Flash Retention Insight</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="col-sm-3 control-label">{{ entry_api_key|e }}</label>
+            <div class="col-sm-9"><input type="password" name="module_aicohort_api_key" class="form-control" placeholder="{{ has_api_key ? 'Saved (leave blank to keep)' : 'Optional OpenAI / Gemini API key' }}"/></div>
+          </div>
+        </form>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-6">
+        <div class="panel panel-default">
+          <div class="panel-heading"><h3 class="panel-title"><i class="fa fa-th"></i> Acquisition Cohort Retention Matrix</h3></div>
+          <div class="panel-body table-responsive">
+            <table class="table table-bordered text-center">
+              <thead><tr><th>Cohort</th><th>Buyers</th><th>0-30d</th><th>31-60d</th><th>61-90d</th><th>91+d</th><th>Avg LTV</th></tr></thead>
+              <tbody>
+              {% for c in cohorts %}
+                <tr>
+                  <td><strong>{{ c.cohort_month|e }}</strong></td>
+                  <td>{{ c.cohort_size }}</td>
+                  <td class="{% if c.m0_repeat_pct >= 20 %}success{% elseif c.m0_repeat_pct > 0 %}info{% endif %}">{{ c.m0_repeat_pct }}%</td>
+                  <td class="{% if c.m1_pct >= 15 %}success{% elseif c.m1_pct > 0 %}info{% endif %}">{{ c.m1_pct }}%</td>
+                  <td class="{% if c.m2_pct >= 10 %}success{% elseif c.m2_pct > 0 %}info{% endif %}">{{ c.m2_pct }}%</td>
+                  <td class="{% if c.m3_pct >= 10 %}success{% elseif c.m3_pct > 0 %}info{% endif %}">{{ c.m3_pct }}%</td>
+                  <td><strong>${{ c.avg_ltv|number_format(2) }}</strong></td>
+                </tr>
+              {% else %}
+                <tr><td colspan="7" class="text-muted">Click Recompute Cohorts above.</td></tr>
+              {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="panel panel-default">
+          <div class="panel-heading"><h3 class="panel-title"><i class="fa fa-sign-in"></i> First-Order Gateway SKUs</h3></div>
+          <div class="panel-body table-responsive">
+            <table class="table table-bordered table-striped">
+              <thead><tr><th>First Purchased Product</th><th>New Buyers</th><th>Repeat %</th><th>Avg LTV</th></tr></thead>
+              <tbody>
+              {% for g in gateways %}
+                <tr>
+                  <td><strong>{{ g.product_name|e }}</strong></td>
+                  <td>{{ g.first_buyers }}</td>
+                  <td><span class="label label-{{ g.repeat_pct >= 30 ? 'success' : 'default' }}">{{ g.repeat_pct }}%</span></td>
+                  <td>${{ g.avg_buyer_ltv|number_format(2) }}</td>
+                </tr>
+              {% else %}
+                <tr><td colspan="4" class="text-muted">No gateway items computed yet.</td></tr>
+              {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script type="text/javascript">
+$('#btn-recompute').on('click', function () {
+  var $b = $(this).prop('disabled', true);
+  fetch('{{ recompute_url }}', { method: 'POST', credentials: 'same-origin' })
+    .then(function (r) { return r.json(); })
+    .then(function (j) {
+      $('#ac-msg').html('<div class="alert alert-' + (j.success ? 'success' : 'danger') + '">' + (j.success || j.error || 'Error') + '</div>');
+      if (j.success) setTimeout(function () { location.reload(); }, 900);
+    })
+    .finally(function () { $b.prop('disabled', false); });
+});
+</script>
+{{ footer }}

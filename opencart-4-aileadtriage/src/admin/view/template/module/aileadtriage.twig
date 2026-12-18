@@ -1,0 +1,99 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="float-end">
+        <a href="{{ contact_url }}" target="_blank" class="btn btn-info"><i class="fa-solid fa-up-right-from-square"></i> Contact Form</a>
+        <button type="submit" form="form-module" class="btn btn-primary" title="Save"><i class="fa-solid fa-floppy-disk"></i></button>
+        <a href="{{ back }}" class="btn btn-light"><i class="fa-solid fa-reply"></i></a>
+      </div>
+      <h1>{{ heading_title|e }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    <div id="alt-msg"></div>
+    <div class="row mb-3 g-3">
+      <div class="col-md-4"><div class="card border-primary"><div class="card-body"><div class="text-muted small">Classified Inquiries</div><h3 class="mb-0">{{ summary.total }}</h3></div></div></div>
+      <div class="col-md-4"><div class="card border-success"><div class="card-body"><div class="text-muted small">High-Intent Sales Leads</div><h3 class="mb-0 text-success">{{ summary.high_intent }}</h3></div></div></div>
+      <div class="col-md-4"><div class="card border-danger"><div class="card-body"><div class="text-muted small">Spam Flagged</div><h3 class="mb-0 text-danger">{{ summary.spam }}</h3></div></div></div>
+    </div>
+    <div class="card">
+      <div class="card-header"><i class="fa-solid fa-inbox"></i> {{ text_edit|e }}</div>
+      <div class="card-body">
+        <form id="form-module" action="{{ save }}" method="post" data-oc-toggle="ajax">
+          <div class="row mb-3">
+            <label class="col-sm-3 col-form-label">{{ entry_status|e }}</label>
+            <div class="col-sm-9">
+              <div class="form-check form-switch form-switch-lg">
+                <input type="hidden" name="module_aileadtriage_status" value="0"/>
+                <input type="checkbox" name="module_aileadtriage_status" value="1" class="form-check-input" {% if module_aileadtriage_status %}checked{% endif %}/>
+              </div>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label class="col-sm-3 col-form-label">{{ entry_mode|e }}</label>
+            <div class="col-sm-9">
+              <select name="module_aileadtriage_mode" class="form-select">
+                <option value="local" {% if module_aileadtriage_mode == 'local' %}selected{% endif %}>Local Rule Classifier + Product Match Drafts</option>
+                <option value="openai" {% if module_aileadtriage_mode == 'openai' %}selected{% endif %}>OpenAI GPT-4o-mini Reply Drafter</option>
+                <option value="gemini" {% if module_aileadtriage_mode == 'gemini' %}selected{% endif %}>Google Gemini 2.0 Flash Reply Drafter</option>
+              </select>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label class="col-sm-3 col-form-label">{{ entry_api_key|e }}</label>
+            <div class="col-sm-9"><input type="password" name="module_aileadtriage_api_key" class="form-control" placeholder="{{ has_api_key ? 'Saved (leave blank to keep)' : 'Optional OpenAI / Gemini API key' }}"/></div>
+          </div>
+        </form>
+        <hr/>
+        <h5>Classified Contact Us Lead Queue</h5>
+        <div class="table-responsive">
+          <table class="table table-bordered table-hover">
+            <thead><tr><th>Sender</th><th>Intent &amp; Spam</th><th>Inquiry &amp; Matched Products</th><th>AI Draft Reply</th><th>Action</th></tr></thead>
+            <tbody>
+            {% for l in leads %}
+              <tr>
+                <td><strong>{{ l.customer_name|e }}</strong><div class="small text-muted">{{ l.customer_email|e }}</div><div class="small text-muted">{{ l.date_added|e }}</div></td>
+                <td><span class="badge bg-{{ l.intent_label == 'Likely Spam' ? 'danger' : (l.intent_label == 'Wholesale Quote' ? 'success' : 'primary') }}">{{ l.intent_label|e }}</span><div class="small text-muted mt-1">Spam: {{ l.spam_score }}/100</div></td>
+                <td><div class="small">{{ l.enquiry|e }}</div>{% if l.matched_products %}<div class="mt-1 small"><strong>SKUs:</strong> {{ l.matched_products|e }}</div>{% endif %}</td>
+                <td><textarea class="form-control form-control-sm" rows="3" readonly>{{ l.draft_reply|e }}</textarea></td>
+                <td>
+                  {% if l.status == 'REVIEWED' %}
+                    <span class="badge bg-secondary">REVIEWED</span>
+                  {% else %}
+                    <button type="button" class="btn btn-sm btn-outline-success alt-review" data-id="{{ l.lead_id }}">Mark Reviewed</button>
+                  {% endif %}
+                </td>
+              </tr>
+            {% else %}
+              <tr><td colspan="5" class="text-center text-muted">No Contact Us inquiries captured yet. Submit a test inquiry on Contact Form!</td></tr>
+            {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script type="text/javascript">
+document.querySelectorAll('.alt-review').forEach(function (btn) {
+  btn.addEventListener('click', function () {
+    btn.disabled = true;
+    fetch('{{ review_url }}', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: 'lead_id=' + encodeURIComponent(btn.getAttribute('data-id')),
+      credentials: 'same-origin'
+    }).then(function (r) { return r.json(); }).then(function (j) {
+      document.getElementById('alt-msg').innerHTML = '<div class="alert alert-success">' + (j.success || 'Updated') + '</div>';
+      setTimeout(function () { location.reload(); }, 700);
+    });
+  });
+});
+</script>
+{{ footer }}

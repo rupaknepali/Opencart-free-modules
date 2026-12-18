@@ -1,0 +1,132 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="pull-right">
+        <button type="submit" form="form-module" class="btn btn-primary"><i class="fa fa-save"></i></button>
+        <a href="{{ cancel }}" class="btn btn-default"><i class="fa fa-reply"></i></a>
+      </div>
+      <h1>{{ heading_title|e }}</h1>
+      <ul class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+        <li><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+  <div class="container-fluid">
+    {% if error_warning %}<div class="alert alert-danger alert-dismissible"><i class="fa fa-exclamation-circle"></i> {{ error_warning|e }}</div>{% endif %}
+    {% if success %}<div class="alert alert-success alert-dismissible"><i class="fa fa-check-circle"></i> {{ success|e }}</div>{% endif %}
+    <div id="amc-msg"></div>
+    <div class="panel panel-default">
+      <div class="panel-heading"><h3 class="panel-title"><i class="fa fa-bullhorn"></i> Launch Kit Generator</h3></div>
+      <div class="panel-body">
+        <div class="row">
+          <div class="col-md-5">
+            <label>Target Catalog Product</label>
+            <select id="amc-product" class="form-control">
+              {% for p in products %}
+                <option value="{{ p.product_id }}">{{ p.name|e }} (${{ p.price|number_format(2) }})</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label>Campaign Angle / Tone</label>
+            <select id="amc-tone" class="form-control">
+              <option value="benefit">Benefit-Focused Spotlight</option>
+              <option value="specs">Technical Hardware Breakdown</option>
+              <option value="urgency">In-Stock Urgency Promo</option>
+            </select>
+          </div>
+          <div class="col-md-3">
+            <label>&nbsp;</label>
+            <button type="button" id="btn-gen-kit" class="btn btn-success btn-block"><i class="fa fa-magic"></i> Generate Launch Kit</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {% if latest %}
+    <div class="panel panel-success">
+      <div class="panel-heading"><h3 class="panel-title">Latest Launch Kit: {{ latest.product_name|e }} ({{ latest.tone|e }})</h3></div>
+      <div class="panel-body">
+        <div class="form-group">
+          <label>Email Subject (Marketing &gt; Mail)</label>
+          <input type="text" class="form-control" value="{{ latest.email_subject|e }}" readonly/>
+        </div>
+        <div class="row">
+          <div class="col-md-6">
+            <label>Rendered Email Spotlight Preview</label>
+            <div style="padding:10px;border:1px solid #ddd;background:#fff;">{{ latest.email_html }}</div>
+          </div>
+          <div class="col-md-6">
+            <label>Social Caption (LinkedIn / X / Instagram)</label>
+            <textarea class="form-control" rows="4" style="margin-bottom:10px;" readonly>{{ latest.social_text|e }}</textarea>
+            <label>Paid Ad Headline Variants</label>
+            <textarea class="form-control" rows="4" readonly>{{ latest.ads_text|e }}</textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+
+    <div class="panel panel-default">
+      <div class="panel-heading"><h3 class="panel-title"><i class="fa fa-pencil"></i> Settings &amp; Saved Drafts</h3></div>
+      <div class="panel-body">
+        <form action="{{ action }}" method="post" id="form-module" class="form-horizontal">
+          <div class="form-group">
+            <label class="col-sm-3 control-label">{{ entry_status|e }}</label>
+            <div class="col-sm-9">
+              <select name="module_aimarketingcopy_status" class="form-control">
+                <option value="1" {% if module_aimarketingcopy_status %}selected{% endif %}>{{ text_enabled|e }}</option>
+                <option value="0" {% if not module_aimarketingcopy_status %}selected{% endif %}>{{ text_disabled|e }}</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="col-sm-3 control-label">{{ entry_mode|e }}</label>
+            <div class="col-sm-9">
+              <select name="module_aimarketingcopy_mode" class="form-control">
+                <option value="local" {% if module_aimarketingcopy_mode == 'local' %}selected{% endif %}>Local Catalog Template Engine (Zero Cost)</option>
+                <option value="openai" {% if module_aimarketingcopy_mode == 'openai' %}selected{% endif %}>OpenAI GPT-4o-mini Copywriter</option>
+                <option value="gemini" {% if module_aimarketingcopy_mode == 'gemini' %}selected{% endif %}>Google Gemini 2.0 Flash Copywriter</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="col-sm-3 control-label">{{ entry_api_key|e }}</label>
+            <div class="col-sm-9"><input type="password" name="module_aimarketingcopy_api_key" class="form-control" placeholder="{{ has_api_key ? 'Saved (leave blank to keep)' : 'Optional OpenAI / Gemini API key' }}"/></div>
+          </div>
+        </form>
+        <hr/>
+        <h4>Generated Campaign Drafts</h4>
+        <div class="table-responsive">
+          <table class="table table-bordered table-striped">
+            <thead><tr><th>Product</th><th>Tone</th><th>Email Subject</th><th>Date</th></tr></thead>
+            <tbody>
+            {% for d in drafts %}
+              <tr><td><strong>{{ d.product_name|e }}</strong></td><td>{{ d.tone|e }}</td><td>{{ d.email_subject|e }}</td><td class="small">{{ d.date_added|e }}</td></tr>
+            {% else %}
+              <tr><td colspan="4" class="text-center text-muted">No campaign drafts generated yet.</td></tr>
+            {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script type="text/javascript">
+$('#btn-gen-kit').on('click', function () {
+  var $b = $(this).prop('disabled', true);
+  var body = 'product_id=' + encodeURIComponent($('#amc-product').val()) + '&tone=' + encodeURIComponent($('#amc-tone').val());
+  fetch('{{ generate_url }}', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: body, credentials: 'same-origin' })
+    .then(function (r) { return r.json(); })
+    .then(function (j) {
+      $('#amc-msg').html('<div class="alert alert-' + (j.success ? 'success' : 'danger') + '">' + (j.success || j.error || 'Error') + '</div>');
+      if (j.success) setTimeout(function () { location.reload(); }, 900);
+    })
+    .finally(function () { $b.prop('disabled', false); });
+});
+</script>
+{{ footer }}

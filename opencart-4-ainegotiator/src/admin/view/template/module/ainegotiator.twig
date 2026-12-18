@@ -1,0 +1,89 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="float-end">
+        <button type="submit" form="form-module" class="btn btn-primary" title="Save"><i class="fa-solid fa-floppy-disk"></i></button>
+        <a href="{{ back }}" class="btn btn-light"><i class="fa-solid fa-reply"></i></a>
+      </div>
+      <h1>{{ heading_title|e }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    <div class="row mb-3 g-3">
+      <div class="col-md-4"><div class="card border-primary"><div class="card-body"><div class="text-muted small">Total Offers Logged</div><h3 class="mb-0">{{ summary.total }}</h3></div></div></div>
+      <div class="col-md-4"><div class="card border-success"><div class="card-body"><div class="text-muted small">Accepted &amp; Coupon Issued</div><h3 class="mb-0 text-success">{{ summary.accepted }}</h3></div></div></div>
+      <div class="col-md-4"><div class="card border-warning"><div class="card-body"><div class="text-muted small">Countered Offers</div><h3 class="mb-0 text-warning">{{ summary.countered }}</h3></div></div></div>
+    </div>
+    <div class="card">
+      <div class="card-header"><i class="fa-solid fa-handshake"></i> {{ text_edit|e }}</div>
+      <div class="card-body">
+        <form id="form-module" action="{{ save }}" method="post" data-oc-toggle="ajax">
+          <div class="row mb-3">
+            <label class="col-sm-3 col-form-label">{{ entry_status|e }}</label>
+            <div class="col-sm-9">
+              <div class="form-check form-switch form-switch-lg">
+                <input type="hidden" name="module_ainegotiator_status" value="0"/>
+                <input type="checkbox" name="module_ainegotiator_status" value="1" class="form-check-input" {% if module_ainegotiator_status %}checked{% endif %}/>
+              </div>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label class="col-sm-3 col-form-label">{{ entry_max_disc|e }}</label>
+            <div class="col-sm-9"><input type="number" name="module_ainegotiator_max_disc" value="{{ module_ainegotiator_max_disc }}" min="1" max="60" class="form-control"/></div>
+          </div>
+          <div class="row mb-3">
+            <label class="col-sm-3 col-form-label">{{ entry_min_price|e }}</label>
+            <div class="col-sm-9"><input type="number" name="module_ainegotiator_min_price" value="{{ module_ainegotiator_min_price }}" min="0" step="1" class="form-control"/></div>
+          </div>
+          <div class="row mb-3">
+            <label class="col-sm-3 col-form-label">{{ entry_valid_hrs|e }}</label>
+            <div class="col-sm-9"><input type="number" name="module_ainegotiator_valid_hrs" value="{{ module_ainegotiator_valid_hrs }}" min="1" max="720" class="form-control"/></div>
+          </div>
+          <div class="row mb-3">
+            <label class="col-sm-3 col-form-label">{{ entry_mode|e }}</label>
+            <div class="col-sm-9">
+              <select name="module_ainegotiator_mode" class="form-select">
+                <option value="local" {% if module_ainegotiator_mode == 'local' %}selected{% endif %}>Local Margin Rules + Dynamic Reply (Zero Cost)</option>
+                <option value="openai" {% if module_ainegotiator_mode == 'openai' %}selected{% endif %}>OpenAI GPT-4o-mini Sales Phrasing</option>
+                <option value="gemini" {% if module_ainegotiator_mode == 'gemini' %}selected{% endif %}>Google Gemini 2.0 Flash Sales Phrasing</option>
+              </select>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label class="col-sm-3 col-form-label">{{ entry_api_key|e }}</label>
+            <div class="col-sm-9"><input type="password" name="module_ainegotiator_api_key" class="form-control" placeholder="{{ has_api_key ? 'Saved (leave blank to keep)' : 'Optional OpenAI / Gemini API key' }}"/></div>
+          </div>
+        </form>
+        <hr/>
+        <h5>Offer &amp; Coupon Audit Log</h5>
+        <div class="table-responsive">
+          <table class="table table-bordered table-hover">
+            <thead><tr><th>Product</th><th>Qty</th><th>List / Unit Offer</th><th>Status</th><th>Issued Coupon</th><th>Reply</th><th>Date</th></tr></thead>
+            <tbody>
+            {% for o in offers %}
+              <tr>
+                <td><strong>{{ o.product_name|e }}</strong><div class="small text-muted">{{ o.customer_email|e }}</div></td>
+                <td>{{ o.offer_qty }}</td>
+                <td>${{ o.list_price|number_format(2) }} / <strong>${{ o.offer_price|number_format(2) }}</strong></td>
+                <td><span class="badge bg-{{ o.status == 'ACCEPTED' ? 'success' : (o.status == 'COUNTERED' ? 'warning text-dark' : 'danger') }}">{{ o.status|e }}</span></td>
+                <td>{% if o.coupon_code %}<code>{{ o.coupon_code|e }}</code>{% else %}&mdash;{% endif %}</td>
+                <td class="small">{{ o.ai_reply|e }}</td>
+                <td class="small">{{ o.date_added|e }}</td>
+              </tr>
+            {% else %}
+              <tr><td colspan="7" class="text-center text-muted">No Make-an-Offer negotiations submitted yet.</td></tr>
+            {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{{ footer }}

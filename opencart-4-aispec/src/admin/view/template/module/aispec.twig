@@ -1,0 +1,90 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="float-end">
+        <button type="button" id="btn-scan-specs" class="btn btn-info"><i class="fa-solid fa-magnifying-glass"></i> Scan Descriptions</button>
+        <button type="button" id="btn-apply-specs" class="btn btn-success"><i class="fa-solid fa-check-double"></i> Apply Pending to Attributes</button>
+        <button type="submit" form="form-module" class="btn btn-primary" title="Save"><i class="fa-solid fa-floppy-disk"></i></button>
+        <a href="{{ back }}" class="btn btn-light"><i class="fa-solid fa-reply"></i></a>
+      </div>
+      <h1>{{ heading_title|e }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    <div id="as-msg"></div>
+    <div class="row mb-3 g-3">
+      <div class="col-md-4"><div class="card border-primary"><div class="card-body"><div class="text-muted small">Extracted Products</div><h3 class="mb-0">{{ summary.total }}</h3></div></div></div>
+      <div class="col-md-4"><div class="card border-success"><div class="card-body"><div class="text-muted small">Written to Attributes</div><h3 class="mb-0 text-success">{{ summary.applied }}</h3></div></div></div>
+      <div class="col-md-4"><div class="card border-warning"><div class="card-body"><div class="text-muted small">Pending Apply</div><h3 class="mb-0 text-warning">{{ summary.pending }}</h3></div></div></div>
+    </div>
+    <div class="card">
+      <div class="card-header"><i class="fa-solid fa-sliders"></i> {{ text_edit|e }}</div>
+      <div class="card-body">
+        <form id="form-module" action="{{ save }}" method="post" data-oc-toggle="ajax">
+          <div class="row mb-3">
+            <label class="col-sm-3 col-form-label">{{ entry_status|e }}</label>
+            <div class="col-sm-9">
+              <div class="form-check form-switch form-switch-lg">
+                <input type="hidden" name="module_aispec_status" value="0"/>
+                <input type="checkbox" name="module_aispec_status" value="1" class="form-check-input" {% if module_aispec_status %}checked{% endif %}/>
+              </div>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label class="col-sm-3 col-form-label">{{ entry_mode|e }}</label>
+            <div class="col-sm-9">
+              <select name="module_aispec_mode" class="form-select">
+                <option value="local" {% if module_aispec_mode == 'local' %}selected{% endif %}>Local Regex &amp; Unit Spec Parser (Zero Cost)</option>
+                <option value="openai" {% if module_aispec_mode == 'openai' %}selected{% endif %}>OpenAI GPT-4o-mini JSON Extractor</option>
+                <option value="gemini" {% if module_aispec_mode == 'gemini' %}selected{% endif %}>Google Gemini 2.0 Flash JSON Extractor</option>
+              </select>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label class="col-sm-3 col-form-label">{{ entry_api_key|e }}</label>
+            <div class="col-sm-9"><input type="password" name="module_aispec_api_key" class="form-control" placeholder="{{ has_api_key ? 'Saved (leave blank to keep)' : 'Optional OpenAI / Gemini API key' }}"/></div>
+          </div>
+        </form>
+        <hr/>
+        <h5>Extracted Specification Queue</h5>
+        <div class="table-responsive">
+          <table class="table table-bordered table-hover">
+            <thead><tr><th>Product</th><th>Extracted Key / Value Specs</th><th>Status</th></tr></thead>
+            <tbody>
+            {% for r in rows %}
+              <tr>
+                <td><strong>{{ r.product_name|e }}</strong></td>
+                <td>{% for k, v in r.specs %}<span class="badge bg-info text-dark me-1 mb-1">{{ k|e }}: {{ v|e }}</span>{% endfor %}</td>
+                <td>{% if r.status == 'APPLIED' %}<span class="badge bg-success">APPLIED</span>{% else %}<span class="badge bg-warning text-dark">PENDING</span>{% endif %}</td>
+              </tr>
+            {% else %}
+              <tr><td colspan="3" class="text-center text-muted">Click "Scan Descriptions" above to extract specs.</td></tr>
+            {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script type="text/javascript">
+function runSpecAction(btnId, url) {
+  var btn = document.getElementById(btnId); btn.disabled = true;
+  fetch(url, { method: 'POST', credentials: 'same-origin' })
+    .then(function (r) { return r.json(); })
+    .then(function (j) {
+      document.getElementById('as-msg').innerHTML = '<div class="alert alert-' + (j.success ? 'success' : 'danger') + '">' + (j.success || j.error || 'Error') + '</div>';
+      if (j.success) setTimeout(function () { location.reload(); }, 900);
+    })
+    .finally(function () { btn.disabled = false; });
+}
+document.getElementById('btn-scan-specs').addEventListener('click', function () { runSpecAction('btn-scan-specs', '{{ scan_url }}'); });
+document.getElementById('btn-apply-specs').addEventListener('click', function () { runSpecAction('btn-apply-specs', '{{ apply_url }}'); });
+</script>
+{{ footer }}
