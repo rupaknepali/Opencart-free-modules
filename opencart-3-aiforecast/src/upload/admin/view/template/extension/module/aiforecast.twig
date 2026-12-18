@@ -1,0 +1,64 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="pull-right">
+        <button type="submit" form="form-aiforecast" class="btn btn-primary"><i class="fa fa-save"></i></button>
+        <a href="{{ cancel }}" class="btn btn-default"><i class="fa fa-reply"></i></a>
+      </div>
+      <h1>{{ heading_title|e }}</h1>
+      <ul class="breadcrumb">{% for breadcrumb in breadcrumbs %}<li><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>{% endfor %}</ul>
+    </div>
+  </div>
+  <div class="container-fluid">
+    {% if error_warning %}<div class="alert alert-danger">{{ error_warning }}</div>{% endif %}
+    {% if success %}<div class="alert alert-success">{{ success }}</div>{% endif %}
+    <div class="row">
+      <div class="col-md-4"><div class="panel panel-info"><div class="panel-heading">FORECASTED SKUS</div><div class="panel-body"><h3>{{ summary.total }}</h3></div></div></div>
+      <div class="col-md-4"><div class="panel panel-danger"><div class="panel-heading">REORDER / STOCKOUT ALERTS</div><div class="panel-body"><h3 class="text-danger">{{ summary.urgent }}</h3></div></div></div>
+      <div class="col-md-4"><div class="panel panel-success"><div class="panel-heading">SUGGESTED REORDER UNITS</div><div class="panel-body"><h3>{{ summary.reorder_units }}</h3></div></div></div>
+    </div>
+    <div class="panel panel-default">
+      <div class="panel-heading"><h3 class="panel-title">Lead Time &amp; Reorder Buffer Parameters</h3></div>
+      <div class="panel-body">
+        <form action="{{ action }}" method="post" id="form-aiforecast" class="form-horizontal">
+          <div class="form-group">
+            <label class="col-sm-3 control-label">Status &amp; Alert</label>
+            <div class="col-sm-3"><select name="module_aiforecast_status" class="form-control"><option value="1"{% if module_aiforecast_status %} selected{% endif %}>Enabled</option><option value="0"{% if not module_aiforecast_status %} selected{% endif %}>Disabled</option></select></div>
+            <div class="col-sm-5"><label class="checkbox-inline"><input type="checkbox" name="module_aiforecast_scarcity_badge" value="1"{% if module_aiforecast_scarcity_badge %} checked{% endif %}/> Show Low Days-Remaining Badge on PDP</label></div>
+          </div>
+          <div class="form-group">
+            <label class="col-sm-3 control-label">Default Lead / Cover / Safety (Days)</label>
+            <div class="col-sm-2"><input type="number" name="module_aiforecast_lead_days" value="{{ module_aiforecast_lead_days }}" min="1" class="form-control"/></div>
+            <div class="col-sm-2"><input type="number" name="module_aiforecast_cover_days" value="{{ module_aiforecast_cover_days }}" min="7" class="form-control"/></div>
+            <div class="col-sm-2"><input type="number" name="module_aiforecast_safety_days" value="{{ module_aiforecast_safety_days }}" min="0" class="form-control"/></div>
+          </div>
+        </form>
+        <button type="button" id="btn-af-run" class="btn btn-success"><i class="fa fa-refresh"></i> Run Demand Forecast Now</button>
+        <a href="{{ csv_url }}" class="btn btn-primary"><i class="fa fa-download"></i> Export Reorder CSV</a>
+        <span id="af-msg" class="text-muted"></span>
+      </div>
+    </div>
+    <div class="panel panel-default">
+      <div class="panel-heading"><h3 class="panel-title">Inventory Runway &amp; Reorder Priorities</h3></div>
+      <table class="table table-striped table-condensed">
+        <thead><tr><th>Product</th><th>Stock</th><th>30d / 90d</th><th>Daily Rate</th><th>Lead</th><th>Days Left</th><th>Reorder Qty</th><th>Status</th><th>Insight</th></tr></thead>
+        <tbody>
+          {% for r in rows %}
+            <tr><td><strong>{{ r.name|e }}</strong></td><td>{{ r.stock_qty }}</td><td>{{ r.sold_30d }} / {{ r.sold_90d }}</td><td>{{ r.daily_rate }}/d</td><td>{{ r.lead_days }}d</td><td>{{ r.days_left >= 999 ? '999+' : r.days_left ~ 'd' }}</td><td><strong>{{ r.reorder_qty }}</strong></td><td><span class="label {% if r.risk_status == 'STOCKOUT' or r.risk_status == 'REORDER NOW' %}label-danger{% elseif r.risk_status == 'WATCH' %}label-warning{% else %}label-success{% endif %}">{{ r.risk_status }}</span></td><td class="small text-muted">{{ r.ai_note|e }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+<script type="text/javascript">
+$('#btn-af-run').on('click', function(){
+  $('#af-msg').text('Forecasting...');
+  fetch('{{ run_url }}', {method:'POST'}).then(r=>r.json()).then(function(j){
+    $('#af-msg').text(j.success || j.error || 'Done');
+    if (j.success) setTimeout(function(){ location.reload(); }, 500);
+  });
+});
+</script>
+{{ footer }}

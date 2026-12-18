@@ -1,0 +1,82 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="float-end">
+        <button type="submit" form="form-aitranslate" class="btn btn-primary"><i class="fa-solid fa-save"></i> Save</button>
+        <a href="{{ back }}" class="btn btn-light"><i class="fa-solid fa-reply"></i> Back</a>
+      </div>
+      <h1>{{ heading_title|e }}</h1>
+      <ol class="breadcrumb">{% for breadcrumb in breadcrumbs %}<li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>{% endfor %}</ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    <div class="card mb-3">
+      <div class="card-header"><i class="fa-solid fa-language me-2"></i>Translator Settings &amp; Installed Languages ({{ languages|length }})</div>
+      <div class="card-body">
+        <form id="form-aitranslate" action="{{ save }}" method="post" data-oc-toggle="ajax">
+          <div class="row mb-3">
+            <label class="col-sm-3 col-form-label">Status &amp; Auto-Translate</label>
+            <div class="col-sm-9 d-flex gap-4 align-items-center">
+              <div class="form-check form-switch"><input type="hidden" name="module_aitranslate_status" value="0"/><input type="checkbox" name="module_aitranslate_status" value="1" class="form-check-input"{% if module_aitranslate_status %} checked{% endif %}/> Enabled</div>
+              <label class="form-check"><input type="hidden" name="module_aitranslate_auto_on_save" value="0"/><input type="checkbox" name="module_aitranslate_auto_on_save" value="1" class="form-check-input"{% if module_aitranslate_auto_on_save %} checked{% endif %}/> Auto-translate on Product Save</label>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label class="col-sm-3 col-form-label">Translation Engine</label>
+            <div class="col-sm-5"><select name="module_aitranslate_mode" class="form-select"><option value="local"{% if module_aitranslate_mode == 'local' %} selected{% endif %}>Local HTML-Preserving Glossary (Offline Demo/Preview)</option><option value="openai"{% if module_aitranslate_mode == 'openai' %} selected{% endif %}>OpenAI (gpt-4o-mini)</option><option value="gemini"{% if module_aitranslate_mode == 'gemini' %} selected{% endif %}>Google Gemini (gemini-2.0-flash)</option></select></div>
+          </div>
+          <div class="row mb-3">
+            <label class="col-sm-3 col-form-label">Provider API Key</label>
+            <div class="col-sm-6"><input type="password" name="module_aitranslate_api_key" class="form-control" placeholder="{% if has_api_key %}Stored securely (leave blank to keep){% else %}Optional unless using OpenAI/Gemini{% endif %}"/></div>
+          </div>
+          <input type="hidden" name="module_aitranslate_default_target" value="{{ module_aitranslate_default_target }}"/>
+        </form>
+      </div>
+    </div>
+
+    <div class="card mb-3">
+      <div class="card-header"><i class="fa-solid fa-play me-2"></i>Translate Product or Batch</div>
+      <div class="card-body">
+        <div class="row g-2 align-items-end">
+          <div class="col-md-5"><label class="form-label">Product</label><select id="at-pid" class="form-select">{% for p in products %}<option value="{{ p.product_id }}">{{ p.name }}</option>{% endfor %}</select></div>
+          <div class="col-md-3"><label class="form-label">Target Language</label><select id="at-lang" class="form-select"><option value="es-es">Spanish (es-es)</option><option value="fr-fr">French (fr-fr)</option><option value="de-de">German (de-de)</option>{% for l in languages %}<option value="{{ l.code }}">Installed: {{ l.name }} ({{ l.code }})</option>{% endfor %}</select></div>
+          <div class="col-md-4 d-flex gap-2">
+            <button type="button" id="btn-at-one" class="btn btn-primary">Translate Selected</button>
+            <button type="button" id="btn-at-batch" class="btn btn-success">Batch Translate (Top 10)</button>
+          </div>
+        </div>
+        <div id="at-msg" class="small text-muted mt-2"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><i class="fa-solid fa-list me-2"></i>Translation Audit &amp; Preview Log</div>
+      <div class="table-responsive">
+        <table class="table table-sm table-striped mb-0">
+          <thead><tr><th>Source Product</th><th>Target</th><th>Translated Title &amp; Meta</th><th>HTML Excerpt</th><th>DB Write</th><th>Engine</th></tr></thead>
+          <tbody>
+            {% for l in logs %}
+              <tr><td>{{ l.source_name|e }}</td><td><code>{{ l.target_lang }}</code></td><td><strong>{{ l.translated_name|e }}</strong><div class="small text-muted">{{ l.translated_meta|e }}</div></td><td class="small">{{ l.translated_html|striptags|slice(0,90)|e }}</td><td><span class="badge {% if l.written_to_db %}bg-success{% else %}bg-info text-dark{% endif %}">{{ l.written_to_db ? 'Saved to DB' : 'Preview' }}</span></td><td>{{ l.engine_mode }}</td></tr>
+            {% else %}
+              <tr><td colspan="6" class="text-center text-muted py-3">No translations run yet. Select a product and click Translate Selected.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+<script type="text/javascript">
+function postAt(url, body){
+  var m=document.getElementById('at-msg'); m.textContent='Translating...';
+  fetch(url, {method:'POST', headers:{'Content-Type':'application/x-www-form-urlencoded'}, body:body}).then(r=>r.json()).then(function(j){ m.textContent=j.success||j.error||'Done'; if(j.success) setTimeout(function(){ location.reload(); }, 500); });
+}
+document.getElementById('btn-at-one').addEventListener('click', function(){
+  postAt('{{ run_one_url }}', 'product_id='+document.getElementById('at-pid').value+'&target_lang='+encodeURIComponent(document.getElementById('at-lang').value));
+});
+document.getElementById('btn-at-batch').addEventListener('click', function(){
+  postAt('{{ run_batch_url }}', 'target_lang='+encodeURIComponent(document.getElementById('at-lang').value));
+});
+</script>
+{{ footer }}

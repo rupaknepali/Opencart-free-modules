@@ -1,0 +1,80 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="float-end">
+        <button type="submit" form="form-airfm" class="btn btn-primary"><i class="fa-solid fa-save"></i> Save</button>
+        <a href="{{ back }}" class="btn btn-light"><i class="fa-solid fa-reply"></i> Back</a>
+      </div>
+      <h1>{{ heading_title|e }}</h1>
+      <ol class="breadcrumb">{% for breadcrumb in breadcrumbs %}<li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>{% endfor %}</ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    <div class="row g-3 mb-3">
+      <div class="col-md-4"><div class="card border-info"><div class="card-body"><div class="text-muted small">SEGMENTED CUSTOMERS</div><h3 class="mb-0">{{ summary.total }}</h3></div></div></div>
+      <div class="col-md-4"><div class="card border-success"><div class="card-body"><div class="text-muted small">CHAMPION BUYERS</div><h3 class="mb-0 text-success">{{ summary.champions }}</h3></div></div></div>
+      <div class="col-md-4"><div class="card border-danger"><div class="card-body"><div class="text-muted small">HIGH CHURN RISK (&ge;65%)</div><h3 class="mb-0 text-danger">{{ summary.at_risk }}</h3></div></div></div>
+    </div>
+
+    <div class="card mb-3">
+      <div class="card-header"><i class="fa-solid fa-users-gear me-2"></i>Churn Window &amp; Win-Back Incentive Rules</div>
+      <div class="card-body">
+        <form id="form-airfm" action="{{ save }}" method="post" data-oc-toggle="ajax">
+          <div class="row mb-3">
+            <label class="col-sm-3 col-form-label">Status &amp; Account Badge</label>
+            <div class="col-sm-9 d-flex gap-4 align-items-center">
+              <div class="form-check form-switch"><input type="hidden" name="module_airfm_status" value="0"/><input type="checkbox" name="module_airfm_status" value="1" class="form-check-input"{% if module_airfm_status %} checked{% endif %}/> Enabled</div>
+              <label class="form-check"><input type="hidden" name="module_airfm_show_account" value="0"/><input type="checkbox" name="module_airfm_show_account" value="1" class="form-check-input"{% if module_airfm_show_account %} checked{% endif %}/> Show RFM Loyalty Tier on Customer Account</label>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label class="col-sm-3 col-form-label">Churn Days / Win-Back Coupon (%) / CashbackWallet Bonus ($)</label>
+            <div class="col-sm-2"><input type="number" name="module_airfm_risk_days" value="{{ module_airfm_risk_days }}" class="form-control"/></div>
+            <div class="col-sm-2"><input type="number" name="module_airfm_coupon_pct" value="{{ module_airfm_coupon_pct }}" class="form-control"/></div>
+            <div class="col-sm-2"><input type="number" name="module_airfm_wallet_bonus" value="{{ module_airfm_wallet_bonus }}" step="0.01" class="form-control"/></div>
+          </div>
+        </form>
+        <button type="button" id="btn-rfm-score" class="btn btn-success"><i class="fa-solid fa-rotate me-1"></i> Compute RFM &amp; Churn Segments</button> <span id="rfm-msg" class="small text-muted"></span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><i class="fa-solid fa-address-book me-2"></i>Customer RFM Leaderboard &amp; One-Click Retention</div>
+      <div class="table-responsive">
+        <table class="table table-sm table-striped mb-0">
+          <thead><tr><th>Customer</th><th>Orders</th><th>Lifetime Spend</th><th>Recency</th><th>R-F-M</th><th>Churn Risk</th><th>Segment</th><th>Last Retention Action</th><th>Trigger</th></tr></thead>
+          <tbody>
+            {% for s in segments %}
+              <tr>
+                <td><strong>{{ s.firstname|e }} {{ s.lastname|e }}</strong><div class="small text-muted">{{ s.email|e }}</div></td>
+                <td>{{ s.order_count }}</td>
+                <td>${{ s.lifetime_spend|number_format(2) }}</td>
+                <td>{{ s.recency_days >= 999 ? 'Never' : s.recency_days ~ 'd ago' }}</td>
+                <td><code>{{ s.rfm_score }}</code></td>
+                <td><span class="badge {% if s.churn_risk_pct >= 65 %}bg-danger{% elseif s.churn_risk_pct >= 40 %}bg-warning text-dark{% else %}bg-success{% endif %}">{{ s.churn_risk_pct }}%</span></td>
+                <td><strong>{{ s.segment_label|e }}</strong></td>
+                <td class="small">{{ s.last_action|default('-')|e }}</td>
+                <td><button type="button" class="btn btn-sm btn-outline-primary rfm-winback-btn" data-cid="{{ s.customer_id }}">Issue Win-Back</button></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+<script type="text/javascript">
+document.getElementById('btn-rfm-score').addEventListener('click', function(){
+  var m=document.getElementById('rfm-msg'); m.textContent='Scoring customers...';
+  fetch('{{ score_url }}', {method:'POST'}).then(r=>r.json()).then(function(j){ m.textContent=j.success||j.error||'Done'; if(j.success) setTimeout(function(){ location.reload(); }, 500); });
+});
+document.querySelectorAll('.rfm-winback-btn').forEach(function(b){
+  b.addEventListener('click', function(){
+    b.disabled=true;
+    fetch('{{ winback_url }}', {method:'POST', headers:{'Content-Type':'application/x-www-form-urlencoded'}, body:'customer_id='+b.dataset.cid})
+      .then(r=>r.json()).then(function(j){ document.getElementById('rfm-msg').textContent=j.success||j.error||'Done'; if(j.success) setTimeout(function(){ location.reload(); }, 600); });
+  });
+});
+</script>
+{{ footer }}

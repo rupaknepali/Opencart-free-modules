@@ -1,0 +1,76 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="float-end">
+        <button type="submit" form="form-aipricing" class="btn btn-primary"><i class="fa-solid fa-save"></i> Save</button>
+        <a href="{{ back }}" class="btn btn-light"><i class="fa-solid fa-reply"></i> Back</a>
+      </div>
+      <h1>{{ heading_title|e }}</h1>
+      <ol class="breadcrumb">{% for breadcrumb in breadcrumbs %}<li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>{% endfor %}</ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    <div class="card mb-3">
+      <div class="card-header"><i class="fa-solid fa-tags me-2"></i>Margin Guardrails &amp; Elasticity Limits</div>
+      <div class="card-body">
+        <form id="form-aipricing" action="{{ save }}" method="post" data-oc-toggle="ajax">
+          <div class="row mb-3">
+            <label class="col-sm-3 col-form-label">Status &amp; Storefront Notice</label>
+            <div class="col-sm-9 d-flex gap-4 align-items-center">
+              <div class="form-check form-switch"><input type="hidden" name="module_aipricing_status" value="0"/><input type="checkbox" name="module_aipricing_status" value="1" class="form-check-input"{% if module_aipricing_status %} checked{% endif %}/> Enabled</div>
+              <label class="form-check"><input type="hidden" name="module_aipricing_show_badge" value="0"/><input type="checkbox" name="module_aipricing_show_badge" value="1" class="form-check-input"{% if module_aipricing_show_badge %} checked{% endif %}/> Show Markdown Badge on Overstock Discounts</label>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label class="col-sm-3 col-form-label">Min Margin % / Max +Up % / Max -Down % / Fallback Cost %</label>
+            <div class="col-sm-2"><input type="number" name="module_aipricing_min_margin_pct" value="{{ module_aipricing_min_margin_pct }}" class="form-control"/></div>
+            <div class="col-sm-2"><input type="number" name="module_aipricing_max_up_pct" value="{{ module_aipricing_max_up_pct }}" class="form-control"/></div>
+            <div class="col-sm-2"><input type="number" name="module_aipricing_max_down_pct" value="{{ module_aipricing_max_down_pct }}" class="form-control"/></div>
+            <div class="col-sm-2"><input type="number" name="module_aipricing_fallback_cost_pct" value="{{ module_aipricing_fallback_cost_pct }}" class="form-control"/></div>
+          </div>
+        </form>
+        <div class="d-flex flex-wrap gap-2">
+          <button type="button" id="btn-ap-gen" class="btn btn-success"><i class="fa-solid fa-wand-magic-sparkles me-1"></i> Generate AI Price Proposals</button>
+          <button type="button" id="btn-ap-apply" class="btn btn-warning"><i class="fa-solid fa-check me-1"></i> Apply Approved Proposals</button>
+          <button type="button" id="btn-ap-rollback" class="btn btn-outline-danger"><i class="fa-solid fa-rotate-left me-1"></i> Rollback Last Prices</button>
+          <span id="ap-msg" class="align-self-center small text-muted"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><i class="fa-solid fa-table me-2"></i>Margin-Guarded Price Recommendations</div>
+      <div class="table-responsive">
+        <table class="table table-sm table-striped mb-0">
+          <thead><tr><th>Product</th><th>Stock</th><th>Current</th><th>Cost Basis</th><th>Proposed</th><th>New Margin</th><th>Signal</th><th>Status</th><th>Rationale</th></tr></thead>
+          <tbody>
+            {% for p in proposals %}
+              <tr>
+                <td><strong>{{ p.name|e }}</strong></td>
+                <td>{{ p.quantity }}</td>
+                <td>${{ p.current_price|number_format(2) }}</td>
+                <td>${{ p.cost_basis|number_format(2) }}</td>
+                <td><strong>${{ p.proposed_price|number_format(2) }}</strong></td>
+                <td>{{ p.proposed_margin_pct }}%</td>
+                <td><span class="badge {% if p.action_type == 'SURGE LIFT' %}bg-primary{% elseif p.action_type == 'OVERSTOCK' %}bg-info text-dark{% elseif p.action_type == 'MARGIN FLOOR' %}bg-danger{% else %}bg-secondary{% endif %}">{{ p.action_type }}</span></td>
+                <td>{{ p.status }}</td>
+                <td class="small text-muted">{{ p.rationale|e }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+<script type="text/javascript">
+function postAp(url){
+  var m=document.getElementById('ap-msg'); m.textContent='Running...';
+  fetch(url, {method:'POST'}).then(r=>r.json()).then(function(j){ m.textContent=j.success||j.error||'Done'; if(j.success) setTimeout(function(){ location.reload(); }, 500); });
+}
+document.getElementById('btn-ap-gen').addEventListener('click', function(){ postAp('{{ gen_url }}'); });
+document.getElementById('btn-ap-apply').addEventListener('click', function(){ postAp('{{ apply_url }}'); });
+document.getElementById('btn-ap-rollback').addEventListener('click', function(){ postAp('{{ rollback_url }}'); });
+</script>
+{{ footer }}

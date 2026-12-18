@@ -1,0 +1,71 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="pull-right">
+        <button type="submit" form="form-aitranslate" class="btn btn-primary"><i class="fa fa-save"></i></button>
+        <a href="{{ cancel }}" class="btn btn-default"><i class="fa fa-reply"></i></a>
+      </div>
+      <h1>{{ heading_title|e }}</h1>
+      <ul class="breadcrumb">{% for breadcrumb in breadcrumbs %}<li><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>{% endfor %}</ul>
+    </div>
+  </div>
+  <div class="container-fluid">
+    {% if error_warning %}<div class="alert alert-danger">{{ error_warning }}</div>{% endif %}
+    {% if success %}<div class="alert alert-success">{{ success }}</div>{% endif %}
+    <div class="panel panel-default">
+      <div class="panel-heading"><h3 class="panel-title">Translator Settings &amp; Installed Languages ({{ languages|length }})</h3></div>
+      <div class="panel-body">
+        <form action="{{ action }}" method="post" id="form-aitranslate" class="form-horizontal">
+          <div class="form-group">
+            <label class="col-sm-3 control-label">Status</label>
+            <div class="col-sm-3"><select name="module_aitranslate_status" class="form-control"><option value="1"{% if module_aitranslate_status %} selected{% endif %}>Enabled</option><option value="0"{% if not module_aitranslate_status %} selected{% endif %}>Disabled</option></select></div>
+            <div class="col-sm-5"><label class="checkbox-inline"><input type="checkbox" name="module_aitranslate_auto_on_save" value="1"{% if module_aitranslate_auto_on_save %} checked{% endif %}/> Auto-translate on Product Save</label></div>
+          </div>
+          <div class="form-group">
+            <label class="col-sm-3 control-label">Translation Engine</label>
+            <div class="col-sm-6"><select name="module_aitranslate_mode" class="form-control"><option value="local"{% if module_aitranslate_mode == 'local' %} selected{% endif %}>Local HTML-Preserving Glossary (Offline Demo/Preview)</option><option value="openai"{% if module_aitranslate_mode == 'openai' %} selected{% endif %}>OpenAI (gpt-4o-mini)</option><option value="gemini"{% if module_aitranslate_mode == 'gemini' %} selected{% endif %}>Google Gemini (gemini-2.0-flash)</option></select></div>
+          </div>
+          <div class="form-group">
+            <label class="col-sm-3 control-label">Provider API Key</label>
+            <div class="col-sm-6"><input type="password" name="module_aitranslate_api_key" class="form-control" placeholder="{% if has_api_key %}Stored securely (leave blank to keep){% else %}Optional unless using OpenAI/Gemini{% endif %}"/></div>
+          </div>
+          <input type="hidden" name="module_aitranslate_default_target" value="{{ module_aitranslate_default_target }}"/>
+        </form>
+      </div>
+    </div>
+    <div class="panel panel-default">
+      <div class="panel-heading"><h3 class="panel-title">Translate Product or Batch</h3></div>
+      <div class="panel-body">
+        <div class="row">
+          <div class="col-sm-4"><select id="at-pid" class="form-control">{% for p in products %}<option value="{{ p.product_id }}">{{ p.name }}</option>{% endfor %}</select></div>
+          <div class="col-sm-3"><select id="at-lang" class="form-control"><option value="es-es">Spanish (es-es)</option><option value="fr-fr">French (fr-fr)</option><option value="de-de">German (de-de)</option>{% for l in languages %}<option value="{{ l.code }}">Installed: {{ l.name }} ({{ l.code }})</option>{% endfor %}</select></div>
+          <div class="col-sm-5">
+            <button type="button" id="btn-at-one" class="btn btn-primary">Translate Selected</button>
+            <button type="button" id="btn-at-batch" class="btn btn-success">Batch Translate (Top 10)</button>
+          </div>
+        </div>
+        <div id="at-msg" class="text-muted" style="margin-top:8px;"></div>
+      </div>
+    </div>
+    <div class="panel panel-default">
+      <div class="panel-heading"><h3 class="panel-title">Translation Audit &amp; Preview Log</h3></div>
+      <table class="table table-striped table-condensed">
+        <thead><tr><th>Source Product</th><th>Target</th><th>Translated Title &amp; Meta</th><th>HTML Excerpt</th><th>DB Write</th><th>Engine</th></tr></thead>
+        <tbody>
+          {% for l in logs %}
+            <tr><td>{{ l.source_name|e }}</td><td><code>{{ l.target_lang }}</code></td><td><strong>{{ l.translated_name|e }}</strong><div class="small text-muted">{{ l.translated_meta|e }}</div></td><td class="small">{{ l.translated_html|striptags|slice(0,90)|e }}</td><td><span class="label {% if l.written_to_db %}label-success{% else %}label-info{% endif %}">{{ l.written_to_db ? 'Saved to DB' : 'Preview' }}</span></td><td>{{ l.engine_mode }}</td></tr>
+          {% else %}
+            <tr><td colspan="6" class="text-center text-muted">No translations run yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+<script type="text/javascript">
+function postAt(url, body){ $('#at-msg').text('Translating...'); fetch(url,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:body}).then(r=>r.json()).then(function(j){ $('#at-msg').text(j.success||j.error||'Done'); if(j.success) setTimeout(function(){ location.reload(); }, 500); }); }
+$('#btn-at-one').on('click', function(){ postAt('{{ run_one_url }}', 'product_id='+$('#at-pid').val()+'&target_lang='+encodeURIComponent($('#at-lang').val())); });
+$('#btn-at-batch').on('click', function(){ postAt('{{ run_batch_url }}', 'target_lang='+encodeURIComponent($('#at-lang').val())); });
+</script>
+{{ footer }}

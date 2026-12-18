@@ -1,0 +1,76 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="float-end">
+        <button type="submit" form="form-aireviews" class="btn btn-primary"><i class="fa-solid fa-save"></i> Save</button>
+        <a href="{{ back }}" class="btn btn-light"><i class="fa-solid fa-reply"></i> Back</a>
+      </div>
+      <h1>{{ heading_title|e }}</h1>
+      <ol class="breadcrumb">{% for breadcrumb in breadcrumbs %}<li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>{% endfor %}</ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    <div class="card mb-3">
+      <div class="card-header"><i class="fa-solid fa-comments me-2"></i>Review Summarizer Engine</div>
+      <div class="card-body">
+        <form id="form-aireviews" action="{{ save }}" method="post" data-oc-toggle="ajax">
+          <div class="row mb-3">
+            <label class="col-sm-3 col-form-label">Status</label>
+            <div class="col-sm-9"><div class="form-check form-switch"><input type="hidden" name="module_aireviews_status" value="0"/><input type="checkbox" name="module_aireviews_status" value="1" class="form-check-input"{% if module_aireviews_status %} checked{% endif %}/></div></div>
+          </div>
+          <div class="row mb-3">
+            <label class="col-sm-3 col-form-label">Summarizer Provider</label>
+            <div class="col-sm-5"><select name="module_aireviews_mode" class="form-select"><option value="local"{% if module_aireviews_mode == 'local' %} selected{% endif %}>Local Aspect &amp; Sentiment Extractor (Zero Cost)</option><option value="openai"{% if module_aireviews_mode == 'openai' %} selected{% endif %}>OpenAI (gpt-4o-mini)</option><option value="gemini"{% if module_aireviews_mode == 'gemini' %} selected{% endif %}>Google Gemini (gemini-2.0-flash)</option></select></div>
+          </div>
+          <div class="row mb-3">
+            <label class="col-sm-3 col-form-label">Provider API Key</label>
+            <div class="col-sm-6"><input type="password" name="module_aireviews_api_key" class="form-control" placeholder="{% if has_api_key %}Stored securely (leave blank to keep){% else %}Optional unless using OpenAI/Gemini{% endif %}"/></div>
+          </div>
+          <div class="row mb-3">
+            <label class="col-sm-3 col-form-label">Storefront Card Heading</label>
+            <div class="col-sm-6"><input type="text" name="module_aireviews_heading" value="{{ module_aireviews_heading|e }}" class="form-control"/></div>
+          </div>
+        </form>
+        <button type="button" id="btn-arv-run" class="btn btn-success"><i class="fa-solid fa-rotate me-1"></i> Summarize Reviewed Products Now</button> <span id="arv-msg" class="small text-muted"></span>
+      </div>
+    </div>
+
+    <div class="card mb-3">
+      <div class="card-header"><i class="fa-solid fa-chart-pie me-2"></i>Generated Product Review Summaries</div>
+      <div class="table-responsive">
+        <table class="table table-sm table-striped mb-0">
+          <thead><tr><th>Product</th><th>Reviews</th><th>Rating</th><th>Sentiment</th><th>Pros &amp; Summary</th></tr></thead>
+          <tbody>
+            {% for s in summaries %}
+              <tr><td><strong>{{ s.name|e }}</strong></td><td>{{ s.review_count }}</td><td>{{ s.avg_rating }}/5</td><td><span class="badge bg-success">{{ s.sentiment_pct }}%</span></td><td><div><strong>Pros:</strong> {{ s.pros_text|e }} · <strong>Watch:</strong> {{ s.cons_text|e }}</div><div class="small text-muted">{{ s.summary_text|e }}</div></td></tr>
+            {% else %}
+              <tr><td colspan="5" class="text-center text-muted py-3">No approved reviews summarized yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><i class="fa-solid fa-shield-halved me-2"></i>Review Moderation &amp; Spam Risk Audit</div>
+      <div class="table-responsive">
+        <table class="table table-sm mb-0">
+          <thead><tr><th>Product</th><th>Author</th><th>Rating</th><th>Excerpt</th><th>Risk Signal</th></tr></thead>
+          <tbody>
+            {% for a in audit %}
+              <tr><td>{{ a.name|e }}</td><td>{{ a.author|e }}</td><td>{{ a.rating }}/5</td><td class="small">{{ a.text|slice(0,90)|e }}</td><td><span class="badge {% if a.risk_flags == 'Clean' %}bg-success{% else %}bg-warning text-dark{% endif %}">{{ a.risk_flags|e }}</span></td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+<script type="text/javascript">
+document.getElementById('btn-arv-run').addEventListener('click', function(){
+  var m=document.getElementById('arv-msg'); m.textContent='Summarizing...';
+  fetch('{{ run_url }}', {method:'POST'}).then(r=>r.json()).then(function(j){ m.textContent=j.success||j.error||'Done'; if(j.success) setTimeout(function(){ location.reload(); }, 500); });
+});
+</script>
+{{ footer }}
