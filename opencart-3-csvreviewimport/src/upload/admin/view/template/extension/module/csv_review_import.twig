@@ -1,0 +1,79 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="pull-right">
+        <a href="{{ sample_url }}" data-toggle="tooltip" title="{{ text_sample }}" class="btn btn-default"><i class="fa fa-download"></i> {{ text_sample }}</a>
+        <a href="{{ cancel }}" data-toggle="tooltip" title="{{ button_cancel }}" class="btn btn-default"><i class="fa fa-reply"></i></a>
+      </div>
+      <h1>{{ heading_title }}</h1>
+      <ul class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+        <li><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+  <div class="container-fluid">
+    {% if error_warning %}
+    <div class="alert alert-danger alert-dismissible"><i class="fa fa-exclamation-circle"></i> {{ error_warning }}
+      <button type="button" class="close" data-dismiss="alert">&times;</button>
+    </div>
+    {% endif %}
+    {% if success %}
+    <div class="alert alert-success alert-dismissible"><i class="fa fa-check-circle"></i> {{ success }}
+      <button type="button" class="close" data-dismiss="alert">&times;</button>
+    </div>
+    {% endif %}
+    {% if warnings %}
+    <div class="alert alert-warning">
+      <strong>Skipped row details:</strong>
+      <ul>
+        {% for warning in warnings %}
+        <li>{{ warning }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+    <div class="panel panel-default">
+      <div class="panel-heading">
+        <h3 class="panel-title"><i class="fa fa-upload"></i> {{ text_edit }}</h3>
+      </div>
+      <div class="panel-body">
+        <div class="alert alert-info"><i class="fa fa-info-circle"></i> {{ text_import_info }}</div>
+        <form action="{{ action }}" method="post" enctype="multipart/form-data" id="form-module" class="form-horizontal">
+          <div class="form-group required">
+            <label class="col-sm-2 control-label" for="input-import">{{ entry_file }}</label>
+            <div class="col-sm-10">
+              <input type="file" name="file" id="input-import" accept=".csv,text/csv" class="form-control" required />
+            </div>
+          </div>
+          <div class="form-group">
+            <div class="col-sm-10 col-sm-offset-2">
+              <button type="submit" class="btn btn-primary"><i class="fa fa-upload"></i> {{ button_import }}</button>
+            </div>
+          </div>
+        </form>
+        <div class="well">
+          <h4>CSV Format Requirements:</h4>
+          <p>Required columns:</p>
+          <ul>
+            <li><strong>product_model</strong> - Exact model code of an existing product in your catalog</li>
+            <li><strong>author</strong> - Name of the reviewer</li>
+            <li><strong>text</strong> - Review content</li>
+            <li><strong>rating</strong> - Integer rating from 1 to 5</li>
+          </ul>
+          <p>Optional columns:</p>
+          <ul>
+            <li><strong>date_added</strong> - Date of review (<code>YYYY-MM-DD HH:MM:SS</code>; defaults to current time)</li>
+            <li><strong>status</strong> - <code>1</code> = enabled (default), <code>0</code> = disabled</li>
+          </ul>
+          <pre>product_model,author,text,rating,date_added,status
+Product 14,John Doe,"Great product! Very satisfied with the quality.",5,2026-01-15 10:30:00,1
+Product 16,Jane Smith,"Good product and fast delivery.",4,2026-01-16 11:45:00,1</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{{ footer }}

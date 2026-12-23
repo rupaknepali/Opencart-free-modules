@@ -1,0 +1,101 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="float-end">
+        <a href="{{ sample_url }}" class="btn btn-outline-secondary" data-bs-toggle="tooltip" title="{{ text_sample }}"><i class="fa-solid fa-download"></i> {{ text_sample }}</a>
+        <a href="{{ back }}" class="btn btn-light" data-bs-toggle="tooltip" title="{{ button_back }}"><i class="fa-solid fa-reply"></i></a>
+      </div>
+      <h1>{{ heading_title }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    <div id="csv-review-alert"></div>
+    <div class="card">
+      <div class="card-header"><i class="fa-solid fa-file-csv"></i> {{ text_edit }}</div>
+      <div class="card-body">
+        <div class="alert alert-info"><i class="fa-solid fa-circle-info"></i> {{ text_import_info }}</div>
+        <form id="form-csv-review-import" action="{{ import_url }}" method="post" enctype="multipart/form-data">
+          <div class="row mb-3 required">
+            <label for="input-csv-file" class="col-sm-2 col-form-label">{{ entry_file }}</label>
+            <div class="col-sm-10">
+              <input type="file" name="file" id="input-csv-file" accept=".csv,text/csv" class="form-control" required/>
+            </div>
+          </div>
+          <div class="row mb-4">
+            <div class="col-sm-10 offset-sm-2">
+              <button type="submit" id="button-csv-import" class="btn btn-primary"><i class="fa-solid fa-upload"></i> {{ button_import }}</button>
+            </div>
+          </div>
+        </form>
+        <div class="bg-light border rounded p-3">
+          <h5 class="mb-2">CSV Format Requirements</h5>
+          <p class="mb-2">Required columns:</p>
+          <ul>
+            <li><strong>product_model</strong> &mdash; Exact model code of an existing product in your OpenCart catalog</li>
+            <li><strong>author</strong> &mdash; Reviewer name</li>
+            <li><strong>text</strong> &mdash; Review content</li>
+            <li><strong>rating</strong> &mdash; Integer rating from <code>1</code> to <code>5</code></li>
+          </ul>
+          <p class="mb-2">Optional columns:</p>
+          <ul>
+            <li><strong>date_added</strong> &mdash; Review timestamp (<code>YYYY-MM-DD HH:MM:SS</code>; defaults to current time)</li>
+            <li><strong>status</strong> &mdash; <code>1</code> = enabled (default), <code>0</code> = disabled</li>
+          </ul>
+          <pre class="mb-0 bg-white border rounded p-2">product_model,author,text,rating,date_added,status
+Product 14,John Doe,"Great product! Very satisfied with the quality.",5,2026-01-15 10:30:00,1
+Product 16,Jane Smith,"Good product and fast delivery.",4,2026-01-16 11:45:00,1</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script type="text/javascript">
+document.getElementById('form-csv-review-import').addEventListener('submit', function(e) {
+  e.preventDefault();
+  var form = this;
+  var btn = document.getElementById('button-csv-import');
+  var alertBox = document.getElementById('csv-review-alert');
+  var formData = new FormData(form);
+
+  btn.disabled = true;
+  alertBox.innerHTML = '';
+
+  fetch(form.action, {
+    method: 'POST',
+    body: formData,
+    credentials: 'same-origin'
+  })
+  .then(function(r) { return r.json(); })
+  .then(function(json) {
+    if (json.error) {
+      alertBox.innerHTML = '<div class="alert alert-danger alert-dismissible"><i class="fa-solid fa-circle-exclamation"></i> ' + escapeHtml(json.error) + '<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>';
+    } else if (json.success) {
+      var html = '<div class="alert alert-success alert-dismissible"><i class="fa-solid fa-circle-check"></i> ' + escapeHtml(json.success) + '<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>';
+      if (json.warnings && json.warnings.length) {
+        html += '<div class="alert alert-warning"><strong>Skipped row details (first ' + json.warnings.length + '):</strong><ul class="mb-0 mt-1">';
+        json.warnings.forEach(function(w) { html += '<li>' + escapeHtml(w) + '</li>'; });
+        html += '</ul></div>';
+      }
+      alertBox.innerHTML = html;
+      form.reset();
+    }
+  })
+  .catch(function(err) {
+    alertBox.innerHTML = '<div class="alert alert-danger">Import request failed: ' + escapeHtml(String(err)) + '</div>';
+  })
+  .finally(function() {
+    btn.disabled = false;
+  });
+});
+
+function escapeHtml(str) {
+  return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+</script>
+{{ footer }}
