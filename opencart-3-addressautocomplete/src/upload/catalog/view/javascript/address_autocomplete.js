@@ -210,31 +210,34 @@
         return;
       }
       var reqId = ++activeReq;
+      list.innerHTML = '<li class="oc-aac-credit">' + (cfg.labels.searching || 'Searching...') + '</li>';
+      list.hidden = false;
+
       timer = window.setTimeout(function () {
-        var url = 'https://photon.komoot.io/api/?q=' + encodeURIComponent(q) + '&limit=6&lang=en';
-        fetch(url)
+        var url = 'https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=5&q=' + encodeURIComponent(q);
+        if (cfg.countries && cfg.countries.length) {
+          url += '&countrycodes=' + encodeURIComponent(cfg.countries.join(','));
+        }
+        fetch(url, { headers: { 'Accept': 'application/json' } })
           .then(function (r) { return r.json(); })
-          .then(function (data) {
+          .then(function (results) {
             if (reqId !== activeReq) return;
-            var features = (data && data.features) || [];
-            if (cfg.countries && cfg.countries.length) {
-              features = features.filter(function (f) {
-                var cc = ((f.properties && f.properties.countrycode) || '').toLowerCase();
-                return cfg.countries.indexOf(cc) !== -1;
-              });
-            }
             list.innerHTML = '';
-            if (!features.length) {
-              closeList();
+            if (!Array.isArray(results) || !results.length) {
+              var empty = document.createElement('li');
+              empty.className = 'oc-aac-credit';
+              empty.textContent = cfg.labels.noResults || 'No matching address found';
+              list.appendChild(empty);
+              list.hidden = false;
               return;
             }
-            features.slice(0, 5).forEach(function (f) {
+            results.slice(0, 5).forEach(function (item) {
               var li = document.createElement('li');
               li.className = 'oc-aac-item';
-              li.textContent = formatPhotonLabel(f.properties || {});
+              li.textContent = item.display_name || '';
               li.addEventListener('mousedown', function (e) {
                 e.preventDefault();
-                fillFromPhotonFeature(group, f);
+                fillFromNominatim(group, item);
                 closeList();
               });
               list.appendChild(li);
@@ -246,7 +249,7 @@
             list.hidden = false;
           })
           .catch(closeList);
-      }, 280);
+      }, 350);
     });
 
     input.addEventListener('blur', function () {

@@ -36,13 +36,15 @@ class Addressautocomplete extends \Opencart\System\Engine\Controller {
 			'labels'      => [
 				'useLocation'  => 'Use my location',
 				'locating'     => 'Locating...',
-				'poweredByOsm' => 'Address suggestions by OpenStreetMap / Photon',
+				'searching'    => 'Searching addresses...',
+				'poweredByOsm' => 'Address suggestions by OpenStreetMap',
 				'noResults'    => 'No matching address found',
 				'geoFailed'    => 'Unable to detect your location'
 			]
 		];
 
-		$script_src = 'extension/addressautocomplete/catalog/view/javascript/addressautocomplete.js';
+		$base_url = defined('HTTP_SERVER') ? HTTP_SERVER : '';
+		$script_src = $base_url . 'extension/addressautocomplete/catalog/view/javascript/addressautocomplete.js';
 		$snippet = "\n<style>"
 			. ".oc-aac-wrap{position:relative}"
 			. ".oc-aac-list{position:absolute;left:0;right:0;top:100%;z-index:1060;background:#fff;border:1px solid #ced4da;border-top:0;border-radius:0 0 .375rem .375rem;box-shadow:0 6px 18px rgba(0,0,0,.12);max-height:240px;overflow-y:auto;margin:0;padding:0;list-style:none}"

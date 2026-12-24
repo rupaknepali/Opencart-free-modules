@@ -34,13 +34,15 @@ class ControllerExtensionModuleAddressAutocomplete extends Controller {
 			'labels'      => array(
 				'useLocation'  => 'Use my location',
 				'locating'     => 'Locating...',
-				'poweredByOsm' => 'Address suggestions by OpenStreetMap / Photon',
+				'searching'    => 'Searching addresses...',
+				'poweredByOsm' => 'Address suggestions by OpenStreetMap',
 				'noResults'    => 'No matching address found',
 				'geoFailed'    => 'Unable to detect your location'
 			)
 		);
 
-		$script_src = 'catalog/view/javascript/address_autocomplete.js';
+		$base_url = defined('HTTP_SERVER') ? HTTP_SERVER : '';
+		$script_src = $base_url . 'catalog/view/javascript/address_autocomplete.js';
 		$snippet = "\n<style>"
 			. ".oc-aac-wrap{position:relative}"
 			. ".oc-aac-list{position:absolute;left:0;right:0;top:100%;z-index:1060;background:#fff;border:1px solid #ccc;border-top:0;border-radius:0 0 4px 4px;box-shadow:0 6px 18px rgba(0,0,0,.12);max-height:240px;overflow-y:auto;margin:0;padding:0;list-style:none}"
