@@ -34,27 +34,11 @@
     }
   ];
 
-  var googleLoaded = false;
-  var googleCallbacks = [];
-
-  function loadGoogleMaps(cb) {
-    if (window.google && window.google.maps && window.google.maps.places) {
-      cb();
-      return;
+  function newSessionToken() {
+    if (window.crypto && window.crypto.randomUUID) {
+      return window.crypto.randomUUID();
     }
-    googleCallbacks.push(cb);
-    if (googleLoaded) return;
-    googleLoaded = true;
-    window.__ocAacGoogleReady = function () {
-      var cbs = googleCallbacks.slice();
-      googleCallbacks = [];
-      cbs.forEach(function (fn) { fn(); });
-    };
-    var s = document.createElement('script');
-    s.src = 'https://maps.googleapis.com/maps/api/js?key=' + encodeURIComponent(cfg.googleKey) + '&libraries=places&callback=__ocAacGoogleReady';
-    s.async = true;
-    s.defer = true;
-    document.head.appendChild(s);
+    return 'sess_' + Date.now() + '_' + Math.random().toString(36).slice(2, 10);
   }
 
   function setInputValue(sel, val) {
@@ -156,11 +140,13 @@
   }
 
   function fillFromGooglePlace(group, place) {
-    var comps = (place && place.address_components) || [];
-    var getComp = function (type, short) {
+    var comps = (place && (place.addressComponents || place.address_components)) || [];
+    var getComp = function (type, isShort) {
       for (var i = 0; i < comps.length; i++) {
         if (comps[i].types && comps[i].types.indexOf(type) !== -1) {
-          return short ? comps[i].short_name : comps[i].long_name;
+          return isShort
+            ? (comps[i].shortText || comps[i].short_name || '')
+            : (comps[i].longText || comps[i].long_name || '');
         }
       }
       return '';
@@ -258,21 +244,113 @@
   }
 
   function attachGoogle(input, group) {
-    loadGoogleMaps(function () {
-      var opts = {
-        types: ['address'],
-        fields: ['address_components', 'name']
-      };
-      if (cfg.countries && cfg.countries.length) {
-        opts.componentRestrictions = { country: cfg.countries.slice(0, 5) };
+    var wrap = input.parentElement;
+    if (wrap) wrap.classList.add('oc-aac-wrap');
+
+    var list = document.createElement('ul');
+    list.className = 'oc-aac-list';
+    list.hidden = true;
+    wrap.appendChild(list);
+
+    var timer = null;
+    var activeReq = 0;
+    var sessionToken = newSessionToken();
+
+    function closeList() {
+      list.hidden = true;
+      list.innerHTML = '';
+    }
+
+    input.setAttribute('autocomplete', 'off');
+    input.addEventListener('input', function () {
+      var q = input.value.trim();
+      window.clearTimeout(timer);
+      if (q.length < 3) {
+        closeList();
+        return;
       }
-      var ac = new window.google.maps.places.Autocomplete(input, opts);
-      ac.addListener('place_changed', function () {
-        var place = ac.getPlace();
-        if (place && place.address_components) {
-          fillFromGooglePlace(group, place);
+      var reqId = ++activeReq;
+      list.innerHTML = '<li class="oc-aac-credit">' + (cfg.labels.searching || 'Searching addresses...') + '</li>';
+      list.hidden = false;
+
+      timer = window.setTimeout(function () {
+        var payload = {
+          input: q,
+          sessionToken: sessionToken
+        };
+        if (cfg.countries && cfg.countries.length) {
+          payload.includedRegionCodes = cfg.countries.slice(0, 5).map(function (c) { return c.toUpperCase(); });
         }
-      });
+        fetch('https://places.googleapis.com/v1/places:autocomplete', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Goog-Api-Key': cfg.googleKey,
+            'X-Goog-FieldMask': 'suggestions.placePrediction.placeId,suggestions.placePrediction.text'
+          },
+          body: JSON.stringify(payload)
+        })
+          .then(function (r) { return r.json(); })
+          .then(function (data) {
+            if (reqId !== activeReq) return;
+            list.innerHTML = '';
+            if (data && data.error) {
+              var errLi = document.createElement('li');
+              errLi.className = 'oc-aac-credit';
+              errLi.textContent = data.error.message || 'Google Places API error';
+              list.appendChild(errLi);
+              list.hidden = false;
+              return;
+            }
+            var suggestions = (data && data.suggestions) || [];
+            if (!suggestions.length) {
+              var empty = document.createElement('li');
+              empty.className = 'oc-aac-credit';
+              empty.textContent = cfg.labels.noResults || 'No matching address found';
+              list.appendChild(empty);
+              list.hidden = false;
+              return;
+            }
+            suggestions.slice(0, 5).forEach(function (s) {
+              var pred = s.placePrediction;
+              if (!pred || !pred.placeId) return;
+              var li = document.createElement('li');
+              li.className = 'oc-aac-item';
+              li.textContent = (pred.text && pred.text.text) || '';
+              li.addEventListener('mousedown', function (e) {
+                e.preventDefault();
+                var detailsUrl = 'https://places.googleapis.com/v1/places/' + encodeURIComponent(pred.placeId)
+                  + '?sessionToken=' + encodeURIComponent(sessionToken);
+                fetch(detailsUrl, {
+                  headers: {
+                    'X-Goog-Api-Key': cfg.googleKey,
+                    'X-Goog-FieldMask': 'addressComponents'
+                  }
+                })
+                  .then(function (r) { return r.json(); })
+                  .then(function (place) {
+                    sessionToken = newSessionToken();
+                    if (place && (place.addressComponents || place.address_components)) {
+                      fillFromGooglePlace(group, place);
+                    }
+                  })
+                  .catch(function () {});
+                closeList();
+              });
+              list.appendChild(li);
+            });
+            var credit = document.createElement('li');
+            credit.className = 'oc-aac-credit';
+            credit.textContent = 'Powered by Google';
+            list.appendChild(credit);
+            list.hidden = false;
+          })
+          .catch(closeList);
+      }, 280);
+    });
+
+    input.addEventListener('blur', function () {
+      window.setTimeout(closeList, 180);
     });
   }
 
@@ -290,16 +368,21 @@
           var lat = pos.coords.latitude;
           var lon = pos.coords.longitude;
           if (cfg.provider === 'google' && cfg.googleKey) {
-            loadGoogleMaps(function () {
-              var geocoder = new window.google.maps.Geocoder();
-              geocoder.geocode({ location: { lat: lat, lng: lon } }, function (results, status) {
+            fetch('https://maps.googleapis.com/maps/api/geocode/json?latlng=' + encodeURIComponent(lat + ',' + lon) + '&key=' + encodeURIComponent(cfg.googleKey))
+              .then(function (r) { return r.json(); })
+              .then(function (data) {
+                if (data && data.status === 'OK' && data.results && data.results[0]) {
+                  fillFromGooglePlace(group, data.results[0]);
+                  return null;
+                }
+                return fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&lat=' + encodeURIComponent(lat) + '&lon=' + encodeURIComponent(lon))
+                  .then(function (r) { return r.json(); })
+                  .then(function (nom) { fillFromNominatim(group, nom); });
+              })
+              .finally(function () {
                 btn.disabled = false;
                 btn.textContent = cfg.labels.useLocation;
-                if (status === 'OK' && results && results[0]) {
-                  fillFromGooglePlace(group, results[0]);
-                }
               });
-            });
           } else {
             fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&lat=' + encodeURIComponent(lat) + '&lon=' + encodeURIComponent(lon))
               .then(function (r) { return r.json(); })

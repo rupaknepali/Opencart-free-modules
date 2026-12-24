@@ -19,7 +19,7 @@ $_['entry_account']       = 'Enable on Account Address Book';
 $_['entry_geolocation']   = 'Show "Use My Location" Button';
 
 // Help
-$_['help_google_key']     = 'Required only when Google Maps is selected. Enable Places API and Maps JavaScript API in Google Cloud Console.';
+$_['help_google_key']     = 'Required only when Google Maps is selected. Enable Places API (New) in Google Cloud Console.';
 $_['help_countries']      = 'Optional comma-separated 2-letter country codes (e.g. US,CA,GB). Leave blank for worldwide search.';
 
 // Error
