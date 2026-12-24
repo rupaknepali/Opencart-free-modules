@@ -95,8 +95,29 @@
             window.jQuery(countryEl).trigger('change');
           }
         } else if (zoneEl && targetZone) {
-          zoneEl.value = targetZone;
-          zoneEl.dispatchEvent(new Event('change', { bubbles: true }));
+          var existingOpt = zoneEl.querySelector('option[value="' + targetZone + '"]');
+          if (existingOpt) {
+            zoneEl.value = targetZone;
+            zoneEl.dispatchEvent(new Event('change', { bubbles: true }));
+          } else {
+            var doneSame = false;
+            var obsSame = new MutationObserver(function () {
+              if (doneSame) return;
+              var opt = zoneEl.querySelector('option[value="' + targetZone + '"]');
+              if (opt) {
+                doneSame = true;
+                zoneEl.value = targetZone;
+                zoneEl.dispatchEvent(new Event('change', { bubbles: true }));
+                obsSame.disconnect();
+              }
+            });
+            obsSame.observe(zoneEl, { childList: true });
+            window.setTimeout(function () { obsSame.disconnect(); }, 4000);
+            countryEl.dispatchEvent(new Event('change', { bubbles: true }));
+            if (window.jQuery) {
+              window.jQuery(countryEl).trigger('change');
+            }
+          }
         }
       })
       .catch(function () {});
@@ -129,14 +150,21 @@
     applyCountryAndZone(group, p.countrycode || '', p.country || '', p.state || '', '');
   }
 
-  function fillFromNominatim(group, data) {
+  function fillFromNominatim(group, data, typedQuery) {
     var a = (data && data.address) || {};
-    var street = [a.house_number, a.road || a.pedestrian].filter(Boolean).join(' ').trim();
+    var houseNum = a.house_number || '';
+    if (!houseNum && typedQuery) {
+      var m = typedQuery.trim().match(/^(\d+[A-Za-z]?)\s+/);
+      if (m) houseNum = m[1];
+    }
+    var street = [houseNum, a.road || a.pedestrian].filter(Boolean).join(' ').trim();
     var city = a.city || a.town || a.village || a.municipality || a.county || '';
+    var isoParts = (a['ISO3166-2-lvl4'] || '').split('-');
+    var stateCode = isoParts.length === 2 ? isoParts[1].toUpperCase() : '';
     setInputValue(group.address1, street || (data.display_name ? data.display_name.split(',')[0] : ''));
     setInputValue(group.city, city);
     setInputValue(group.postcode, a.postcode || '');
-    applyCountryAndZone(group, (a.country_code || '').toUpperCase(), a.country || '', a.state || '', '');
+    applyCountryAndZone(group, (a.country_code || '').toUpperCase(), a.country || '', a.state || a.region || '', stateCode);
   }
 
   function fillFromGooglePlace(group, place) {
@@ -223,7 +251,7 @@
               li.textContent = item.display_name || '';
               li.addEventListener('mousedown', function (e) {
                 e.preventDefault();
-                fillFromNominatim(group, item);
+                fillFromNominatim(group, item, q);
                 closeList();
               });
               list.appendChild(li);
