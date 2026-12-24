@@ -1,0 +1,107 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="pull-right">
+        <button type="submit" form="form-module" data-toggle="tooltip" title="{{ button_save }}" class="btn btn-primary"><i class="fa fa-save"></i></button>
+        <a href="{{ cancel }}" data-toggle="tooltip" title="{{ button_cancel }}" class="btn btn-default"><i class="fa fa-reply"></i></a>
+      </div>
+      <h1>{{ heading_title }}</h1>
+      <ul class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+        <li><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+  <div class="container-fluid">
+    {% if error_warning %}
+    <div class="alert alert-danger alert-dismissible"><i class="fa fa-exclamation-circle"></i> {{ error_warning }}
+      <button type="button" class="close" data-dismiss="alert">&times;</button>
+    </div>
+    {% endif %}
+    <div class="panel panel-default">
+      <div class="panel-heading">
+        <h3 class="panel-title"><i class="fa fa-map-marker"></i> {{ text_edit }}</h3>
+      </div>
+      <div class="panel-body">
+        <form action="{{ action }}" method="post" enctype="multipart/form-data" id="form-module" class="form-horizontal">
+          <div class="form-group">
+            <label class="col-sm-2 control-label" for="input-status">{{ entry_status }}</label>
+            <div class="col-sm-10">
+              <select name="module_address_autocomplete_status" id="input-status" class="form-control">
+                <option value="1"{% if module_address_autocomplete_status %} selected="selected"{% endif %}>{{ text_enabled }}</option>
+                <option value="0"{% if not module_address_autocomplete_status %} selected="selected"{% endif %}>{{ text_disabled }}</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="col-sm-2 control-label" for="input-provider">{{ entry_provider }}</label>
+            <div class="col-sm-10">
+              <select name="module_address_autocomplete_provider" id="input-provider" class="form-control">
+                <option value="osm"{% if module_address_autocomplete_provider == 'osm' %} selected="selected"{% endif %}>{{ text_provider_osm }}</option>
+                <option value="google"{% if module_address_autocomplete_provider == 'google' %} selected="selected"{% endif %}>{{ text_provider_google }}</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group" id="row-google-key">
+            <label class="col-sm-2 control-label" for="input-google-api-key">{{ entry_google_key }}</label>
+            <div class="col-sm-10">
+              <input type="text" name="module_address_autocomplete_google_api_key" value="{{ module_address_autocomplete_google_api_key|e }}" placeholder="AIza..." id="input-google-api-key" class="form-control" />
+              <span class="help-block">{{ help_google_key }}</span>
+              {% if error_google_key %}
+              <div class="text-danger">{{ error_google_key }}</div>
+              {% endif %}
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="col-sm-2 control-label" for="input-countries">{{ entry_countries }}</label>
+            <div class="col-sm-10">
+              <input type="text" name="module_address_autocomplete_countries" value="{{ module_address_autocomplete_countries|e }}" placeholder="US,CA,GB" id="input-countries" class="form-control" />
+              <span class="help-block">{{ help_countries }}</span>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="col-sm-2 control-label" for="input-checkout">{{ entry_checkout }}</label>
+            <div class="col-sm-10">
+              <select name="module_address_autocomplete_checkout" id="input-checkout" class="form-control">
+                <option value="1"{% if module_address_autocomplete_checkout %} selected="selected"{% endif %}>{{ text_enabled }}</option>
+                <option value="0"{% if not module_address_autocomplete_checkout %} selected="selected"{% endif %}>{{ text_disabled }}</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="col-sm-2 control-label" for="input-account">{{ entry_account }}</label>
+            <div class="col-sm-10">
+              <select name="module_address_autocomplete_account" id="input-account" class="form-control">
+                <option value="1"{% if module_address_autocomplete_account %} selected="selected"{% endif %}>{{ text_enabled }}</option>
+                <option value="0"{% if not module_address_autocomplete_account %} selected="selected"{% endif %}>{{ text_disabled }}</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="col-sm-2 control-label" for="input-geolocation">{{ entry_geolocation }}</label>
+            <div class="col-sm-10">
+              <select name="module_address_autocomplete_geolocation" id="input-geolocation" class="form-control">
+                <option value="1"{% if module_address_autocomplete_geolocation %} selected="selected"{% endif %}>{{ text_enabled }}</option>
+                <option value="0"{% if not module_address_autocomplete_geolocation %} selected="selected"{% endif %}>{{ text_disabled }}</option>
+              </select>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+<script type="text/javascript">
+(function() {
+  var sel = document.getElementById('input-provider');
+  var row = document.getElementById('row-google-key');
+  function toggle() {
+    row.style.display = sel.value === 'google' ? '' : 'none';
+  }
+  sel.addEventListener('change', toggle);
+  toggle();
+})();
+</script>
+{{ footer }}
