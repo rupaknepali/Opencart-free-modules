@@ -1,0 +1,162 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="float-end">
+        <button type="submit" form="form-module" data-bs-toggle="tooltip" title="{{ button_save }}" class="btn btn-primary"><i class="fa-solid fa-save"></i></button>
+        <a href="{{ back }}" data-bs-toggle="tooltip" title="{{ button_back }}" class="btn btn-light"><i class="fa-solid fa-reply"></i></a>
+      </div>
+      <h1>{{ heading_title }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    <div class="card mb-4">
+      <div class="card-header"><i class="fa-solid fa-key"></i> {{ text_edit }}</div>
+      <div class="card-body">
+        <form id="form-module" action="{{ save }}" method="post" data-oc-toggle="ajax">
+          <div class="row mb-3">
+            <label for="input-status" class="col-sm-2 col-form-label">{{ entry_status }}</label>
+            <div class="col-sm-10">
+              <div class="form-check form-switch form-switch-lg">
+                <input type="hidden" name="module_passkeys_status" value="0"/>
+                <input type="checkbox" name="module_passkeys_status" value="1" id="input-status" class="form-check-input"{% if module_passkeys_status %} checked{% endif %}/>
+              </div>
+            </div>
+          </div>
+
+          <div class="row mb-3 required">
+            <label for="input-rp-name" class="col-sm-2 col-form-label">{{ entry_rp_name }}</label>
+            <div class="col-sm-10">
+              <input type="text" name="module_passkeys_rp_name" value="{{ module_passkeys_rp_name|e }}" placeholder="Webocreation Store" id="input-rp-name" class="form-control"/>
+              <div class="form-text">{{ help_rp_name }}</div>
+              <div id="error-rp-name" class="invalid-feedback"></div>
+            </div>
+          </div>
+
+          <div class="row mb-3">
+            <label for="input-rp-id" class="col-sm-2 col-form-label">{{ entry_rp_id }}</label>
+            <div class="col-sm-10">
+              <input type="text" name="module_passkeys_rp_id" value="{{ module_passkeys_rp_id|e }}" placeholder="example.com" id="input-rp-id" class="form-control"/>
+              <div class="form-text">{{ help_rp_id }}</div>
+            </div>
+          </div>
+
+          <div class="row mb-3">
+            <label for="input-customer-login" class="col-sm-2 col-form-label">{{ entry_customer_login }}</label>
+            <div class="col-sm-10">
+              <div class="form-check form-switch form-switch-lg">
+                <input type="hidden" name="module_passkeys_customer_login" value="0"/>
+                <input type="checkbox" name="module_passkeys_customer_login" value="1" id="input-customer-login" class="form-check-input"{% if module_passkeys_customer_login %} checked{% endif %}/>
+              </div>
+            </div>
+          </div>
+
+          <div class="row mb-3">
+            <label for="input-admin-login" class="col-sm-2 col-form-label">{{ entry_admin_login }}</label>
+            <div class="col-sm-10">
+              <div class="form-check form-switch form-switch-lg">
+                <input type="hidden" name="module_passkeys_admin_login" value="0"/>
+                <input type="checkbox" name="module_passkeys_admin_login" value="1" id="input-admin-login" class="form-check-input"{% if module_passkeys_admin_login %} checked{% endif %}/>
+              </div>
+            </div>
+          </div>
+
+          <div class="row mb-3">
+            <label for="input-user-verification" class="col-sm-2 col-form-label">{{ entry_user_verification }}</label>
+            <div class="col-sm-10">
+              <select name="module_passkeys_user_verification" id="input-user-verification" class="form-select">
+                <option value="preferred"{% if module_passkeys_user_verification == 'preferred' %} selected{% endif %}>{{ text_uv_preferred }}</option>
+                <option value="required"{% if module_passkeys_user_verification == 'required' %} selected{% endif %}>{{ text_uv_required }}</option>
+                <option value="discouraged"{% if module_passkeys_user_verification == 'discouraged' %} selected{% endif %}>{{ text_uv_discouraged }}</option>
+              </select>
+              <div class="form-text">{{ help_user_verification }}</div>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><i class="fa-solid fa-shield-halved"></i> {{ text_credentials }}</div>
+      <div class="card-body">
+        <div id="passkeys-alert"></div>
+        <div class="table-responsive">
+          <table class="table table-bordered table-hover">
+            <thead>
+              <tr>
+                <th>{{ column_customer }}</th>
+                <th>{{ column_label }}</th>
+                <th>{{ column_sign_count }}</th>
+                <th>{{ column_last_used }}</th>
+                <th>{{ column_date_added }}</th>
+                <th class="text-end">{{ column_action }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% if credentials %}
+                {% for cred in credentials %}
+                  <tr id="passkey-row-{{ cred.passkey_id|e }}">
+                    <td>{{ cred.customer_name|e }}<br/><small class="text-muted">{{ cred.customer_email|e }}</small></td>
+                    <td>{{ cred.label|e }}</td>
+                    <td>{{ cred.sign_count|e }}</td>
+                    <td>{{ cred.last_used_at ? cred.last_used_at|e : '—' }}</td>
+                    <td>{{ cred.date_added|e }}</td>
+                    <td class="text-end">
+                      <button type="button" class="btn btn-danger btn-sm btn-revoke-passkey" data-passkey-id="{{ cred.passkey_id|e }}">
+                        <i class="fa-solid fa-trash"></i> {{ button_revoke }}
+                      </button>
+                    </td>
+                  </tr>
+                {% endfor %}
+              {% else %}
+                <tr>
+                  <td colspan="6" class="text-center text-muted">{{ text_no_credentials }}</td>
+                </tr>
+              {% endif %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script type="text/javascript">
+(function() {
+  var revokeUrl = '{{ revoke|e('js') }}';
+  var confirmMsg = '{{ text_confirm_revoke|e('js') }}';
+  var alertBox = document.getElementById('passkeys-alert');
+
+  document.querySelectorAll('.btn-revoke-passkey').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      if (!confirm(confirmMsg)) {
+        return;
+      }
+      var id = btn.getAttribute('data-passkey-id');
+      var body = new FormData();
+      body.append('passkey_id', id);
+
+      fetch(revokeUrl, {
+        method: 'POST',
+        body: body,
+        credentials: 'same-origin'
+      })
+      .then(function(r) { return r.json(); })
+      .then(function(json) {
+        if (json.success) {
+          var row = document.getElementById('passkey-row-' + id);
+          if (row) row.remove();
+          alertBox.innerHTML = '<div class="alert alert-success alert-dismissible"><i class="fa-solid fa-circle-check"></i> ' + json.success + '<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>';
+        } else if (json.error) {
+          alertBox.innerHTML = '<div class="alert alert-danger alert-dismissible"><i class="fa-solid fa-circle-exclamation"></i> ' + json.error + '<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>';
+        }
+      });
+    });
+  });
+})();
+</script>
+{{ footer }}

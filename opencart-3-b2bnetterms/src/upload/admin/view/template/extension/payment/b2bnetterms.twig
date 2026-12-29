@@ -1,0 +1,379 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="pull-right">
+        <button type="submit" form="form-payment" data-toggle="tooltip" title="{{ button_save }}" class="btn btn-primary"><i class="fa fa-save"></i></button>
+        <a href="{{ cancel }}" data-toggle="tooltip" title="{{ button_cancel }}" class="btn btn-default"><i class="fa fa-reply"></i></a>
+      </div>
+      <h1>{{ heading_title }}</h1>
+      <ul class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+        <li><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+  <div class="container-fluid">
+    {% if error_warning %}
+    <div class="alert alert-danger alert-dismissible"><i class="fa fa-exclamation-circle"></i> {{ error_warning|e }}
+      <button type="button" class="close" data-dismiss="alert">&times;</button>
+    </div>
+    {% endif %}
+    <div id="b2b-alert"></div>
+    <div class="panel panel-default">
+      <div class="panel-heading">
+        <h3 class="panel-title"><i class="fa fa-pencil"></i> {{ text_edit }}</h3>
+      </div>
+      <div class="panel-body">
+        <ul class="nav nav-tabs">
+          <li class="active"><a href="#tab-settings" data-toggle="tab">{{ tab_settings }}</a></li>
+          <li><a href="#tab-accounts" data-toggle="tab">{{ tab_accounts }}</a></li>
+          <li><a href="#tab-orders" data-toggle="tab">{{ tab_orders }}</a></li>
+        </ul>
+
+        <div class="tab-content" style="padding-top: 15px;">
+          <div class="tab-pane active" id="tab-settings">
+            <form action="{{ action }}" method="post" enctype="multipart/form-data" id="form-payment" class="form-horizontal">
+              <div class="form-group">
+                <label class="col-sm-2 control-label" for="input-status">{{ entry_status }}</label>
+                <div class="col-sm-10">
+                  <select name="payment_b2bnetterms_status" id="input-status" class="form-control">
+                    {% if payment_b2bnetterms_status %}
+                    <option value="1" selected="selected">{{ text_enabled }}</option>
+                    <option value="0">{{ text_disabled }}</option>
+                    {% else %}
+                    <option value="1">{{ text_enabled }}</option>
+                    <option value="0" selected="selected">{{ text_disabled }}</option>
+                    {% endif %}
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="col-sm-2 control-label" for="input-order-status">{{ entry_order_status }}</label>
+                <div class="col-sm-10">
+                  <select name="payment_b2bnetterms_order_status_id" id="input-order-status" class="form-control">
+                    {% for order_status in order_statuses %}
+                      {% if order_status.order_status_id == payment_b2bnetterms_order_status_id %}
+                      <option value="{{ order_status.order_status_id }}" selected="selected">{{ order_status.name|e }}</option>
+                      {% else %}
+                      <option value="{{ order_status.order_status_id }}">{{ order_status.name|e }}</option>
+                      {% endif %}
+                    {% endfor %}
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="col-sm-2 control-label" for="input-paid-status">{{ entry_paid_status }}</label>
+                <div class="col-sm-10">
+                  <select name="payment_b2bnetterms_paid_status_id" id="input-paid-status" class="form-control">
+                    {% for order_status in order_statuses %}
+                      {% if order_status.order_status_id == payment_b2bnetterms_paid_status_id %}
+                      <option value="{{ order_status.order_status_id }}" selected="selected">{{ order_status.name|e }}</option>
+                      {% else %}
+                      <option value="{{ order_status.order_status_id }}">{{ order_status.name|e }}</option>
+                      {% endif %}
+                    {% endfor %}
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="col-sm-2 control-label" for="input-default-net-days">{{ entry_default_net_days }}</label>
+                <div class="col-sm-10">
+                  <input type="number" name="payment_b2bnetterms_default_net_days" value="{{ payment_b2bnetterms_default_net_days|e }}" min="1" id="input-default-net-days" class="form-control"/>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="col-sm-2 control-label" for="input-default-credit-limit">{{ entry_default_credit_limit }}</label>
+                <div class="col-sm-10">
+                  <input type="text" name="payment_b2bnetterms_default_credit_limit" value="{{ payment_b2bnetterms_default_credit_limit|e }}" id="input-default-credit-limit" class="form-control"/>
+                  <span class="help-block">{{ help_default_credit_limit }}</span>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="col-sm-2 control-label" for="input-require-po">{{ entry_require_po }}</label>
+                <div class="col-sm-10">
+                  <select name="payment_b2bnetterms_require_po" id="input-require-po" class="form-control">
+                    {% if payment_b2bnetterms_require_po %}
+                    <option value="1" selected="selected">{{ text_yes }}</option>
+                    <option value="0">{{ text_no }}</option>
+                    {% else %}
+                    <option value="1">{{ text_yes }}</option>
+                    <option value="0" selected="selected">{{ text_no }}</option>
+                    {% endif %}
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="col-sm-2 control-label" for="input-allowed-groups">{{ entry_allowed_group_ids }}</label>
+                <div class="col-sm-10">
+                  <input type="text" name="payment_b2bnetterms_allowed_group_ids" value="{{ payment_b2bnetterms_allowed_group_ids|e }}" id="input-allowed-groups" class="form-control"/>
+                  <span class="help-block">{{ help_allowed_group_ids }}</span>
+                  <div style="margin-top: 6px;">
+                    {% for group in customer_groups %}
+                      <span class="label label-default" style="margin-right: 4px;">{{ group.customer_group_id }}: {{ group.name|e }}</span>
+                    {% endfor %}
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="col-sm-2 control-label" for="input-sort-order">{{ entry_sort_order }}</label>
+                <div class="col-sm-10">
+                  <input type="text" name="payment_b2bnetterms_sort_order" value="{{ payment_b2bnetterms_sort_order|e }}" id="input-sort-order" class="form-control"/>
+                </div>
+              </div>
+            </form>
+          </div>
+
+          <div class="tab-pane" id="tab-accounts">
+            <form id="form-b2b-account" class="well">
+              <div class="row">
+                <div class="col-sm-2">
+                  <label class="control-label">{{ entry_customer_id }}</label>
+                  <input type="number" name="customer_id" min="1" class="form-control" required/>
+                </div>
+                <div class="col-sm-3">
+                  <label class="control-label">{{ entry_company_name }}</label>
+                  <input type="text" name="company_name" class="form-control" placeholder="Acme Corp"/>
+                </div>
+                <div class="col-sm-2">
+                  <label class="control-label">{{ entry_credit_limit }}</label>
+                  <input type="text" name="credit_limit" class="form-control" value="5000.00"/>
+                </div>
+                <div class="col-sm-2">
+                  <label class="control-label">{{ entry_net_days }}</label>
+                  <input type="number" name="net_days" min="1" class="form-control" value="30"/>
+                </div>
+                <div class="col-sm-1">
+                  <label class="control-label">{{ column_status }}</label>
+                  <select name="status" class="form-control">
+                    <option value="1">{{ text_enabled }}</option>
+                    <option value="0">{{ text_disabled }}</option>
+                  </select>
+                </div>
+                <div class="col-sm-2" style="padding-top: 22px;">
+                  <button type="submit" class="btn btn-primary btn-block">{{ button_save_account }}</button>
+                </div>
+              </div>
+            </form>
+
+            <div class="table-responsive">
+              <table class="table table-bordered table-hover">
+                <thead>
+                  <tr>
+                    <th>{{ entry_customer_id }}</th>
+                    <th>{{ column_customer }}</th>
+                    <th>{{ column_company }}</th>
+                    <th class="text-right">{{ column_credit_limit }}</th>
+                    <th class="text-right">{{ column_used_balance }}</th>
+                    <th class="text-right">{{ column_available_credit }}</th>
+                    <th class="text-center">{{ column_net_days }}</th>
+                    <th class="text-center">{{ column_status }}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% if credit_accounts %}
+                    {% for account in credit_accounts %}
+                      <tr>
+                        <td>{{ account.customer_id }}</td>
+                        <td>{{ account.customer_name|e }}<br><small class="text-muted">{{ account.email|e }}</small></td>
+                        <td>{{ account.company_name|e }}</td>
+                        <td class="text-right">{{ account.credit_limit|e }}</td>
+                        <td class="text-right">{{ account.used_balance|e }}</td>
+                        <td class="text-right"><strong>{{ account.available_credit|e }}</strong></td>
+                        <td class="text-center">Net-{{ account.net_days }}</td>
+                        <td class="text-center">
+                          {% if account.status %}
+                            <span class="label label-success">{{ text_enabled }}</span>
+                          {% else %}
+                            <span class="label label-default">{{ text_disabled }}</span>
+                          {% endif %}
+                        </td>
+                      </tr>
+                    {% endfor %}
+                  {% else %}
+                    <tr><td colspan="8" class="text-center text-muted">{{ text_no_accounts }}</td></tr>
+                  {% endif %}
+                </tbody>
+              </table>
+            </div>
+
+            <h4>Company Sub-Accounts</h4>
+            <form id="form-b2b-subaccount" class="well">
+              <div class="row">
+                <div class="col-sm-2">
+                  <label class="control-label">{{ entry_parent_customer_id }}</label>
+                  <input type="number" name="parent_customer_id" min="1" class="form-control" required/>
+                </div>
+                <div class="col-sm-4">
+                  <label class="control-label">{{ entry_sub_email }}</label>
+                  <input type="email" name="sub_email" class="form-control" placeholder="buyer@acme.com" required/>
+                </div>
+                <div class="col-sm-2">
+                  <label class="control-label">{{ entry_spend_limit }}</label>
+                  <input type="text" name="spend_limit" class="form-control" value="1000.00"/>
+                </div>
+                <div class="col-sm-2">
+                  <label class="control-label">{{ column_status }}</label>
+                  <select name="status" class="form-control">
+                    <option value="1">{{ text_enabled }}</option>
+                    <option value="0">{{ text_disabled }}</option>
+                  </select>
+                </div>
+                <div class="col-sm-2" style="padding-top: 22px;">
+                  <button type="submit" class="btn btn-default btn-block">{{ button_save_subaccount }}</button>
+                </div>
+              </div>
+            </form>
+
+            <div class="table-responsive">
+              <table class="table table-bordered table-hover">
+                <thead>
+                  <tr>
+                    <th>{{ column_parent_customer }}</th>
+                    <th>{{ column_sub_email }}</th>
+                    <th class="text-right">{{ column_spend_limit }}</th>
+                    <th class="text-center">{{ column_status }}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% if subaccounts %}
+                    {% for sub in subaccounts %}
+                      <tr>
+                        <td>#{{ sub.parent_customer_id }} - {{ sub.parent_name|e }}</td>
+                        <td>{{ sub.sub_email|e }}</td>
+                        <td class="text-right">{{ sub.spend_limit|e }}</td>
+                        <td class="text-center">
+                          {% if sub.status %}
+                            <span class="label label-success">{{ text_enabled }}</span>
+                          {% else %}
+                            <span class="label label-default">{{ text_disabled }}</span>
+                          {% endif %}
+                        </td>
+                      </tr>
+                    {% endfor %}
+                  {% else %}
+                    <tr><td colspan="4" class="text-center text-muted">{{ text_no_subaccounts }}</td></tr>
+                  {% endif %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="tab-pane" id="tab-orders">
+            <div class="table-responsive">
+              <table class="table table-bordered table-hover">
+                <thead>
+                  <tr>
+                    <th>{{ column_order_id }}</th>
+                    <th>{{ column_customer }}</th>
+                    <th>{{ column_company }}</th>
+                    <th>{{ column_po_number }}</th>
+                    <th class="text-right">{{ column_amount }}</th>
+                    <th>{{ column_due_date }}</th>
+                    <th class="text-center">{{ column_paid_status }}</th>
+                    <th class="text-right">{{ column_action }}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% if net_orders %}
+                    {% for order in net_orders %}
+                      <tr>
+                        <td><a href="{{ order.order_href }}">#{{ order.order_id }}</a></td>
+                        <td>{{ order.customer_name|e }}</td>
+                        <td>{{ order.company_name|e }}</td>
+                        <td>{{ order.po_number|e }}</td>
+                        <td class="text-right">{{ order.amount|e }}</td>
+                        <td>{{ order.due_date|e }}</td>
+                        <td class="text-center">
+                          {% if order.paid_status %}
+                            <span class="label label-success">{{ text_paid }}</span>
+                          {% else %}
+                            <span class="label label-warning">{{ text_unpaid }}</span>
+                          {% endif %}
+                        </td>
+                        <td class="text-right">
+                          {% if not order.paid_status %}
+                            <button type="button" class="btn btn-xs btn-success btn-mark-paid" data-net-order-id="{{ order.net_order_id }}">{{ button_mark_paid }}</button>
+                          {% else %}
+                            <small class="text-muted">{{ order.paid_at|e }}</small>
+                          {% endif %}
+                        </td>
+                      </tr>
+                    {% endfor %}
+                  {% else %}
+                    <tr><td colspan="8" class="text-center text-muted">{{ text_no_orders }}</td></tr>
+                  {% endif %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script type="text/javascript"><!--
+function showB2bAlert(type, message) {
+  $('#b2b-alert').html('<div class="alert alert-' + type + ' alert-dismissible"><i class="fa fa-info-circle"></i> ' + message + ' <button type="button" class="close" data-dismiss="alert">&times;</button></div>');
+}
+
+$('#form-b2b-account').on('submit', function(e) {
+  e.preventDefault();
+  $.ajax({
+    url: '{{ save_account }}',
+    type: 'post',
+    data: $(this).serialize(),
+    dataType: 'json',
+    success: function(json) {
+      if (json.error) showB2bAlert('danger', json.error);
+      if (json.success) {
+        showB2bAlert('success', json.success);
+        setTimeout(function() { location.reload(); }, 600);
+      }
+    }
+  });
+});
+
+$('#form-b2b-subaccount').on('submit', function(e) {
+  e.preventDefault();
+  $.ajax({
+    url: '{{ save_subaccount }}',
+    type: 'post',
+    data: $(this).serialize(),
+    dataType: 'json',
+    success: function(json) {
+      if (json.error) showB2bAlert('danger', json.error);
+      if (json.success) {
+        showB2bAlert('success', json.success);
+        setTimeout(function() { location.reload(); }, 600);
+      }
+    }
+  });
+});
+
+$('.btn-mark-paid').on('click', function() {
+  var id = $(this).data('net-order-id');
+  $.ajax({
+    url: '{{ mark_paid }}',
+    type: 'post',
+    data: { net_order_id: id },
+    dataType: 'json',
+    success: function(json) {
+      if (json.error) showB2bAlert('danger', json.error);
+      if (json.success) {
+        showB2bAlert('success', json.success);
+        setTimeout(function() { location.reload(); }, 600);
+      }
+    }
+  });
+});
+//--></script>
+{{ footer }}

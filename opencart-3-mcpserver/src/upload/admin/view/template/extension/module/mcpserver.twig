@@ -1,0 +1,313 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="pull-right">
+        <button type="submit" form="form-module" data-toggle="tooltip" title="{{ button_save }}" class="btn btn-primary"><i class="fa fa-save"></i></button>
+        <a href="{{ cancel }}" data-toggle="tooltip" title="{{ button_cancel }}" class="btn btn-default"><i class="fa fa-reply"></i></a>
+      </div>
+      <h1>{{ heading_title }}</h1>
+      <ul class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+        <li><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+  <div class="container-fluid">
+    {% if error_warning %}
+    <div class="alert alert-danger alert-dismissible"><i class="fa fa-exclamation-circle"></i> {{ error_warning }}
+      <button type="button" class="close" data-dismiss="alert">&times;</button>
+    </div>
+    {% endif %}
+    {% if success %}
+    <div class="alert alert-success alert-dismissible"><i class="fa fa-check-circle"></i> {{ success }}
+      <button type="button" class="close" data-dismiss="alert">&times;</button>
+    </div>
+    {% endif %}
+    <div class="alert alert-info"><i class="fa fa-info-circle"></i> {{ text_info }}</div>
+    <div class="panel panel-default">
+      <div class="panel-heading">
+        <h3 class="panel-title"><i class="fa fa-pencil"></i> {{ text_edit }}</h3>
+      </div>
+      <div class="panel-body">
+        <ul class="nav nav-tabs">
+          <li class="active"><a href="#tab-settings" data-toggle="tab">{{ text_tab_settings }}</a></li>
+          <li><a href="#tab-endpoint" data-toggle="tab">{{ text_tab_endpoint }}</a></li>
+          <li><a href="#tab-logs" data-toggle="tab">{{ text_tab_logs }} <span class="badge" id="badge-log-total">{{ log_total|e }}</span></a></li>
+        </ul>
+        <form action="{{ action }}" method="post" enctype="multipart/form-data" id="form-module" class="form-horizontal">
+          <div class="tab-content">
+            <div class="tab-pane active" id="tab-settings">
+              <div class="form-group">
+                <label class="col-sm-2 control-label" for="input-status">{{ entry_status }}</label>
+                <div class="col-sm-10">
+                  <select name="module_mcpserver_status" id="input-status" class="form-control">
+                    {% if module_mcpserver_status %}
+                    <option value="1" selected="selected">{{ text_enabled }}</option>
+                    <option value="0">{{ text_disabled }}</option>
+                    {% else %}
+                    <option value="1">{{ text_enabled }}</option>
+                    <option value="0" selected="selected">{{ text_disabled }}</option>
+                    {% endif %}
+                  </select>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="col-sm-2 control-label" for="input-bearer-token"><span data-toggle="tooltip" title="{{ help_bearer_token }}">{{ entry_bearer_token }}</span></label>
+                <div class="col-sm-10">
+                  <div class="input-group">
+                    <input type="text" name="module_mcpserver_bearer_token" value="{{ module_mcpserver_bearer_token|e }}" id="input-bearer-token" class="form-control" style="font-family: monospace;" />
+                    <span class="input-group-btn">
+                      <button type="button" id="btn-copy-token" class="btn btn-default"><i class="fa fa-copy"></i> {{ text_copy }}</button>
+                      <button type="button" id="btn-rotate-token" class="btn btn-warning"><i class="fa fa-refresh"></i> {{ button_rotate_token }}</button>
+                    </span>
+                  </div>
+                  {% if error_bearer_token %}
+                  <div class="text-danger">{{ error_bearer_token }}</div>
+                  {% endif %}
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="col-sm-2 control-label" for="input-rate-limit"><span data-toggle="tooltip" title="{{ help_rate_limit }}">{{ entry_rate_limit }}</span></label>
+                <div class="col-sm-10">
+                  <input type="number" name="module_mcpserver_rate_limit" value="{{ module_mcpserver_rate_limit|e }}" min="1" max="10000" id="input-rate-limit" class="form-control" />
+                  {% if error_rate_limit %}
+                  <div class="text-danger">{{ error_rate_limit }}</div>
+                  {% endif %}
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="col-sm-2 control-label" for="input-max-results"><span data-toggle="tooltip" title="{{ help_max_results }}">{{ entry_max_results }}</span></label>
+                <div class="col-sm-10">
+                  <input type="number" name="module_mcpserver_max_results" value="{{ module_mcpserver_max_results|e }}" min="1" max="100" id="input-max-results" class="form-control" />
+                  {% if error_max_results %}
+                  <div class="text-danger">{{ error_max_results }}</div>
+                  {% endif %}
+                </div>
+              </div>
+              <fieldset>
+                <legend>{{ text_tools_section }}</legend>
+                <div class="form-group">
+                  <label class="col-sm-2 control-label" for="input-tool-search"><code>{{ entry_tool_search }}</code></label>
+                  <div class="col-sm-10">
+                    <select name="module_mcpserver_tool_search_products" id="input-tool-search" class="form-control">
+                      <option value="1"{% if module_mcpserver_tool_search_products %} selected="selected"{% endif %}>{{ text_enabled }}</option>
+                      <option value="0"{% if not module_mcpserver_tool_search_products %} selected="selected"{% endif %}>{{ text_disabled }}</option>
+                    </select>
+                    <p class="help-block">{{ help_tool_search }}</p>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="col-sm-2 control-label" for="input-tool-get-product"><code>{{ entry_tool_get_product }}</code></label>
+                  <div class="col-sm-10">
+                    <select name="module_mcpserver_tool_get_product" id="input-tool-get-product" class="form-control">
+                      <option value="1"{% if module_mcpserver_tool_get_product %} selected="selected"{% endif %}>{{ text_enabled }}</option>
+                      <option value="0"{% if not module_mcpserver_tool_get_product %} selected="selected"{% endif %}>{{ text_disabled }}</option>
+                    </select>
+                    <p class="help-block">{{ help_tool_get_product }}</p>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="col-sm-2 control-label" for="input-tool-check-stock"><code>{{ entry_tool_check_stock }}</code></label>
+                  <div class="col-sm-10">
+                    <select name="module_mcpserver_tool_check_stock" id="input-tool-check-stock" class="form-control">
+                      <option value="1"{% if module_mcpserver_tool_check_stock %} selected="selected"{% endif %}>{{ text_enabled }}</option>
+                      <option value="0"{% if not module_mcpserver_tool_check_stock %} selected="selected"{% endif %}>{{ text_disabled }}</option>
+                    </select>
+                    <p class="help-block">{{ help_tool_check_stock }}</p>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="col-sm-2 control-label" for="input-tool-order-status"><code>{{ entry_tool_order_status }}</code></label>
+                  <div class="col-sm-10">
+                    <select name="module_mcpserver_tool_get_order_status" id="input-tool-order-status" class="form-control">
+                      <option value="1"{% if module_mcpserver_tool_get_order_status %} selected="selected"{% endif %}>{{ text_enabled }}</option>
+                      <option value="0"{% if not module_mcpserver_tool_get_order_status %} selected="selected"{% endif %}>{{ text_disabled }}</option>
+                    </select>
+                    <p class="help-block">{{ help_tool_order_status }}</p>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="col-sm-2 control-label" for="input-tool-cart-link"><code>{{ entry_tool_cart_link }}</code></label>
+                  <div class="col-sm-10">
+                    <select name="module_mcpserver_tool_create_cart_link" id="input-tool-cart-link" class="form-control">
+                      <option value="1"{% if module_mcpserver_tool_create_cart_link %} selected="selected"{% endif %}>{{ text_enabled }}</option>
+                      <option value="0"{% if not module_mcpserver_tool_create_cart_link %} selected="selected"{% endif %}>{{ text_disabled }}</option>
+                    </select>
+                    <p class="help-block">{{ help_tool_cart_link }}</p>
+                  </div>
+                </div>
+              </fieldset>
+            </div>
+            <div class="tab-pane" id="tab-endpoint">
+              <div class="alert alert-info">{{ text_endpoint_info }}</div>
+              <div class="form-group">
+                <label class="col-sm-2 control-label" for="input-endpoint-url">{{ entry_endpoint_url }}</label>
+                <div class="col-sm-10">
+                  <div class="input-group">
+                    <input type="text" value="{{ endpoint_url|e }}" id="input-endpoint-url" class="form-control" style="font-family: monospace;" readonly="readonly" />
+                    <span class="input-group-btn">
+                      <button type="button" id="btn-copy-endpoint" class="btn btn-default"><i class="fa fa-copy"></i> {{ text_copy }}</button>
+                    </span>
+                  </div>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="col-sm-2 control-label" for="textarea-claude-snippet">{{ text_claude_snippet }}</label>
+                <div class="col-sm-10">
+                  <textarea id="textarea-claude-snippet" rows="13" class="form-control" style="font-family: monospace;" readonly="readonly">{{ claude_config_json|e }}</textarea>
+                  <button type="button" id="btn-copy-claude" class="btn btn-default btn-sm" style="margin-top: 8px;"><i class="fa fa-copy"></i> {{ text_copy }}</button>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="col-sm-2 control-label" for="textarea-curl-example">{{ text_curl_example }}</label>
+                <div class="col-sm-10">
+                  <textarea id="textarea-curl-example" rows="4" class="form-control" style="font-family: monospace;" readonly="readonly">curl -X POST "{{ endpoint_url|e }}" \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer {{ module_mcpserver_bearer_token|e }}" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'</textarea>
+                </div>
+              </div>
+            </div>
+            <div class="tab-pane" id="tab-logs">
+              <div class="text-right" style="margin-bottom: 12px;">
+                <button type="button" id="btn-clear-logs" class="btn btn-danger btn-sm"><i class="fa fa-trash"></i> {{ button_clear_logs }}</button>
+              </div>
+              <div class="table-responsive">
+                <table class="table table-bordered table-hover" id="table-mcp-logs">
+                  <thead>
+                    <tr>
+                      <th>{{ column_log_id }}</th>
+                      <th>{{ column_tool_name }}</th>
+                      <th>{{ column_ip }}</th>
+                      <th>{{ column_status_code }}</th>
+                      <th>{{ column_summary }}</th>
+                      <th>{{ column_created_at }}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {% if logs %}
+                      {% for log in logs %}
+                        <tr>
+                          <td>{{ log.log_id|e }}</td>
+                          <td><code>{{ log.tool_name|e }}</code></td>
+                          <td>{{ log.ip|e }}</td>
+                          <td>
+                            <span class="label {{ log.status_code >= 400 ? 'label-danger' : 'label-success' }}">{{ log.status_code|e }}</span>
+                          </td>
+                          <td>{{ log.request_summary|e }}</td>
+                          <td>{{ log.created_at|e }}</td>
+                        </tr>
+                      {% endfor %}
+                    {% else %}
+                      <tr>
+                        <td colspan="6" class="text-center text-muted">{{ text_no_logs }}</td>
+                      </tr>
+                    {% endif %}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+<script type="text/javascript"><!--
+function copyToClipboard(text, btn) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function() {
+            var orig = btn.innerHTML;
+            btn.innerHTML = '<i class="fa fa-check"></i> {{ text_copied|e('js') }}';
+            setTimeout(function() { btn.innerHTML = orig; }, 1500);
+        });
+    }
+}
+
+$('#btn-copy-token').on('click', function() {
+    copyToClipboard($('#input-bearer-token').val(), this);
+});
+
+$('#btn-copy-endpoint').on('click', function() {
+    copyToClipboard($('#input-endpoint-url').val(), this);
+});
+
+$('#btn-copy-claude').on('click', function() {
+    copyToClipboard($('#textarea-claude-snippet').val(), this);
+});
+
+$('#btn-rotate-token').on('click', function() {
+    if (!confirm('{{ text_rotate_confirm|e('js') }}')) {
+        return;
+    }
+
+    var $btn = $(this);
+    $.ajax({
+        url: '{{ rotate_token_url|e('js') }}',
+        type: 'post',
+        dataType: 'json',
+        beforeSend: function() {
+            $btn.prop('disabled', true);
+        },
+        complete: function() {
+            $btn.prop('disabled', false);
+        },
+        success: function(json) {
+            $('.alert-dismissible').remove();
+            if (json['error']) {
+                $('#content > .container-fluid').prepend('<div class="alert alert-danger alert-dismissible"><i class="fa fa-exclamation-circle"></i> ' + json['error'] + ' <button type="button" class="close" data-dismiss="alert">&times;</button></div>');
+            }
+            if (json['token']) {
+                $('#input-bearer-token').val(json['token']);
+                var endpoint = $('#input-endpoint-url').val();
+                var cfg = {
+                    mcpServers: {
+                        "opencart-store": {
+                            command: "npx",
+                            args: ["-y", "mcp-remote", endpoint, "--header", "Authorization: Bearer " + json['token']]
+                        }
+                    }
+                };
+                $('#textarea-claude-snippet').val(JSON.stringify(cfg, null, 2));
+                $('#textarea-curl-example').val('curl -X POST "' + endpoint + '" \\\n  -H "Content-Type: application/json" \\\n  -H "Authorization: Bearer ' + json['token'] + '" \\\n  -d \'{"jsonrpc":"2.0","id":1,"method":"tools/list"}\'');
+            }
+            if (json['success']) {
+                $('#content > .container-fluid').prepend('<div class="alert alert-success alert-dismissible"><i class="fa fa-check-circle"></i> ' + json['success'] + ' <button type="button" class="close" data-dismiss="alert">&times;</button></div>');
+            }
+        }
+    });
+});
+
+$('#btn-clear-logs').on('click', function() {
+    if (!confirm('{{ text_clear_confirm|e('js') }}')) {
+        return;
+    }
+
+    var $btn = $(this);
+    $.ajax({
+        url: '{{ clear_logs_url|e('js') }}',
+        type: 'post',
+        dataType: 'json',
+        beforeSend: function() {
+            $btn.prop('disabled', true);
+        },
+        complete: function() {
+            $btn.prop('disabled', false);
+        },
+        success: function(json) {
+            $('.alert-dismissible').remove();
+            if (json['error']) {
+                $('#content > .container-fluid').prepend('<div class="alert alert-danger alert-dismissible"><i class="fa fa-exclamation-circle"></i> ' + json['error'] + ' <button type="button" class="close" data-dismiss="alert">&times;</button></div>');
+            }
+            if (json['success']) {
+                $('#table-mcp-logs tbody').html('<tr><td colspan="6" class="text-center text-muted">{{ text_no_logs|e('js') }}</td></tr>');
+                $('#badge-log-total').text('0');
+                $('#content > .container-fluid').prepend('<div class="alert alert-success alert-dismissible"><i class="fa fa-check-circle"></i> ' + json['success'] + ' <button type="button" class="close" data-dismiss="alert">&times;</button></div>');
+            }
+        }
+    });
+});
+//--></script>
+{{ footer }}

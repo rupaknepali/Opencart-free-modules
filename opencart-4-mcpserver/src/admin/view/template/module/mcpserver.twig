@@ -1,0 +1,289 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="float-end">
+        <button type="submit" form="form-module" data-bs-toggle="tooltip" title="{{ button_save }}" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i></button>
+        <a href="{{ back }}" data-bs-toggle="tooltip" title="{{ button_back }}" class="btn btn-light"><i class="fa-solid fa-reply"></i></a>
+      </div>
+      <h1>{{ heading_title }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    <div class="alert alert-info"><i class="fa-solid fa-circle-info"></i> {{ text_info }}</div>
+    <div class="card">
+      <div class="card-header"><i class="fa-solid fa-pencil"></i> {{ text_edit }}</div>
+      <div class="card-body">
+        <ul class="nav nav-tabs">
+          <li class="nav-item"><a href="#tab-settings" data-bs-toggle="tab" class="nav-link active">{{ text_tab_settings }}</a></li>
+          <li class="nav-item"><a href="#tab-endpoint" data-bs-toggle="tab" class="nav-link">{{ text_tab_endpoint }}</a></li>
+          <li class="nav-item"><a href="#tab-logs" data-bs-toggle="tab" class="nav-link">{{ text_tab_logs }} <span class="badge bg-secondary" id="badge-log-total">{{ log_total|e }}</span></a></li>
+        </ul>
+        <form id="form-module" action="{{ save }}" method="post" data-oc-toggle="ajax">
+          <div class="tab-content pt-3">
+            <div id="tab-settings" class="tab-pane active">
+              <div class="row mb-3">
+                <label for="input-status" class="col-sm-2 col-form-label">{{ entry_status }}</label>
+                <div class="col-sm-10">
+                  <div class="form-check form-switch form-switch-lg">
+                    <input type="hidden" name="module_mcpserver_status" value="0"/>
+                    <input type="checkbox" name="module_mcpserver_status" value="1" id="input-status" class="form-check-input"{% if module_mcpserver_status %} checked{% endif %}/>
+                  </div>
+                </div>
+              </div>
+              <div class="row mb-3">
+                <label for="input-bearer-token" class="col-sm-2 col-form-label">{{ entry_bearer_token }}</label>
+                <div class="col-sm-10">
+                  <div class="input-group">
+                    <input type="text" name="module_mcpserver_bearer_token" value="{{ module_mcpserver_bearer_token|e }}" id="input-bearer-token" class="form-control font-monospace"/>
+                    <button type="button" id="btn-copy-token" class="btn btn-outline-secondary" title="{{ text_copy }}"><i class="fa-solid fa-copy"></i> {{ text_copy }}</button>
+                    <button type="button" id="btn-rotate-token" class="btn btn-outline-warning"><i class="fa-solid fa-arrows-rotate"></i> {{ button_rotate_token }}</button>
+                  </div>
+                  <div id="error-bearer-token" class="invalid-feedback"></div>
+                  <div class="form-text">{{ help_bearer_token }}</div>
+                </div>
+              </div>
+              <div class="row mb-3">
+                <label for="input-rate-limit" class="col-sm-2 col-form-label">{{ entry_rate_limit }}</label>
+                <div class="col-sm-10">
+                  <input type="number" name="module_mcpserver_rate_limit" value="{{ module_mcpserver_rate_limit|e }}" min="1" max="10000" id="input-rate-limit" class="form-control"/>
+                  <div id="error-rate-limit" class="invalid-feedback"></div>
+                  <div class="form-text">{{ help_rate_limit }}</div>
+                </div>
+              </div>
+              <div class="row mb-3">
+                <label for="input-max-results" class="col-sm-2 col-form-label">{{ entry_max_results }}</label>
+                <div class="col-sm-10">
+                  <input type="number" name="module_mcpserver_max_results" value="{{ module_mcpserver_max_results|e }}" min="1" max="100" id="input-max-results" class="form-control"/>
+                  <div id="error-max-results" class="invalid-feedback"></div>
+                  <div class="form-text">{{ help_max_results }}</div>
+                </div>
+              </div>
+              <fieldset>
+                <legend>{{ text_tools_section }}</legend>
+                <div class="row mb-3">
+                  <label for="input-tool-search" class="col-sm-2 col-form-label"><code>{{ entry_tool_search }}</code></label>
+                  <div class="col-sm-10">
+                    <div class="form-check form-switch form-switch-lg">
+                      <input type="hidden" name="module_mcpserver_tool_search_products" value="0"/>
+                      <input type="checkbox" name="module_mcpserver_tool_search_products" value="1" id="input-tool-search" class="form-check-input"{% if module_mcpserver_tool_search_products %} checked{% endif %}/>
+                    </div>
+                    <div class="form-text">{{ help_tool_search }}</div>
+                  </div>
+                </div>
+                <div class="row mb-3">
+                  <label for="input-tool-get-product" class="col-sm-2 col-form-label"><code>{{ entry_tool_get_product }}</code></label>
+                  <div class="col-sm-10">
+                    <div class="form-check form-switch form-switch-lg">
+                      <input type="hidden" name="module_mcpserver_tool_get_product" value="0"/>
+                      <input type="checkbox" name="module_mcpserver_tool_get_product" value="1" id="input-tool-get-product" class="form-check-input"{% if module_mcpserver_tool_get_product %} checked{% endif %}/>
+                    </div>
+                    <div class="form-text">{{ help_tool_get_product }}</div>
+                  </div>
+                </div>
+                <div class="row mb-3">
+                  <label for="input-tool-check-stock" class="col-sm-2 col-form-label"><code>{{ entry_tool_check_stock }}</code></label>
+                  <div class="col-sm-10">
+                    <div class="form-check form-switch form-switch-lg">
+                      <input type="hidden" name="module_mcpserver_tool_check_stock" value="0"/>
+                      <input type="checkbox" name="module_mcpserver_tool_check_stock" value="1" id="input-tool-check-stock" class="form-check-input"{% if module_mcpserver_tool_check_stock %} checked{% endif %}/>
+                    </div>
+                    <div class="form-text">{{ help_tool_check_stock }}</div>
+                  </div>
+                </div>
+                <div class="row mb-3">
+                  <label for="input-tool-order-status" class="col-sm-2 col-form-label"><code>{{ entry_tool_order_status }}</code></label>
+                  <div class="col-sm-10">
+                    <div class="form-check form-switch form-switch-lg">
+                      <input type="hidden" name="module_mcpserver_tool_get_order_status" value="0"/>
+                      <input type="checkbox" name="module_mcpserver_tool_get_order_status" value="1" id="input-tool-order-status" class="form-check-input"{% if module_mcpserver_tool_get_order_status %} checked{% endif %}/>
+                    </div>
+                    <div class="form-text">{{ help_tool_order_status }}</div>
+                  </div>
+                </div>
+                <div class="row mb-3">
+                  <label for="input-tool-cart-link" class="col-sm-2 col-form-label"><code>{{ entry_tool_cart_link }}</code></label>
+                  <div class="col-sm-10">
+                    <div class="form-check form-switch form-switch-lg">
+                      <input type="hidden" name="module_mcpserver_tool_create_cart_link" value="0"/>
+                      <input type="checkbox" name="module_mcpserver_tool_create_cart_link" value="1" id="input-tool-cart-link" class="form-check-input"{% if module_mcpserver_tool_create_cart_link %} checked{% endif %}/>
+                    </div>
+                    <div class="form-text">{{ help_tool_cart_link }}</div>
+                  </div>
+                </div>
+              </fieldset>
+            </div>
+            <div id="tab-endpoint" class="tab-pane">
+              <div class="alert alert-light border">{{ text_endpoint_info }}</div>
+              <div class="row mb-3">
+                <label for="input-endpoint-url" class="col-sm-2 col-form-label">{{ entry_endpoint_url }}</label>
+                <div class="col-sm-10">
+                  <div class="input-group">
+                    <input type="text" value="{{ endpoint_url|e }}" id="input-endpoint-url" class="form-control font-monospace" readonly/>
+                    <button type="button" id="btn-copy-endpoint" class="btn btn-outline-secondary"><i class="fa-solid fa-copy"></i> {{ text_copy }}</button>
+                  </div>
+                </div>
+              </div>
+              <div class="row mb-3">
+                <label for="textarea-claude-snippet" class="col-sm-2 col-form-label">{{ text_claude_snippet }}</label>
+                <div class="col-sm-10">
+                  <textarea id="textarea-claude-snippet" rows="13" class="form-control font-monospace" readonly>{{ claude_config_json|e }}</textarea>
+                  <button type="button" id="btn-copy-claude" class="btn btn-sm btn-outline-primary mt-2"><i class="fa-solid fa-copy"></i> {{ text_copy }}</button>
+                </div>
+              </div>
+              <div class="row mb-3">
+                <label for="textarea-curl-example" class="col-sm-2 col-form-label">{{ text_curl_example }}</label>
+                <div class="col-sm-10">
+                  <textarea id="textarea-curl-example" rows="4" class="form-control font-monospace" readonly>curl -X POST "{{ endpoint_url|e }}" \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer {{ module_mcpserver_bearer_token|e }}" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'</textarea>
+                </div>
+              </div>
+            </div>
+            <div id="tab-logs" class="tab-pane">
+              <div class="d-flex justify-content-end mb-3">
+                <button type="button" id="btn-clear-logs" class="btn btn-sm btn-outline-danger"><i class="fa-solid fa-trash"></i> {{ button_clear_logs }}</button>
+              </div>
+              <div class="table-responsive">
+                <table class="table table-bordered table-hover align-middle" id="table-mcp-logs">
+                  <thead>
+                    <tr>
+                      <th>{{ column_log_id }}</th>
+                      <th>{{ column_tool_name }}</th>
+                      <th>{{ column_ip }}</th>
+                      <th>{{ column_status_code }}</th>
+                      <th>{{ column_summary }}</th>
+                      <th>{{ column_created_at }}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {% if logs %}
+                      {% for log in logs %}
+                        <tr>
+                          <td>{{ log.log_id|e }}</td>
+                          <td><code>{{ log.tool_name|e }}</code></td>
+                          <td>{{ log.ip|e }}</td>
+                          <td>
+                            <span class="badge {{ log.status_code >= 400 ? 'bg-danger' : 'bg-success' }}">{{ log.status_code|e }}</span>
+                          </td>
+                          <td>{{ log.request_summary|e }}</td>
+                          <td>{{ log.created_at|e }}</td>
+                        </tr>
+                      {% endfor %}
+                    {% else %}
+                      <tr>
+                        <td colspan="6" class="text-center text-muted">{{ text_no_logs }}</td>
+                      </tr>
+                    {% endif %}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+<script type="text/javascript"><!--
+function copyToClipboard(text, btn) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function() {
+            var orig = btn.innerHTML;
+            btn.innerHTML = '<i class="fa-solid fa-check"></i> {{ text_copied|e('js') }}';
+            setTimeout(function() { btn.innerHTML = orig; }, 1500);
+        });
+    }
+}
+
+$('#btn-copy-token').on('click', function() {
+    copyToClipboard($('#input-bearer-token').val(), this);
+});
+
+$('#btn-copy-endpoint').on('click', function() {
+    copyToClipboard($('#input-endpoint-url').val(), this);
+});
+
+$('#btn-copy-claude').on('click', function() {
+    copyToClipboard($('#textarea-claude-snippet').val(), this);
+});
+
+$('#btn-rotate-token').on('click', function() {
+    if (!confirm('{{ text_rotate_confirm|e('js') }}')) {
+        return;
+    }
+
+    var $btn = $(this);
+    $.ajax({
+        url: '{{ rotate_token_url|e('js') }}',
+        type: 'post',
+        dataType: 'json',
+        beforeSend: function() {
+            $btn.prop('disabled', true);
+        },
+        complete: function() {
+            $btn.prop('disabled', false);
+        },
+        success: function(json) {
+            $('.alert-dismissible').remove();
+            if (json['error']) {
+                $('#content > .container-fluid').prepend('<div class="alert alert-danger alert-dismissible"><i class="fa-solid fa-circle-exclamation"></i> ' + json['error'] + ' <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
+            }
+            if (json['token']) {
+                $('#input-bearer-token').val(json['token']);
+                var endpoint = $('#input-endpoint-url').val();
+                var cfg = {
+                    mcpServers: {
+                        "opencart-store": {
+                            command: "npx",
+                            args: ["-y", "mcp-remote", endpoint, "--header", "Authorization: Bearer " + json['token']]
+                        }
+                    }
+                };
+                $('#textarea-claude-snippet').val(JSON.stringify(cfg, null, 2));
+                $('#textarea-curl-example').val('curl -X POST "' + endpoint + '" \\\n  -H "Content-Type: application/json" \\\n  -H "Authorization: Bearer ' + json['token'] + '" \\\n  -d \'{"jsonrpc":"2.0","id":1,"method":"tools/list"}\'');
+            }
+            if (json['success']) {
+                $('#content > .container-fluid').prepend('<div class="alert alert-success alert-dismissible"><i class="fa-solid fa-circle-check"></i> ' + json['success'] + ' <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
+            }
+        }
+    });
+});
+
+$('#btn-clear-logs').on('click', function() {
+    if (!confirm('{{ text_clear_confirm|e('js') }}')) {
+        return;
+    }
+
+    var $btn = $(this);
+    $.ajax({
+        url: '{{ clear_logs_url|e('js') }}',
+        type: 'post',
+        dataType: 'json',
+        beforeSend: function() {
+            $btn.prop('disabled', true);
+        },
+        complete: function() {
+            $btn.prop('disabled', false);
+        },
+        success: function(json) {
+            $('.alert-dismissible').remove();
+            if (json['error']) {
+                $('#content > .container-fluid').prepend('<div class="alert alert-danger alert-dismissible"><i class="fa-solid fa-circle-exclamation"></i> ' + json['error'] + ' <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
+            }
+            if (json['success']) {
+                $('#table-mcp-logs tbody').html('<tr><td colspan="6" class="text-center text-muted">{{ text_no_logs|e('js') }}</td></tr>');
+                $('#badge-log-total').text('0');
+                $('#content > .container-fluid').prepend('<div class="alert alert-success alert-dismissible"><i class="fa-solid fa-circle-check"></i> ' + json['success'] + ' <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
+            }
+        }
+    });
+});
+//--></script>
+{{ footer }}

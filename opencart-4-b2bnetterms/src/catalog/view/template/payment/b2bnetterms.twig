@@ -1,0 +1,55 @@
+<div class="card mb-3">
+  <div class="card-body">
+    {% if terms_summary %}
+      <p class="mb-1 fw-bold">{{ terms_summary|e }}</p>
+    {% endif %}
+    {% if available_credit_text %}
+      <p class="mb-2 text-muted">{{ available_credit_text|e }}</p>
+    {% endif %}
+    {% if spend_limit_text %}
+      <p class="mb-2 text-info">{{ spend_limit_text|e }}</p>
+    {% endif %}
+    <div class="mb-2">
+      <label for="input-b2b-po-number" class="form-label">
+        {{ entry_po_number }}
+        {% if require_po %}<span class="text-danger">*</span>{% endif %}
+      </label>
+      <input type="text" name="po_number" id="input-b2b-po-number" class="form-control" placeholder="{{ placeholder_po }}" maxlength="64"/>
+    </div>
+  </div>
+</div>
+<div class="text-end">
+  <button type="button" id="button-confirm" class="btn btn-primary">{{ button_confirm }}</button>
+</div>
+<script type="text/javascript"><!--
+$('#button-confirm').on('click', function() {
+    var element = this;
+
+    $.ajax({
+        url: 'index.php?route=extension/b2bnetterms/payment/b2bnetterms.confirm&language={{ language }}',
+        type: 'post',
+        data: {
+            po_number: $('#input-b2b-po-number').val()
+        },
+        dataType: 'json',
+        beforeSend: function() {
+            $(element).button('loading');
+        },
+        complete: function() {
+            $(element).button('reset');
+        },
+        success: function(json) {
+            if (json['error']) {
+                $('#alert').prepend('<div class="alert alert-danger alert-dismissible"><i class="fa-solid fa-circle-exclamation"></i> ' + json['error'] + ' <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
+            }
+
+            if (json['redirect']) {
+                location = json['redirect'];
+            }
+        },
+        error: function(xhr, ajaxOptions, thrownError) {
+            console.log(thrownError + "\r\n" + xhr.statusText + "\r\n" + xhr.responseText);
+        }
+    });
+});
+//--></script>

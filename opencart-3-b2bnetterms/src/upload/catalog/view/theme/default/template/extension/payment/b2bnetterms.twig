@@ -1,0 +1,53 @@
+<div class="well">
+  {% if terms_summary %}
+    <p><strong>{{ terms_summary|e }}</strong></p>
+  {% endif %}
+  {% if available_credit_text %}
+    <p class="text-muted">{{ available_credit_text|e }}</p>
+  {% endif %}
+  {% if spend_limit_text %}
+    <p class="text-info">{{ spend_limit_text|e }}</p>
+  {% endif %}
+  <div class="form-group">
+    <label class="control-label" for="input-b2b-po-number">
+      {{ entry_po_number }}
+      {% if require_po %}<span class="text-danger">*</span>{% endif %}
+    </label>
+    <input type="text" name="po_number" id="input-b2b-po-number" class="form-control" placeholder="{{ placeholder_po }}" maxlength="64"/>
+  </div>
+</div>
+<div class="buttons">
+  <div class="pull-right">
+    <input type="button" value="{{ button_confirm }}" id="button-confirm" data-loading-text="{{ text_loading }}" class="btn btn-primary" />
+  </div>
+</div>
+<script type="text/javascript"><!--
+$('#button-confirm').on('click', function() {
+	$.ajax({
+		url: 'index.php?route=extension/payment/b2bnetterms/confirm',
+		type: 'post',
+		data: {
+			po_number: $('#input-b2b-po-number').val()
+		},
+		dataType: 'json',
+		beforeSend: function() {
+			$('#button-confirm').button('loading');
+		},
+		complete: function() {
+			$('#button-confirm').button('reset');
+		},
+		success: function(json) {
+			if (json['error']) {
+				alert(json['error']);
+			}
+
+			if (json['redirect']) {
+				location = json['redirect'];
+			}
+		},
+		error: function(xhr, ajaxOptions, thrownError) {
+			alert(thrownError + "\r\n" + xhr.statusText + "\r\n" + xhr.responseText);
+		}
+	});
+});
+//--></script>

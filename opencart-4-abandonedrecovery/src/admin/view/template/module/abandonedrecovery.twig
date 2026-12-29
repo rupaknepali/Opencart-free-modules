@@ -1,0 +1,208 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="float-end">
+        <button type="submit" form="form-module" data-bs-toggle="tooltip" title="{{ button_save }}" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i></button>
+        <a href="{{ back }}" data-bs-toggle="tooltip" title="{{ button_back }}" class="btn btn-light"><i class="fa-solid fa-reply"></i></a>
+      </div>
+      <h1>{{ heading_title }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    <div id="alert-box"></div>
+
+    <div class="row mb-3">
+      <div class="col-md-3">
+        <div class="card text-bg-warning">
+          <div class="card-body">
+            <div class="small text-uppercase">{{ text_pending }}</div>
+            <div class="fs-3 fw-bold">{{ stats.pending|e }}</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="card text-bg-info">
+          <div class="card-body">
+            <div class="small text-uppercase">{{ text_sent }}</div>
+            <div class="fs-3 fw-bold">{{ stats.sent|e }}</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="card text-bg-success">
+          <div class="card-body">
+            <div class="small text-uppercase">{{ text_recovered }}</div>
+            <div class="fs-3 fw-bold">{{ stats.recovered|e }}</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="card text-bg-dark">
+          <div class="card-body">
+            <div class="small text-uppercase">{{ text_recovered_revenue }}</div>
+            <div class="fs-3 fw-bold">{{ stats.recovered_revenue|e }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card mb-3">
+      <div class="card-header"><i class="fa-solid fa-pencil"></i> {{ text_edit }}</div>
+      <div class="card-body">
+        <form id="form-module" action="{{ save }}" method="post" data-oc-toggle="ajax">
+          <div class="row mb-3">
+            <label for="input-status" class="col-sm-3 col-form-label">{{ entry_status }}</label>
+            <div class="col-sm-9">
+              <div class="form-check form-switch form-switch-lg">
+                <input type="hidden" name="module_abandonedrecovery_status" value="0"/>
+                <input type="checkbox" name="module_abandonedrecovery_status" value="1" id="input-status" class="form-check-input"{% if module_abandonedrecovery_status %} checked{% endif %}/>
+              </div>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label for="input-secret-key" class="col-sm-3 col-form-label">{{ entry_secret_key }}</label>
+            <div class="col-sm-9">
+              <input type="text" name="module_abandonedrecovery_secret_key" value="{{ module_abandonedrecovery_secret_key|e }}" id="input-secret-key" class="form-control font-monospace"/>
+              <div class="form-text">{{ help_secret_key }}</div>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label for="input-delay" class="col-sm-3 col-form-label">{{ entry_delay_minutes }}</label>
+            <div class="col-sm-9">
+              <input type="number" name="module_abandonedrecovery_delay_minutes" value="{{ module_abandonedrecovery_delay_minutes|e }}" min="1" max="10080" id="input-delay" class="form-control"/>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label for="input-discount" class="col-sm-3 col-form-label">{{ entry_coupon_discount }}</label>
+            <div class="col-sm-9">
+              <input type="number" name="module_abandonedrecovery_coupon_discount" value="{{ module_abandonedrecovery_coupon_discount|e }}" min="0" max="90" step="0.01" id="input-discount" class="form-control"/>
+              <div class="form-text">{{ help_coupon_discount }}</div>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label for="input-days" class="col-sm-3 col-form-label">{{ entry_coupon_days }}</label>
+            <div class="col-sm-9">
+              <input type="number" name="module_abandonedrecovery_coupon_days" value="{{ module_abandonedrecovery_coupon_days|e }}" min="1" max="90" id="input-days" class="form-control"/>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label for="input-subject" class="col-sm-3 col-form-label">{{ entry_email_subject }}</label>
+            <div class="col-sm-9">
+              <input type="text" name="module_abandonedrecovery_email_subject" value="{{ module_abandonedrecovery_email_subject|e }}" id="input-subject" class="form-control"/>
+              <div class="form-text">{{ help_email_subject }}</div>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label for="input-sort-order" class="col-sm-3 col-form-label">{{ entry_sort_order }}</label>
+            <div class="col-sm-9">
+              <input type="number" name="module_abandonedrecovery_sort_order" value="{{ module_abandonedrecovery_sort_order|e }}" id="input-sort-order" class="form-control"/>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label class="col-sm-3 col-form-label">{{ entry_cron_url }}</label>
+            <div class="col-sm-9">
+              <input type="text" readonly value="{{ cron_url|e }}" class="form-control font-monospace bg-light" onclick="this.select();"/>
+              <div class="form-text">{{ text_cron_help }}</div>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><i class="fa-solid fa-cart-shopping"></i> Abandoned Checkouts</div>
+      <div class="card-body">
+        <div class="table-responsive">
+          <table class="table table-bordered table-hover align-middle">
+            <thead>
+              <tr>
+                <th>{{ column_email }}</th>
+                <th>{{ column_items }}</th>
+                <th class="text-end">{{ column_total }}</th>
+                <th>{{ column_coupon }}</th>
+                <th>{{ column_status }}</th>
+                <th class="text-center">{{ column_reminders }}</th>
+                <th>{{ column_updated }}</th>
+                <th class="text-end">{{ column_action }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% if carts %}
+                {% for cart in carts %}
+                  <tr id="row-abandoned-{{ cart.abandoned_id }}">
+                    <td>
+                      <strong>{{ cart.email|e }}</strong>
+                      {% if cart.firstname %}<br><small class="text-muted">{{ cart.firstname|e }}</small>{% endif %}
+                    </td>
+                    <td>{{ cart.items_summary|e }}</td>
+                    <td class="text-end">{{ cart.total_formatted|e }}</td>
+                    <td><code>{{ cart.coupon_code|e }}</code></td>
+                    <td>
+                      {% if cart.status == 'recovered' %}
+                        <span class="badge bg-success">{{ text_recovered }}</span>
+                        {% if cart.order_id %}<small class="text-muted">#{{ cart.order_id|e }}</small>{% endif %}
+                      {% elseif cart.status == 'sent' %}
+                        <span class="badge bg-info">{{ text_sent }}</span>
+                      {% else %}
+                        <span class="badge bg-warning text-dark">{{ text_pending }}</span>
+                      {% endif %}
+                    </td>
+                    <td class="text-center">{{ cart.reminder_count|e }}</td>
+                    <td>{{ cart.updated_at|e }}</td>
+                    <td class="text-end">
+                      {% if cart.status != 'recovered' %}
+                        <button type="button" class="btn btn-sm btn-primary btn-send-reminder" data-id="{{ cart.abandoned_id }}">
+                          <i class="fa-solid fa-paper-plane"></i> {{ button_send_reminder }}
+                        </button>
+                      {% else %}
+                        <span class="text-muted">&mdash;</span>
+                      {% endif %}
+                    </td>
+                  </tr>
+                {% endfor %}
+              {% else %}
+                <tr>
+                  <td colspan="8" class="text-center text-muted">{{ text_no_results }}</td>
+                </tr>
+              {% endif %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script type="text/javascript">
+$(document).on('click', '.btn-send-reminder', function () {
+  var btn = $(this);
+  var id = btn.data('id');
+  btn.prop('disabled', true);
+
+  $.ajax({
+    url: '{{ send_url|e('js') }}',
+    type: 'post',
+    data: { abandoned_id: id },
+    dataType: 'json',
+    success: function (json) {
+      $('#alert-box').empty();
+      if (json.error) {
+        $('#alert-box').html('<div class="alert alert-danger alert-dismissible"><i class="fa-solid fa-circle-exclamation"></i> ' + json.error + ' <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
+        btn.prop('disabled', false);
+      } else if (json.success) {
+        $('#alert-box').html('<div class="alert alert-success alert-dismissible"><i class="fa-solid fa-circle-check"></i> ' + json.success + ' <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
+        setTimeout(function () { location.reload(); }, 800);
+      }
+    },
+    error: function () {
+      btn.prop('disabled', false);
+    }
+  });
+});
+</script>
+{{ footer }}

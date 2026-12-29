@@ -1,0 +1,168 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="pull-right">
+        <button type="submit" form="form-module" data-toggle="tooltip" title="{{ button_save }}" class="btn btn-primary"><i class="fa fa-save"></i></button>
+        <a href="{{ cancel }}" data-toggle="tooltip" title="{{ button_cancel }}" class="btn btn-default"><i class="fa fa-reply"></i></a>
+      </div>
+      <h1>{{ heading_title }}</h1>
+      <ul class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+        <li><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+  <div class="container-fluid">
+    {% if error_warning %}
+    <div class="alert alert-danger alert-dismissible"><i class="fa fa-exclamation-circle"></i> {{ error_warning }}
+      <button type="button" class="close" data-dismiss="alert">&times;</button>
+    </div>
+    {% endif %}
+    <div class="panel panel-default">
+      <div class="panel-heading">
+        <h3 class="panel-title"><i class="fa fa-key"></i> {{ text_edit }}</h3>
+      </div>
+      <div class="panel-body">
+        <form action="{{ action }}" method="post" enctype="multipart/form-data" id="form-module" class="form-horizontal">
+          <div class="form-group">
+            <label class="col-sm-2 control-label" for="input-status">{{ entry_status }}</label>
+            <div class="col-sm-10">
+              <select name="module_passkeys_status" id="input-status" class="form-control">
+                <option value="1"{% if module_passkeys_status %} selected="selected"{% endif %}>{{ text_enabled }}</option>
+                <option value="0"{% if not module_passkeys_status %} selected="selected"{% endif %}>{{ text_disabled }}</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group required">
+            <label class="col-sm-2 control-label" for="input-rp-name">{{ entry_rp_name }}</label>
+            <div class="col-sm-10">
+              <input type="text" name="module_passkeys_rp_name" value="{{ module_passkeys_rp_name|e }}" placeholder="Webocreation Store" id="input-rp-name" class="form-control" />
+              <span class="help-block">{{ help_rp_name }}</span>
+              {% if error_rp_name %}
+              <div class="text-danger">{{ error_rp_name }}</div>
+              {% endif %}
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="col-sm-2 control-label" for="input-rp-id">{{ entry_rp_id }}</label>
+            <div class="col-sm-10">
+              <input type="text" name="module_passkeys_rp_id" value="{{ module_passkeys_rp_id|e }}" placeholder="example.com" id="input-rp-id" class="form-control" />
+              <span class="help-block">{{ help_rp_id }}</span>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="col-sm-2 control-label" for="input-customer-login">{{ entry_customer_login }}</label>
+            <div class="col-sm-10">
+              <select name="module_passkeys_customer_login" id="input-customer-login" class="form-control">
+                <option value="1"{% if module_passkeys_customer_login %} selected="selected"{% endif %}>{{ text_enabled }}</option>
+                <option value="0"{% if not module_passkeys_customer_login %} selected="selected"{% endif %}>{{ text_disabled }}</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="col-sm-2 control-label" for="input-admin-login">{{ entry_admin_login }}</label>
+            <div class="col-sm-10">
+              <select name="module_passkeys_admin_login" id="input-admin-login" class="form-control">
+                <option value="1"{% if module_passkeys_admin_login %} selected="selected"{% endif %}>{{ text_enabled }}</option>
+                <option value="0"{% if not module_passkeys_admin_login %} selected="selected"{% endif %}>{{ text_disabled }}</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="col-sm-2 control-label" for="input-user-verification">{{ entry_user_verification }}</label>
+            <div class="col-sm-10">
+              <select name="module_passkeys_user_verification" id="input-user-verification" class="form-control">
+                <option value="preferred"{% if module_passkeys_user_verification == 'preferred' %} selected="selected"{% endif %}>{{ text_uv_preferred }}</option>
+                <option value="required"{% if module_passkeys_user_verification == 'required' %} selected="selected"{% endif %}>{{ text_uv_required }}</option>
+                <option value="discouraged"{% if module_passkeys_user_verification == 'discouraged' %} selected="selected"{% endif %}>{{ text_uv_discouraged }}</option>
+              </select>
+              <span class="help-block">{{ help_user_verification }}</span>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="panel panel-default">
+      <div class="panel-heading">
+        <h3 class="panel-title"><i class="fa fa-shield"></i> {{ text_credentials }}</h3>
+      </div>
+      <div class="panel-body">
+        <div id="passkeys-alert"></div>
+        <div class="table-responsive">
+          <table class="table table-bordered table-hover">
+            <thead>
+              <tr>
+                <th>{{ column_customer }}</th>
+                <th>{{ column_label }}</th>
+                <th>{{ column_sign_count }}</th>
+                <th>{{ column_last_used }}</th>
+                <th>{{ column_date_added }}</th>
+                <th class="text-right">{{ column_action }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% if credentials %}
+                {% for cred in credentials %}
+                <tr id="passkey-row-{{ cred.passkey_id|e }}">
+                  <td>{{ cred.customer_name|e }}<br/><small class="text-muted">{{ cred.customer_email|e }}</small></td>
+                  <td>{{ cred.label|e }}</td>
+                  <td>{{ cred.sign_count|e }}</td>
+                  <td>{{ cred.last_used_at ? cred.last_used_at|e : '—' }}</td>
+                  <td>{{ cred.date_added|e }}</td>
+                  <td class="text-right">
+                    <button type="button" class="btn btn-danger btn-sm btn-revoke-passkey" data-passkey-id="{{ cred.passkey_id|e }}">
+                      <i class="fa fa-trash"></i> {{ button_revoke }}
+                    </button>
+                  </td>
+                </tr>
+                {% endfor %}
+              {% else %}
+                <tr>
+                  <td colspan="6" class="text-center text-muted">{{ text_no_credentials }}</td>
+                </tr>
+              {% endif %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script type="text/javascript">
+(function() {
+  var revokeUrl = '{{ revoke|e('js') }}';
+  var confirmMsg = '{{ text_confirm_revoke|e('js') }}';
+  var alertBox = document.getElementById('passkeys-alert');
+
+  document.querySelectorAll('.btn-revoke-passkey').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      if (!confirm(confirmMsg)) {
+        return;
+      }
+      var id = btn.getAttribute('data-passkey-id');
+      var body = new FormData();
+      body.append('passkey_id', id);
+
+      fetch(revokeUrl, {
+        method: 'POST',
+        body: body,
+        credentials: 'same-origin'
+      })
+      .then(function(r) { return r.json(); })
+      .then(function(json) {
+        if (json.success) {
+          var row = document.getElementById('passkey-row-' + id);
+          if (row) row.remove();
+          alertBox.innerHTML = '<div class="alert alert-success alert-dismissible"><i class="fa fa-check-circle"></i> ' + json.success + '<button type="button" class="close" data-dismiss="alert">&times;</button></div>';
+        } else if (json.error) {
+          alertBox.innerHTML = '<div class="alert alert-danger alert-dismissible"><i class="fa fa-exclamation-circle"></i> ' + json.error + '<button type="button" class="close" data-dismiss="alert">&times;</button></div>';
+        }
+      });
+    });
+  });
+})();
+</script>
+{{ footer }}

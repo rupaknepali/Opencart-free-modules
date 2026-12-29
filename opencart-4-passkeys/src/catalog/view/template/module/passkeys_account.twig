@@ -1,0 +1,149 @@
+<div id="passkeys-account-panel" class="card mt-3 mb-4">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <span><i class="fa-solid fa-key me-1"></i> {{ heading_passkeys|e }}</span>
+  </div>
+  <div class="card-body">
+    <p class="text-muted small">{{ text_manage_passkeys|e }}</p>
+    <div id="passkeys-account-alert"></div>
+
+    <div class="input-group mb-3" style="max-width: 460px;">
+      <input type="text" id="input-passkey-label" class="form-control" placeholder="{{ text_passkey_label|e }}" maxlength="128"/>
+      <button type="button" id="btn-passkey-register" class="btn btn-primary">
+        <i class="fa-solid fa-plus me-1"></i> {{ text_add_passkey|e }}
+      </button>
+    </div>
+
+    <ul id="passkeys-list" class="list-group">
+      {% if credentials %}
+        {% for cred in credentials %}
+          <li class="list-group-item d-flex justify-content-between align-items-center" id="customer-passkey-{{ cred.passkey_id|e }}">
+            <div>
+              <strong>{{ cred.label|e }}</strong>
+              <div class="small text-muted">
+                {{ text_added|e }} {{ cred.date_added|e }} &bull;
+                {{ text_last_used|e }} {{ cred.last_used_at ? cred.last_used_at|e : text_never|e }}
+              </div>
+            </div>
+            <button type="button" class="btn btn-outline-danger btn-sm btn-delete-passkey" data-passkey-id="{{ cred.passkey_id|e }}">
+              <i class="fa-solid fa-trash"></i> {{ text_remove|e }}
+            </button>
+          </li>
+        {% endfor %}
+      {% else %}
+        <li class="list-group-item text-muted" id="passkeys-empty-msg">{{ text_no_passkeys|e }}</li>
+      {% endif %}
+    </ul>
+  </div>
+</div>
+<script type="text/javascript">
+(function() {
+  var regBtn = document.getElementById('btn-passkey-register');
+  var labelInput = document.getElementById('input-passkey-label');
+  var alertBox = document.getElementById('passkeys-account-alert');
+  if (!regBtn) return;
+
+  function b64uToBuf(b64u) {
+    var b64 = b64u.replace(/-/g, '+').replace(/_/g, '/');
+    while (b64.length % 4) b64 += '=';
+    var bin = atob(b64);
+    var buf = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
+    return buf.buffer;
+  }
+
+  function bufToB64u(buf) {
+    var bytes = new Uint8Array(buf);
+    var bin = '';
+    for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+
+  function showAlert(type, msg) {
+    alertBox.innerHTML = '<div class="alert alert-' + type + ' alert-dismissible small">' + msg + '<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>';
+  }
+
+  regBtn.addEventListener('click', async function() {
+    if (!window.PublicKeyCredential || !navigator.credentials) {
+      showAlert('danger', '{{ text_not_supported|e('js') }}');
+      return;
+    }
+
+    var origHtml = regBtn.innerHTML;
+    regBtn.disabled = true;
+    regBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin me-1"></i> {{ text_registering|e('js') }}';
+    alertBox.innerHTML = '';
+
+    try {
+      var optRes = await fetch('{{ register_options_url|e('js') }}', {
+        method: 'POST',
+        credentials: 'same-origin'
+      });
+      var optData = await optRes.json();
+      if (optData.error) throw new Error(optData.error);
+
+      var pk = optData.publicKey;
+      pk.challenge = b64uToBuf(pk.challenge);
+      pk.user.id = b64uToBuf(pk.user.id);
+      if (Array.isArray(pk.excludeCredentials)) {
+        pk.excludeCredentials = pk.excludeCredentials.map(function(c) {
+          return Object.assign({}, c, { id: b64uToBuf(c.id) });
+        });
+      }
+
+      var credential = await navigator.credentials.create({ publicKey: pk });
+      var transports = credential.response.getTransports ? credential.response.getTransports() : [];
+      var label = labelInput.value.trim() || '{{ text_default_label|e('js') }}';
+
+      var verifyRes = await fetch('{{ register_verify_url|e('js') }}', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'same-origin',
+        body: JSON.stringify({
+          id: credential.id,
+          rawId: bufToB64u(credential.rawId),
+          type: credential.type,
+          label: label,
+          response: {
+            clientDataJSON: bufToB64u(credential.response.clientDataJSON),
+            attestationObject: bufToB64u(credential.response.attestationObject),
+            transports: transports
+          }
+        })
+      });
+      var verifyData = await verifyRes.json();
+      if (verifyData.error) throw new Error(verifyData.error);
+
+      showAlert('success', verifyData.success);
+      window.location.reload();
+    } catch (err) {
+      showAlert('danger', err && err.message ? err.message : 'Passkey registration cancelled.');
+      regBtn.disabled = false;
+      regBtn.innerHTML = origHtml;
+    }
+  });
+
+  document.querySelectorAll('.btn-delete-passkey').forEach(function(btn) {
+    btn.addEventListener('click', async function() {
+      if (!confirm('{{ text_confirm_delete|e('js') }}')) return;
+      var id = btn.getAttribute('data-passkey-id');
+      var body = new FormData();
+      body.append('passkey_id', id);
+
+      try {
+        var res = await fetch('{{ delete_url|e('js') }}', {
+          method: 'POST',
+          body: body,
+          credentials: 'same-origin'
+        });
+        var data = await res.json();
+        if (data.error) throw new Error(data.error);
+        var row = document.getElementById('customer-passkey-' + id);
+        if (row) row.remove();
+        showAlert('success', data.success);
+      } catch (err) {
+        showAlert('danger', err && err.message ? err.message : 'Failed to remove passkey.');
+      }
+    });
+  });
+})();
+</script>

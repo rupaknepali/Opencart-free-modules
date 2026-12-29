@@ -1,0 +1,94 @@
+<div id="passkeys-login-box" style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #ddd;">
+  <p class="text-muted small" style="margin-bottom: 8px;">{{ text_or_passkey|e }}</p>
+  <button type="button" id="btn-passkey-login" class="btn btn-default btn-block">
+    <i class="fa fa-key"></i> {{ text_sign_in_passkey|e }}
+  </button>
+  <div id="passkeys-login-alert" style="margin-top: 10px;"></div>
+</div>
+<script type="text/javascript">
+(function() {
+  var btn = document.getElementById('btn-passkey-login');
+  var alertBox = document.getElementById('passkeys-login-alert');
+  if (!btn) return;
+
+  function b64uToBuf(b64u) {
+    var b64 = b64u.replace(/-/g, '+').replace(/_/g, '/');
+    while (b64.length % 4) b64 += '=';
+    var bin = atob(b64);
+    var buf = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
+    return buf.buffer;
+  }
+
+  function bufToB64u(buf) {
+    var bytes = new Uint8Array(buf);
+    var bin = '';
+    for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+
+  function showError(msg) {
+    alertBox.innerHTML = '<div class="alert alert-danger alert-dismissible"><i class="fa fa-exclamation-circle"></i> ' + msg + '<button type="button" class="close" data-dismiss="alert">&times;</button></div>';
+  }
+
+  btn.addEventListener('click', async function() {
+    if (!window.PublicKeyCredential || !navigator.credentials) {
+      showError('{{ text_not_supported|e('js') }}');
+      return;
+    }
+
+    var origHtml = btn.innerHTML;
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fa fa-spinner fa-spin"></i> {{ text_authenticating|e('js') }}';
+    alertBox.innerHTML = '';
+
+    try {
+      var emailInput = document.getElementById('input-email');
+      var email = emailInput ? emailInput.value.trim() : '';
+
+      var optRes = await fetch('{{ auth_options_url|e('js') }}', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'same-origin',
+        body: JSON.stringify({ email: email })
+      });
+      var optData = await optRes.json();
+      if (optData.error) throw new Error(optData.error);
+
+      var pk = optData.publicKey;
+      pk.challenge = b64uToBuf(pk.challenge);
+      if (Array.isArray(pk.allowCredentials)) {
+        pk.allowCredentials = pk.allowCredentials.map(function(c) {
+          return Object.assign({}, c, { id: b64uToBuf(c.id) });
+        });
+      }
+
+      var assertion = await navigator.credentials.get({ publicKey: pk });
+      var verifyRes = await fetch('{{ auth_verify_url|e('js') }}', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'same-origin',
+        body: JSON.stringify({
+          id: assertion.id,
+          rawId: bufToB64u(assertion.rawId),
+          type: assertion.type,
+          response: {
+            clientDataJSON: bufToB64u(assertion.response.clientDataJSON),
+            authenticatorData: bufToB64u(assertion.response.authenticatorData),
+            signature: bufToB64u(assertion.response.signature),
+            userHandle: assertion.response.userHandle ? bufToB64u(assertion.response.userHandle) : null
+          }
+        })
+      });
+      var verifyData = await verifyRes.json();
+      if (verifyData.error) throw new Error(verifyData.error);
+
+      window.location.href = verifyData.redirect || '{{ redirect_url|e('js') }}';
+    } catch (err) {
+      showError(err && err.message ? err.message : 'Passkey authentication cancelled.');
+      btn.disabled = false;
+      btn.innerHTML = origHtml;
+    }
+  });
+})();
+</script>
